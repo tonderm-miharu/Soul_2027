@@ -331,3 +331,15 @@ The dashboard calendar dialog now uses a real month grid rather than a list of d
 - Weekend cells are visually differentiated, and the current local date receives a highlight when it falls inside the trip.
 
 Renderer tests cover month heading, Monday-first weekday labels, real day cells, weekend styling, date metadata and current-day highlighting. Browser screenshot comparison and visual parity remain open.
+
+
+### Dashboard renderer iteration — operational overview and task management
+
+Implemented:
+- The overview now summarizes distinct itinerary places, phases and stays, plus task counts by canonical status.
+- Phase names and day counts are listed in journey order.
+- Tasks are grouped chronologically by due date, with undated tasks separated below; priority, category, descriptions and optional reference links are displayed.
+- Canonical tasks already marked done initialize as checked, while a browser-local user choice takes precedence on subsequent visits.
+- Task completion remains namespaced by trip ID and task ID and does not mutate canonical data.
+
+Regression coverage checks the richer overview, task grouping, canonical completion defaults, due dates and reference links. This is a data/interaction enhancement; visual comparison with the Japan dashboard remains open.
