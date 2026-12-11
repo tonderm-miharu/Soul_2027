@@ -889,3 +889,24 @@ The schema proposal is based on the verified Japan sources, but the following wo
 5. Review and approve the open schema decisions in `docs/MASTER_SCHEMA_PROPOSAL.md`.
 
 No changes were made to the Japan reference files or Seoul `trip.json`; no engine implementation has started.
+
+
+## 36. First automated dashboard ↔ guide comparison
+
+Added `tools/compare_japan_guide.py`, a dependency-free HTMLParser-based read-only comparator. CI run [#48799519494](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48799519494) completed successfully and confirmed:
+- 53 guide day cards;
+- 53 dashboard day records;
+- all 53 days paired by document order;
+- 203 literal field differences reported by the initial comparator.
+
+The initial differences include clearly editorial variants rather than proven itinerary contradictions. Examples:
+- dashboard title `VIE → TPE` vs guide title `Vienna → Taipei`;
+- dashboard subtitle `CI 064` vs guide subtitle `Departure day — CI 064 overnight`;
+- dashboard accommodation display `On plane` vs guide `In-flight`;
+- dashboard `Bus Most SNP → VIE` vs guide `Bus Most SNP → Vienna Airport`.
+
+Other differences include schedule row counts (e.g. day 2: 7 dashboard timeline entries vs 6 guide entries) and note counts. These require day-by-day review to distinguish editorial compression/expansion from omitted or changed itinerary facts. The 203 count is a literal comparison count, not a count of 203 confirmed errors.
+
+The first run's comparator step succeeded, but its artifact upload path contained a literal escaped newline, so only the extracted JSON was included in the uploaded artifact. The workflow path was corrected in commit `ae25b405777757caa7d8e229f4a7642e76675cf6`; a follow-up run with corrected artifact packaging has not yet been confirmed. Do not claim the guide-diff JSON artifact was downloaded or independently inspected until that rerun is confirmed.
+
+The comparator is an initial audit tool, not yet a release gate. It currently compares text-normalized title/subtitle/hotel/timeline content and note counts; it does not yet semantically reconcile dates, prices, booking details, transport tables, or editorially rewritten descriptions. The comparison report must be improved before interpreting all differences.
