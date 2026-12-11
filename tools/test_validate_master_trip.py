@@ -1,8 +1,11 @@
 """Unit tests for Master Trip Schema 1.0 semantic validation."""
 
+import json
 import unittest
+from pathlib import Path
 
-from tools.validate_master_trip import validate_semantics
+from jsonschema import Draft202012Validator, FormatChecker
+from tools.validate_master_trip import ROOT, SCHEMA_PATH, validate_semantics
 
 
 def sample():
@@ -23,6 +26,10 @@ def sample():
 class SemanticValidationTests(unittest.TestCase):
     def test_valid_minimal_trip(self):
         validate_semantics(sample())
+
+    def test_sample_conforms_to_json_schema(self):
+        schema = json.loads(SCHEMA_PATH.read_text(encoding='utf-8'))
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(sample())
 
     def test_rejects_duplicate_entity_ids(self):
         data = sample()
