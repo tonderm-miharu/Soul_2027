@@ -95,8 +95,8 @@ class RendererTests(unittest.TestCase):
     def test_dashboard_tasks_are_grouped_and_keep_canonical_done_defaults(self):
         data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
         data["tasks"] = [
-            {"id": "task-later", "text": "Later booking", "status": "open", "priority": "low"},
-            {"id": "task-urgent", "text": "Urgent ticket", "status": "done", "priority": "urgent", "due_date": "2027-05-14", "category": "Transport", "description": "Confirm ticket", "url": "https://example.com/ticket"}
+            {"id": "task-map", "text": "Urgent ticket", "status": "done", "priority": "urgent", "due_date": "2027-05-14", "category": "Transport", "description": "Confirm ticket", "url": "https://example.com/ticket"},
+            {"id": "task-later", "text": "Later booking", "status": "open", "priority": "low"}
         ]
         rendered = render_dashboard(dashboard_context(build_model(data)))
         self.assertIn("By date", rendered)
