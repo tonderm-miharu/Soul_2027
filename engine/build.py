@@ -55,7 +55,7 @@ def build(trip_path: Path, output_path: Path) -> Path:
         raise ValueError("Output directory must not contain or overwrite the input trip file")
 
     # Import the validator from this project-local engine copy.
-    from validate import validate_file
+    from engine.validate import validate_file
 
     validate_file(trip_path)
     data = json.loads(trip_path.read_text(encoding="utf-8"))
