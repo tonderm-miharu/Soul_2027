@@ -83,6 +83,24 @@ class RendererTests(unittest.TestCase):
         self.assertIn("showModal()", self.dashboard)
         self.assertIn("dialog.addEventListener('close'", self.dashboard)
 
+    def test_dashboard_weather_uses_seasonal_fallback_and_optional_live_forecast(self):
+        data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        data["weather"] = {
+            "enabled": True, "provider": "open-meteo", "forecast_days": 16, "cache_hours": 24,
+            "fallback": {"strategy": "seasonal_region_month", "defaults": [{
+                "region_id": "guide-arrival", "month": 5,
+                "description": "Mild spring weather", "min_temp_c": 12, "max_temp_c": 21
+            }]}
+        }
+        data["locations"][0]["region_id"] = "guide-arrival"
+        data["locations"][0]["coordinates"] = {"latitude": 47.2, "longitude": 13.1}
+        rendered = render_dashboard(dashboard_context(build_model(data)))
+        self.assertIn('id="weather-panel"', rendered)
+        self.assertIn("Mild spring weather", rendered)
+        self.assertIn("api.open-meteo.com/v1/forecast", rendered)
+        self.assertIn("trip:'+cfg.trip_id+':weather:v1", rendered)
+        self.assertIn("Forecast unavailable", rendered)
+
     def test_user_text_is_html_escaped(self):
         hostile = self.dashboard.replace("Sample trip", "&lt;script&gt;")
         self.assertNotIn("<script>&lt;script&gt;</script>", hostile)
