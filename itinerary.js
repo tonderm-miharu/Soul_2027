@@ -348,6 +348,28 @@ const CLIMATE_END = '2020-12-31';
 const CLIMATE_TTL = 30 * 86400000;
 const weatherDays = days.filter(d => d.coords);
 const weatherKey = d => `${d.date}:${d.coords.join(',')}`;
+// Static seasonal fallback, following the Japan 2026 principle: weather is
+// always shown even when the external climate/forecast services are unavailable.
+// Values are broad seasonal normals, not a day-specific historical calculation.
+const SEASONAL_WEATHER = {
+    1: {min:-7,max:1,code:3,desc:'Cold winter; freezing conditions are common'},
+    2: {min:-4,max:4,code:3,desc:'Cold and mostly dry winter weather'},
+    3: {min:2,max:11,code:2,desc:'Cool spring weather'},
+    4: {min:8,max:18,code:2,desc:'Mild spring weather'},
+    5: {min:14,max:23,code:2,desc:'Mild and increasingly warm'},
+    6: {min:19,max:27,code:2,desc:'Warm and humid; rainy season begins'},
+    7: {min:23,max:29,code:3,desc:'Hot, humid and often rainy'},
+    8: {min:24,max:30,code:3,desc:'Hot and humid summer weather'},
+    9: {min:18,max:26,code:2,desc:'Warm days and cooler evenings'},
+    10:{min:10,max:19,code:1,desc:'Mild, generally dry autumn weather'},
+    11:{min:3,max:11,code:1,desc:'Cool and increasingly cold'},
+    12:{min:-4,max:4,code:3,desc:'Cold winter weather'}
+};
+function seasonalAverage(day) {
+    const month = Number(day.date.slice(5,7));
+    const value = SEASONAL_WEATHER[month];
+    return value ? {...value, rain:null, wet:null, wind:null, fallback:true} : null;
+}
 const weatherLabel = code => code === 0 ? '☀️ Clear' : code <= 3 ? '⛅ Cloudy' : code <= 48 ? '🌫️ Fog' : code <= 67 || (code >= 80 && code <= 82) ? '🌧️ Rain' : code >= 95 ? '⛈️ Thunderstorms' : '🌨️ Snow';
 const climateLabel = code => code === 0 ? 'Mostly clear' : code <= 3 ? 'Partly cloudy' : code <= 48 ? 'Foggy' : code <= 67 || (code >= 80 && code <= 82) ? 'Rain is typical' : code >= 95 ? 'Thunderstorms occurred' : 'Snow is possible';
 function renderWeather() {
@@ -361,14 +383,17 @@ function renderWeather() {
         const climate = climates[key];
         const average = !live && climate && [climate.min, climate.max, climate.rain, climate.wet, climate.wind, climate.code, climate.fetched].every(Number.isFinite)
             && Date.now() - climate.fetched < CLIMATE_TTL;
-        const short = live ? `${forecast.max}°` : average ? `${climate.max}° avg.` : weatherLoadError ? 'Weather unavailable' : 'Weather loading…';
+        const seasonal = !live && !average ? seasonalAverage(d) : null;
+        const short = live ? `${forecast.max}°` : average ? `${climate.max}° avg.` : seasonal ? `${seasonal.max}° avg.` : 'Weather unavailable';
         const shortEl = $(`wx-short-${d.number}`);
         if (shortEl) shortEl.textContent = ` · ${short}`;
         const details = live
             ? `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-temp">${forecast.min}–${forecast.max} °C <span class="weather-badge weather-live">Forecast</span></div><div class="weather-detail-desc">${weatherLabel(forecast.code)}</div><div class="weather-detail-extra">${Number.isFinite(forecast.rain) ? `Rain ${forecast.rain} mm` : ''}${Number.isFinite(forecast.wet) ? ` · ${forecast.wet}% chance` : ''}${Number.isFinite(forecast.wind) ? ` · Wind up to ${forecast.wind} km/h` : ''}</div></div></div>`
             : average
                 ? `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-temp">${climate.min}–${climate.max} °C <span class="weather-badge weather-avg">Climate avg. · 1991–2020</span></div><div class="weather-detail-desc">${climateLabel(climate.code)}</div><div class="weather-detail-extra">Average precipitation ${climate.rain} mm · wet days ${climate.wet}% · typical max wind ${climate.wind} km/h</div></div></div>`
-                : `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-desc">${weatherLoadError ? 'Weather data is temporarily unavailable. Try refreshing.' : 'Loading climate averages (1991–2020)…'}</div></div></div>`;
+                : seasonal
+                    ? `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-temp">${seasonal.min}–${seasonal.max} °C <span class="weather-badge weather-avg">Seasonal avg.</span></div><div class="weather-detail-desc">${seasonal.desc}</div></div></div>`
+                    : `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-desc">Weather data is unavailable for this day.</div></div></div>`;
         const detailEl = $(`wx-detail-${d.number}`);
         if (detailEl) detailEl.innerHTML = details;
     }
