@@ -150,7 +150,7 @@ def build(trip_path: Path, output_path: Path) -> Path:
             '<link rel="manifest" href="./manifest.webmanifest"></head>',
         ).replace(
             "</body>",
-            '<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./service-worker.js").catch(() => {});</script></body>',
+            '<script>if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("./service-worker.js").catch(() => {});</script></body>',
         )
         dashboard_file = temporary / "itinerary.html"
         guide_file = temporary / "guide.html"
