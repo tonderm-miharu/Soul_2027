@@ -53,6 +53,13 @@ def build_model(data: dict[str, Any]) -> dict[str, Any]:
             "tasks": day_tasks,
         })
 
+    resolved_transports = [
+        {**segment,
+         "from_location": locations.get(segment.get("from_location_id")),
+         "to_location": locations.get(segment.get("to_location_id"))}
+        for segment in source.get("transport_segments", [])
+    ]
+
     resolved_day_by_id = {day["id"]: day for day in resolved_days}
     resolved_phases = []
     for phase in sorted(source.get("phases", []), key=lambda item: item.get("order", 0)):
@@ -72,6 +79,7 @@ def build_model(data: dict[str, Any]) -> dict[str, Any]:
         "tasks": source.get("tasks", []),
         "contacts": contacts,
         "transport_segments": source.get("transport_segments", []),
+        "resolved_transports": resolved_transports,
         "links": links,
         "weather": source.get("weather", {}),
         "guide": source.get("guide", {}),
@@ -99,7 +107,7 @@ def dashboard_context(model: dict[str, Any]) -> dict[str, Any]:
         "stays": model["stays"],
         "accommodations": model["accommodations"],
         "contacts": model["contacts"],
-        "transport_segments": model["transport_segments"],
+        "transport_segments": model["resolved_transports"],
         "links": model["links"],
         "weather": model["weather"],
     }
