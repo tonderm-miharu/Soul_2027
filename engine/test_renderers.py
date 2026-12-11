@@ -91,6 +91,8 @@ class RendererTests(unittest.TestCase):
         self.assertIn('data-date="2027-05-14"', self.dashboard)
         self.assertIn('class="calendar-cell weekend"', self.dashboard)
         self.assertIn("calendar-cell[data-date]", self.dashboard)
+        self.assertIn("nowLocal.getFullYear()", self.dashboard)
+        self.assertNotIn("toLocaleDateString('en-CA')", self.dashboard)
         self.assertIn("Journey phases", self.dashboard)
         self.assertIn("Task status", self.dashboard)
         self.assertIn("Places", self.dashboard)
