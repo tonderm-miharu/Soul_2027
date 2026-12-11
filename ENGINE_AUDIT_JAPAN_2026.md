@@ -410,3 +410,68 @@ The current GitHub source inspected in this audit is a coherent older itinerary 
 - Later confirmed trip planning has a different start date and a different itinerary structure.
 
 This is a provenance/version issue, not a design issue. Before using Japan 2026 as the canonical **data** fixture or migrating any itinerary content, identify the intended authoritative final data source/version. Until then, this repository snapshot is valid evidence for visual design, component inventory and interaction behavior only. Do not silently merge it with later itinerary facts from conversation history.
+
+
+
+## 19. Dashboard navigation, filters and secondary views — source inspection
+
+**Navigation surfaces identified**
+- Modal entry points: Links, Calendar, Tasks, Overview and News.
+- Secondary view entry points: Hotels, Contacts and Transport.
+- Additional modal elements exist for News, Tasks, Contacts, Hotels, Transport, Calendar, Links and Overview.
+- Desktop and mobile task containers are rendered from the same task dataset.
+- Desktop/mobile search inputs are synchronized. The search clear control is updated alongside the synchronized value.
+
+**Filters**
+- Filter tags exposed in the inspected source: `ho`, `car`, `bike`, `onsen`, `meet`.
+- Filtering is OR-based across active tags: a day is shown if it contains at least one active tag.
+- Search is applied after tag filtering and checks the rendered card's text content.
+- Calendar cells are dimmed based on tag filters; the calendar does not receive the text-search query.
+- Flight/festival tags are used for day-card icons/data, but are not exposed as filter buttons in the inspected filter set.
+
+**Calendar**
+- Calendar month definitions are hardcoded to September, October and November 2026, with a partial first and last month.
+- It builds a date-to-day lookup from `DAYS`, renders Monday-first weekday headings, marks weekends/today and applies a special Home Office class.
+- Clicking a populated date closes the calendar modal, scrolls to the corresponding day card and expands it.
+- Sidebar and modal calendars are rendered separately from the same function.
+- The Home Office visual fraction is inferred from a timeline text containing `HOME OFFICE` and a narrowly matched time range. It defaults to eight hours when the time cannot be parsed.
+
+**Secondary view data and coupling**
+- Hotels are derived from day records and `HOTEL_INFO`, but price totals are parsed from display strings (EUR). Provider/payment/meal/cancellation badges are assembled in the view separately from the day card.
+- Contacts are rendered from a separate `CONTACTS` array with name, display date, note and optional day number.
+- Transport is a static HTML view with manually authored routes, dates, times, booking labels and providers. It is not generated from the day timeline or a structured transport dataset.
+- The current view set therefore duplicates accommodation and transport facts across the day cards, side views and printable guide.
+
+**Countdown and timezone**
+- Countdown start date and trip duration are hardcoded in the function; it animates a three-digit rolling display and stops displaying after the configured trip window.
+- Timezone clocks are hardcoded to `Asia/Tokyo` and `Europe/Prague`, updated every second.
+- These should become trip configuration values, with an explicit optional display timezone pair and a configurable countdown target.
+
+## 20. Tag and icon semantics — observed vocabulary
+
+The day-card tag icon renderer contains these explicit tag-to-icon mappings:
+- `ho`: text mark “HO”.
+- `car`: car.
+- `bike`: bicycle.
+- `onsen`: hot spring.
+- `meet`: person/contact.
+- `flight`: airplane.
+- `fest`: star/festival marker.
+
+Only the subset `ho`, `car`, `bike`, `onsen`, `meet` is exposed in the filter controls. The other mapped tags still render as day metadata/icons.
+
+The timeline dot styling maps `transport`, `food`, `sight`, and `work`; unknown or empty values produce the neutral/no-extra-class treatment.
+
+The text-content icon parser uses a separate icon vocabulary from day tags. The source defines dedicated SVGs for operational reminder concepts (including flight, car, phone, card, laundry, bag, package, note, ticket, fuel, person and food, with further entries in the same object). These are inline presentation tokens embedded in reminder/note text, not structured task categories. Master Template should represent task category/icon explicitly rather than depending on emoji/text parsing, while retaining a migration adapter for existing strings.
+
+## 21. Additional architecture and reliability implications
+
+- `renderHotels()` duplicates booking badge logic from the day card and parses a numeric total out of formatted price text. Normalize amounts/currencies and create one reusable booking-status presentation mapping.
+- `renderContacts()` depends on a separate array; contact status is currently embedded in free-text notes (e.g. confirmed/proposal). Model meeting status explicitly.
+- `renderTransport()` is manually authored HTML, so the same flight can be represented independently in the day timeline, transport view and guide reference table. A single `transport_segments[]` source should feed all three.
+- The Home Office card gradient and calendar stripe are calculated by parsing timeline prose. Store structured work blocks or an explicit duration instead of matching the literal phrase `HOME OFFICE`.
+- The calendar, countdown, progress strip and auto-scroll each embed trip-specific date/day assumptions. Derive these from trip metadata and actual day records.
+- The one-second timezone interval is presentation-only and should be started/stopped safely by the page lifecycle; it should not be coupled to itinerary rendering.
+- The print action opens the separate guide HTML in a new tab; it does not print the dashboard itself. The guide remains an independent output.
+
+These findings are based on static source inspection only; no browser interaction or cross-device test is claimed.
