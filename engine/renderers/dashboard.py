@@ -26,6 +26,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
     phases = context.get("phases", [])
     clocks = context.get("presentation", {}).get("clocks", [])
     accommodations = context.get("accommodations", [])
+    stays = context.get("stays", [])
     contacts = context.get("contacts", [])
     transports = context.get("transport_segments", [])
     links = context.get("links", [])
