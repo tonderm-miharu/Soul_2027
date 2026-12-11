@@ -26,6 +26,12 @@ jobs:
           python -m py_compile tools/extract_japan_2026.py
           python -m unittest tools.test_extract_japan_2026
           python tools/extract_japan_2026.py japan-source/itinerar.html --out migration/japan-2026
+      - name: Compare dashboard data with printable guide
+        run: |
+          python tools/compare_japan_guide.py \
+            --data migration/japan-2026/japan-2026-extracted.json \
+            --guide japan-source/japan-travel-guide.html \
+            --out migration/japan-2026/japan-2026-guide-diff.json
       - name: Upload extraction reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -33,4 +39,4 @@ jobs:
           name: japan-2026-extraction
           path: |
             migration/japan-2026/japan-2026-extracted.json
-            migration/japan-2026/japan-2026-exceptions.json
+            migration/japan-2026/japan-2026-exceptions.json\n          migration/japan-2026/japan-2026-guide-diff.json
