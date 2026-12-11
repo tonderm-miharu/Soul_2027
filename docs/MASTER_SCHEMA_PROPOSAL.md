@@ -1,6 +1,6 @@
 # Master Trip Schema 1.0 — Proposal (not approved)
 
-**Status:** Design proposal derived from the Japan 2026 reference audit.  
+**Status:** Consolidated Master Schema 1.0 design candidate; ready for final user approval.  
 **Reference fixture:** `tonderm-miharu/japan2026`, source commit `3173b220e079ddd99bee845bb7ec4570c0f1fde8`.  
 **Scope:** Shared data contract for the interactive itinerary dashboard and the editorial printable guide.  
 **Implementation status:** Not started. This document does not authorize engine implementation or migration of Seoul `trip.json`.
@@ -197,4 +197,53 @@ The guide uses Inter, Playfair Display, Noto Serif JP and JetBrains Mono; A4 pag
 - Exact canonical IDs and date/time treatment for transport segments spanning midnight/timezones.
 - Which guide reference tables beyond transport should be structured data versus authored tables.
 
-No engine implementation or Seoul trip-data migration should begin until these decisions are reviewed and explicitly approved.
+No engine implementation or Seoul trip-data migration should begin until the consolidated design is explicitly approved.
+
+
+## 13. Consolidated v1.0 decisions
+
+The following defaults resolve the design choices listed in section 12. They are the recommended normative contract for Master Schema 1.0; they do not authorize implementation by themselves.
+
+| Topic | Master Schema 1.0 decision |
+|---|---|
+| Geographic identity | Use one shared `locations[]` collection. POIs, day locations, accommodation addresses, transport endpoints and weather locations reference location IDs. Accommodation, transport and POI remain separate typed domain entities. |
+| Day structure | Store days as one top-level ordered `days[]` collection. Each day has a stable ID, sequential day number, ISO date and explicit phase/region references. Do not nest the canonical day records inside chapters. |
+| Operational phases vs guide regions | Keep `phases[]` and `guide.regions[]` separate. A phase controls itinerary grouping/progress; a guide region controls editorial chapter title, intro, callouts and chapter order. They may reference each other. |
+| Tasks | Use one canonical global `tasks[]` collection with stable IDs. Days and phases reference task IDs. A task can be day-specific without being a duplicate day-local object. Status and priority are separate fields. |
+| Task completion | Store completion and other mutable UI state outside canonical `trip.json`, in project-local browser storage keyed by trip ID and task ID. The source itinerary remains unchanged by user interaction. |
+| Accommodation | Separate `accommodations[]` (property), `stays[]` (booking/date range) and day-level display labels. Transit/flight labels never imply a stay. |
+| Transport | Use first-class `transport_segments[]` with mode-specific fields. Departure and arrival are local date-times with explicit IANA timezones. Timeline entries and guide tables reference the same transport segment instead of copying route facts. |
+| Contacts and links | Use canonical `contacts[]` and `links[]` collections with stable IDs. Appointment/status details are structured only when supported by source data; otherwise preserve authored notes. |
+| Presentation ownership | Theme, fonts/assets, clocks, filters, icons and display options belong to `presentation` (including clock labels and IANA zones). They are not trip facts. |
+| Editorial guide | Guide modules are optional and separately authored. Repeated day/transport/accommodation facts reference canonical entities; features, regional prose, quotes, callouts, hotel spotlights and editorial advice remain authored guide content. |
+| TOC pagination | Page references remain manually reviewed in v1.0. No automatic page-number calculation is assumed. |
+| Weather | Weather configuration is optional; each day/phase uses an explicit weather location reference. Seasonal defaults remain the fallback and live forecasts are optional. Weather failure must not break rendering. |
+| Tags and extensions | Use an extensible project tag registry. Unknown tags/optional fields are preserved and reported as warnings, not silently discarded or allowed to change layout. |
+| Provenance | Imported entities retain source identity, source locator where available, original values and approved transformation notes. Provenance is not consumed by renderers. |
+
+### Canonical ownership boundaries
+
+- `trip.json` owns canonical trip facts and authored guide content.
+- The pinned engine owns validation, rendering, interactions and build behavior.
+- `presentation` owns visual configuration and asset references, not renderer code.
+- Generated HTML/PDF is build output only.
+- Project-local browser state owns task completion, expanded/collapsed cards, filters and last-selected view.
+- Migration tooling owns source mapping, provenance and exception reports.
+
+### Required build/release contract
+
+A project is publishable only when:
+1. Its `schema_version` and pinned `engine_version` are declared and supported.
+2. Structural validation, stable-ID uniqueness, date ordering and reference integrity pass.
+3. The dashboard and printable guide build from the same canonical trip data.
+4. A data-only change does not modify engine code, theme assets or renderer templates.
+5. Functional, responsive visual-regression, A4 print and offline/PWA checks pass for the pinned engine release.
+6. Any intentional visual/behavioral deviation from the Japan reference is explicitly documented and approved.
+
+### Migration scope boundary
+
+The Japan 2026 source audit and Seoul 2027 migration map establish the architectural principles and representative legacy shapes. They do not require every editorial difference, unused reference link or historical note to be normalized before the schema can be approved. Such details are handled during a specific trip migration, with source preservation and warnings where necessary.
+
+### Approval
+
+This document is now the consolidated design candidate. The remaining gate is user approval of Master Schema 1.0. Until that approval, do not create the engine, migrate Seoul `trip.json`, or change published project outputs.
