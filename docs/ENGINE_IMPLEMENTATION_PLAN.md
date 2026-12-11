@@ -319,3 +319,15 @@ Implemented a project-scoped offline package in the staging build:
 - The manifest starts at the dashboard in standalone display mode. Icons are not emitted yet, so install artwork and store-quality PWA metadata remain future work.
 
 The offline package is generated only in staging. No published Seoul files or service worker were changed. Tests cover emitted assets, registration, manifest start URL, cache namespace and atomic precache wiring. Browser-level offline install/refresh and cross-project cache-isolation tests remain required before release.
+
+
+### Dashboard renderer iteration — monthly calendar grid
+
+The dashboard calendar dialog now uses a real month grid rather than a list of date cards:
+- Months are derived from actual canonical day dates, so trip length and year boundaries do not rely on hard-coded itinerary ranges.
+- Week columns begin Monday, matching the Japan reference calendar.
+- Dates without a canonical itinerary day remain blank; only real trip days are clickable.
+- Each day cell exposes its date, title and location accessibly; clicking continues to use the existing day navigation and expansion behavior.
+- Weekend cells are visually differentiated, and the current local date receives a highlight when it falls inside the trip.
+
+Renderer tests cover month heading, Monday-first weekday labels, real day cells, weekend styling, date metadata and current-day highlighting. Browser screenshot comparison and visual parity remain open.
