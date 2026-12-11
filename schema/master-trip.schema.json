@@ -1,0 +1,1509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tonderm-miharu.github.io/trip-engine/schema/master-trip-1.0.schema.json",
+  "title": "Master Trip Schema 1.0",
+  "description": "Canonical trip data for the versioned, project-local itinerary engine. Dashboard and printable guide are generated from this same document.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "engine_version",
+    "trip",
+    "presentation",
+    "phases",
+    "days",
+    "locations",
+    "accommodations",
+    "stays",
+    "tasks",
+    "contacts",
+    "transport_segments",
+    "links",
+    "weather",
+    "guide",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "engine_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "trip": {
+      "$ref": "#/$defs/trip"
+    },
+    "presentation": {
+      "$ref": "#/$defs/presentation"
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/phase"
+      }
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/day"
+      }
+    },
+    "locations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/location"
+      }
+    },
+    "accommodations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/accommodation"
+      }
+    },
+    "stays": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stay"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    },
+    "contacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contact"
+      }
+    },
+    "transport_segments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/transport"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "weather": {
+      "$ref": "#/$defs/weather"
+    },
+    "guide": {
+      "$ref": "#/$defs/guide"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "timeZone": {
+      "type": "string",
+      "minLength": 1,
+      "description": "IANA timezone identifier, e.g. Asia/Tokyo."
+    },
+    "money": {
+      "type": "object",
+      "required": [
+        "amount",
+        "currency",
+        "basis"
+      ],
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "basis": {
+          "enum": [
+            "per_night",
+            "total",
+            "per_person",
+            "per_leg",
+            "unknown"
+          ]
+        },
+        "tax_included": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "display_override": {
+          "type": "string"
+        },
+        "legacy_price_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "coordinates": {
+      "type": "object",
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      },
+      "additionalProperties": false
+    },
+    "trip": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "start_date",
+        "end_date",
+        "timezone"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "short_title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "start_date": {
+          "$ref": "#/$defs/date"
+        },
+        "end_date": {
+          "$ref": "#/$defs/date"
+        },
+        "timezone": {
+          "$ref": "#/$defs/timeZone"
+        },
+        "home_timezone": {
+          "$ref": "#/$defs/timeZone"
+        },
+        "language": {
+          "type": "string",
+          "minLength": 2
+        },
+        "country": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "clock": {
+      "type": "object",
+      "required": [
+        "label",
+        "time_zone"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "time_zone": {
+          "$ref": "#/$defs/timeZone"
+        }
+      },
+      "additionalProperties": true
+    },
+    "tag": {
+      "type": "object",
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "filter_visible": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "presentation": {
+      "type": "object",
+      "properties": {
+        "theme": {
+          "type": "object",
+          "properties": {
+            "tokens": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "phase_palette": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "family": {
+                "type": "string"
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "license": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "clocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clock"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tag"
+          }
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string"
+              },
+              "tag_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "features": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "phase": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "day_ids"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "region_id": {
+          "$ref": "#/$defs/id"
+        },
+        "day_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "timelineEntry": {
+      "type": "object",
+      "required": [
+        "id",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "start_time": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "end_time": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "time_label": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "location_id": {
+          "$ref": "#/$defs/id"
+        },
+        "transport_segment_id": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "confirmed",
+            "optional",
+            "cancelled",
+            "completed"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "note": {
+      "type": "object",
+      "required": [
+        "id",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "info",
+            "tip",
+            "warning",
+            "highlight",
+            "reminder",
+            "other"
+          ]
+        },
+        "visibility": {
+          "enum": [
+            "dashboard",
+            "guide",
+            "both",
+            "internal"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "stop": {
+      "type": "object",
+      "required": [
+        "id",
+        "location_id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "location_id": {
+          "$ref": "#/$defs/id"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "category": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "visited",
+            "optional",
+            "cancelled"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "additionalProperties": true
+    },
+    "day": {
+      "type": "object",
+      "required": [
+        "id",
+        "number",
+        "date",
+        "title",
+        "phase_id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "phase_id": {
+          "$ref": "#/$defs/id"
+        },
+        "region_id": {
+          "$ref": "#/$defs/id"
+        },
+        "location_id": {
+          "$ref": "#/$defs/id"
+        },
+        "weather_location_id": {
+          "$ref": "#/$defs/id"
+        },
+        "tag_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "home_office": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/timelineEntry"
+          }
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stop"
+          }
+        },
+        "stay_id": {
+          "$ref": "#/$defs/id"
+        },
+        "accommodation_label": {
+          "type": "string"
+        },
+        "note_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/note"
+          }
+        },
+        "task_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "provenance": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "location": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_local": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "coordinates": {
+          "$ref": "#/$defs/coordinates"
+        },
+        "timezone": {
+          "$ref": "#/$defs/timeZone"
+        },
+        "region_id": {
+          "$ref": "#/$defs/id"
+        },
+        "map_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "map_query": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "accommodation": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "location_id": {
+          "$ref": "#/$defs/id"
+        },
+        "website": {
+          "type": "string",
+          "format": "uri"
+        },
+        "map_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "stay": {
+      "type": "object",
+      "required": [
+        "id",
+        "accommodation_id",
+        "check_in",
+        "check_out"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "accommodation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "check_in": {
+          "$ref": "#/$defs/date"
+        },
+        "check_out": {
+          "$ref": "#/$defs/date"
+        },
+        "booking_status": {
+          "enum": [
+            "unknown",
+            "planned",
+            "reserved",
+            "confirmed",
+            "cancelled",
+            "completed"
+          ]
+        },
+        "provider": {
+          "type": "string"
+        },
+        "payment_status": {
+          "enum": [
+            "unknown",
+            "unpaid",
+            "deposit_paid",
+            "paid",
+            "pay_on_site"
+          ]
+        },
+        "meal_plan": {
+          "type": "string"
+        },
+        "cancellation_deadline": {
+          "$ref": "#/$defs/date"
+        },
+        "cancellation_policy": {
+          "type": "string"
+        },
+        "price": {
+          "$ref": "#/$defs/money"
+        },
+        "room_notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "id",
+        "text",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "open",
+            "in_progress",
+            "done",
+            "cancelled"
+          ]
+        },
+        "priority": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "urgent"
+          ]
+        },
+        "due_date": {
+          "$ref": "#/$defs/date"
+        },
+        "due_at": {
+          "$ref": "#/$defs/dateTime"
+        },
+        "category": {
+          "type": "string"
+        },
+        "day_id": {
+          "$ref": "#/$defs/id"
+        },
+        "phase_id": {
+          "$ref": "#/$defs/id"
+        },
+        "location_id": {
+          "$ref": "#/$defs/id"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "contact": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organization": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "day_id": {
+          "$ref": "#/$defs/id"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "status": {
+          "enum": [
+            "unknown",
+            "planned",
+            "requested",
+            "confirmed",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "transport": {
+      "type": "object",
+      "required": [
+        "id",
+        "mode",
+        "from_location_id",
+        "to_location_id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "mode": {
+          "enum": [
+            "flight",
+            "rail",
+            "bus",
+            "ferry",
+            "rental_car",
+            "bicycle",
+            "local_transit",
+            "walk",
+            "other"
+          ]
+        },
+        "from_location_id": {
+          "$ref": "#/$defs/id"
+        },
+        "to_location_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "service_number": {
+          "type": "string"
+        },
+        "departure": {
+          "type": "object",
+          "required": [
+            "local_datetime",
+            "timezone"
+          ],
+          "properties": {
+            "local_datetime": {
+              "$ref": "#/$defs/dateTime"
+            },
+            "timezone": {
+              "$ref": "#/$defs/timeZone"
+            },
+            "terminal": {
+              "type": "string"
+            },
+            "station": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "arrival": {
+          "type": "object",
+          "required": [
+            "local_datetime",
+            "timezone"
+          ],
+          "properties": {
+            "local_datetime": {
+              "$ref": "#/$defs/dateTime"
+            },
+            "timezone": {
+              "$ref": "#/$defs/timeZone"
+            },
+            "terminal": {
+              "type": "string"
+            },
+            "station": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "booking_status": {
+          "enum": [
+            "unknown",
+            "not_required",
+            "to_book",
+            "reserved",
+            "confirmed",
+            "cancelled",
+            "completed"
+          ]
+        },
+        "price": {
+          "$ref": "#/$defs/money"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "url"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "category": {
+          "type": "string"
+        },
+        "related_entity_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "status": {
+          "type": "string"
+        },
+        "editorial_group": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "weather": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "forecast_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache_hours": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fallback": {
+          "type": "object",
+          "properties": {
+            "strategy": {
+              "enum": [
+                "seasonal_region_month",
+                "static_only",
+                "none"
+              ]
+            },
+            "defaults": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "region_id",
+                  "month"
+                ],
+                "properties": {
+                  "region_id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "month": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "icon": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "min_temp_c": {
+                    "type": "number"
+                  },
+                  "max_temp_c": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "richBlock": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "paragraph",
+            "heading",
+            "quote",
+            "list",
+            "callout",
+            "table"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "guide": {
+      "type": "object",
+      "properties": {
+        "cover": {
+          "type": "object",
+          "properties": {
+            "title_local": {
+              "type": "string"
+            },
+            "subtitle": {
+              "type": "string"
+            },
+            "date_label": {
+              "type": "string"
+            },
+            "feature_labels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "toc": {
+          "type": "object",
+          "properties": {
+            "manual_page_refs": {
+              "type": "boolean"
+            },
+            "sections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "target_id": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "overview": {
+          "type": "object",
+          "properties": {
+            "intro": {
+              "type": "string"
+            },
+            "highlights": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "statistics": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "derived",
+                      "editorial_estimate",
+                      "editorial_fact"
+                    ]
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "blocks"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "category": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "subtitle": {
+                "type": "string"
+              },
+              "lead": {
+                "type": "string"
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/richBlock"
+                }
+              },
+              "related_location_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "related_day_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "phase_id": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string"
+              },
+              "title_local": {
+                "type": "string"
+              },
+              "date_label": {
+                "type": "string"
+              },
+              "intro": {
+                "type": "string"
+              },
+              "day_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "callouts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/richBlock"
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "hotel_spotlights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "blocks"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "accommodation_id": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string"
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/richBlock"
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "reference_sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string"
+              },
+              "intro": {
+                "type": "string"
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/richBlock"
+                }
+              },
+              "transport_segment_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "back_cover": {
+          "type": "object",
+          "properties": {
+            "quote": {
+              "type": "string"
+            },
+            "attribution": {
+              "type": "string"
+            },
+            "closing_mark": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "source_repository": {
+          "type": "string"
+        },
+        "source_commit": {
+          "type": "string"
+        },
+        "source_file": {
+          "type": "string"
+        },
+        "source_sha256": {
+          "type": "string"
+        },
+        "imported_at": {
+          "$ref": "#/$defs/dateTime"
+        },
+        "legacy_fields": {
+          "type": "object"
+        },
+        "transformations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entity_type": {
+                "type": "string"
+              },
+              "entity_id": {
+                "$ref": "#/$defs/id"
+              },
+              "description": {
+                "type": "string"
+              },
+              "approved": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "info",
+                  "warning",
+                  "error"
+                ]
+              },
+              "entity_id": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}
