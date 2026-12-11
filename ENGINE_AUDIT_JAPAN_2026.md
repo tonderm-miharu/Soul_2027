@@ -816,3 +816,31 @@ Additional checks on the downloaded artifact:
 - The two JSON files were downloaded from the Actions artifact and inspected; source SHA and expected SHA match.
 
 The first two workflow runs failed: first because the workflow attempted to check out `main` even though the Japan repository's default branch is `master`; next due to numeric JavaScript object keys not being accepted by the literal parser. The workflow now checks out the immutable source commit and the parser preserves numeric object keys as their JavaScript string property names. The successful run demonstrates extraction of the eight configured constants, not yet full migration completeness or correctness of every cross-reference. The phase definitions, weather defaults, guide editorial content, source locations per record and detailed POI/map-link reconciliation remain outstanding.
+
+
+## 34. Phase/weather extraction, parser tests and relationship audit
+
+Expanded the read-only extractor to include:
+- `phases` (9 progress-strip phase records);
+- `WEATHER_ICONS` (8 SVG icon definitions);
+- `WEATHER_DEFAULTS` (8 regional default-weather records).
+
+The weather defaults refer to `WEATHER_ICONS.<name>`. The parser now supports only explicitly whitelisted symbolic member references, resolves those against the extracted icon map, and converts the resulting SVG back to a stable icon key in the JSON data. Other executable or unresolved references remain rejected.
+
+Added `tools/test_extract_japan_2026.py` and made CI run nine unit tests before extracting the source. Tests cover nested literals, trailing commas, numeric object keys, Unicode, escaped apostrophes, comments, whitelisted symbolic references, unresolved references, executable expressions, duplicate keys and duplicate declarations. GitHub Actions run #48798190017 completed successfully; all 9 tests passed and the expanded extraction succeeded.
+
+A subsequent relationship-audit run also completed successfully:
+- Workflow run: [#48798357371](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48798357371)
+- Artifact: `japan-2026-extraction`, ID `16527804071`
+- Extracted data now includes `relationship_audit`.
+
+Relationship findings from the downloaded artifact:
+- 235 POI rows across 53 days, 219 distinct POI names.
+- Five distinct day POI names have no key in `POI_URLS`: 21_21 DESIGN SIGHT, Mori Art Museum, National Art Center Tokyo, Roppongi Hills, Tokyo Midtown.
+- Eighteen `POI_URLS` keys are not referenced by the daily POI lists. These may be legacy, hotel, area or other reference links; do not delete or reclassify without source review.
+- `DAY_TASKS` exists for 28 days; the other 25 days have no daily task block. This is valid absence, not an extraction failure.
+- `HOTEL_INFO` exists for 50 days; days 1, 52 and 53 have no hotel metadata, consistent with the previously inspected flight/transit days.
+- `LOCATIONS` and `DAY_NOTES` each cover all 53 days.
+- Nine phase records assign all 53 days exactly once. The ID `transit` is reused for inbound day 1 and outbound days 52–53. This is a confirmed source design issue for normalization: preserve the visible `FLT` label, but assign unique canonical IDs such as `inbound-transit` and `outbound-transit`.
+
+The five POI names without map URLs and eighteen unused map URL keys are now explicit reconciliation items, not assumed errors. The next step is to trace them back to the source HTML and guide, classify whether they are intentional omissions or stale/standalone links, and then add record-level source locators. No changes have been made to Japan source data or Seoul `trip.json`.
