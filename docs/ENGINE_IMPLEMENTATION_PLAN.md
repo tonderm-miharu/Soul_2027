@@ -295,3 +295,14 @@ Implemented from the pinned Japan 2026 dashboard weather behavior:
 The reference Japan dashboard uses a 16-day Open-Meteo forecast, a 24-hour live cache and regional/month seasonal defaults, with Tokyo October as its historical generic fallback. The Master Schema implementation currently uses only explicitly configured region/month fallback records rather than silently assigning a Tokyo default to unrelated trips. Forecasts require coordinates and are limited to available future dates.
 
 Regression tests cover enabled weather, explicit seasonal fallback, coordinate-backed live forecast wiring and resilience messaging. Weather visual styling and browser-level offline/network tests remain part of later parity validation.
+
+
+### Dashboard renderer iteration — reversible print mode
+
+Implemented against the Japan reference's before/after print expansion behavior:
+- Added a dashboard Print action that invokes the browser print flow.
+- Before printing, all day details are temporarily expanded and their prior expanded/collapsed state is snapshotted.
+- After printing or cancelling the print dialog, each day is restored to its exact previous state, including its `aria-expanded` and `hidden` values.
+- Navigation controls, filters, data panels and dialogs are excluded from the print layout; day cards use a simplified paper-friendly treatment.
+
+Regression tests cover the print action and before/after lifecycle hooks. Browser print-preview and pagination comparison against the Japan reference have not yet been run.
