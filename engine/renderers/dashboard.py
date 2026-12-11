@@ -150,6 +150,7 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 <nav class="progress-strip" aria-label="Trip phases">{phase_strip}</nav>
 <nav class="filters" aria-label="Filter days">{tag_buttons}</nav>
 <section class="day-list" id="days" aria-label="Daily itinerary">{''.join(day_cards) or '<p>No days in this trip yet.</p>'}</section>
+{('<section class="panel" id="weather-panel"><div class="weather-toolbar"><h2>Weather</h2><button type="button" id="weather-refresh">Refresh forecast</button></div><p class="weather-status" id="weather-status">Seasonal outlook</p><div class="weather-grid" id="weather-grid"></div><small>Forecast by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · CC BY 4.0. Forecast availability depends on location and date.</small></section>') if weather_enabled else ''}
 
 <section class="panel"><h2>Hotels & stays</h2><div class="data-grid">{hotel_items}{stay_items or '<p class="sub">No stay bookings.</p>'}</div></section>
 <section class="panel"><h2>Transport</h2><div class="data-grid">{transport_items or '<p class="sub">No transport segments.</p>'}</div></section>
