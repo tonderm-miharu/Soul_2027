@@ -146,8 +146,32 @@ def main():
             if key in data:
                 orphan = sorted(int(k) for k in data[key] if str(k).isdigit() and int(k) not in valid)
                 if orphan: errors.append({"severity":"high","code":"ORPHAN_KEYS","constant":key,"keys":orphan})
+    relationship_audit = {}
+    if "DAYS" in data:
+        poi_rows = [(day.get("day"), poi.get("name")) for day in data["DAYS"] for poi in day.get("pois", [])]
+        poi_names = {name for _, name in poi_rows}
+        map_names = set(data.get("POI_URLS", {}))
+        relationship_audit["pois"] = {
+            "rows": len(poi_rows), "unique_names": len(poi_names),
+            "unique_names_without_map_url": sorted(poi_names - map_names),
+            "map_url_keys_not_used_by_day_pois": sorted(map_names - poi_names)
+        }
+        relationship_audit["day_keyed_metadata"] = {
+            key: {"present_days": len(data.get(key, {})),
+                  "days_without_entry": sorted(valid - {int(k) for k in data.get(key, {}) if str(k).isdigit()})}
+            for key in ("DAY_TASKS", "HOTEL_INFO", "LOCATIONS", "DAY_NOTES")
+        }
+    if "phases" in data:
+        phase_days = [d for phase in data["phases"] for d in phase.get("days", [])]
+        relationship_audit["phases"] = {
+            "count": len(data["phases"]),
+            "day_assignments": len(phase_days),
+            "covered_days": sorted(set(phase_days)),
+            "duplicate_phase_ids": sorted({p.get("id") for p in data["phases"] if sum(1 for q in data["phases"] if q.get("id") == p.get("id")) > 1})
+        }
     report = {"source":{"filename":a.source.name,"sha1":sha,"expected_sha1":a.expected_sha},
-              "counts":{k:len(v) for k,v in data.items()},"data":data,"exceptions":errors}
+              "counts":{k:len(v) for k,v in data.items()},"relationship_audit":relationship_audit,
+              "data":data,"exceptions":errors}
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out/"japan-2026-extracted.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (a.out/"japan-2026-exceptions.json").write_text(json.dumps(errors,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
