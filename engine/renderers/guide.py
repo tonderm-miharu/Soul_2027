@@ -114,11 +114,42 @@ def render_guide(context: dict[str, Any]) -> str:
             f'<p>{_e(back.get("attribution", ""))}</p><strong>{_e(back.get("closing_mark", ""))}</strong></section>'
         )
     intro = _e(overview.get("intro", ""))
+    phases = context.get("phases", [])
+    days_by_id = {day["id"]: day for day in days}
+    phase_rows = []
+    for phase in phases:
+        phase_days = [days_by_id[day_id] for day_id in phase.get("day_ids", []) if day_id in days_by_id]
+        if not phase_days:
+            continue
+        places = []
+        for day in phase_days:
+            name = (day.get("location") or {}).get("name", "")
+            if name and name not in places:
+                places.append(name)
+        phase_rows.append(
+            f'<article class="overview-phase"><span class="phase-dot" style="background:{_e(phase.get("color", "#c41e3a"))}"></span>'
+            f'<div class="phase-info"><strong>{_e(phase.get("label", phase.get("id", "")))}</strong>'
+            f'<small>{_e(phase_days[0].get("date", ""))} – {_e(phase_days[-1].get("date", ""))}</small></div>'
+            f'<p class="phase-places">{_e(" · ".join(places))}</p></article>'
+        )
+    total_places = len({(day.get("location") or {}).get("id") or (day.get("location") or {}).get("name") for day in days if (day.get("location") or {}).get("id") or (day.get("location") or {}).get("name")})
+    overview_page = (
+        f'<section class="overview-page"><header class="section-header"><span class="kanji">旅程概要</span><h2>Journey Overview</h2></header>'
+        f'<div class="overview-stats"><div class="stat-box"><strong class="value">{len(days)}</strong><span class="label">Days</span></div>'
+        f'<div class="stat-box"><strong class="value">{len(phases)}</strong><span class="label">Regions</span></div>'
+        f'<div class="stat-box"><strong class="value">{total_places}</strong><span class="label">Places</span></div>'
+        f'<div class="stat-box"><strong class="value">{len(context.get("stays", []))}</strong><span class="label">Stays</span></div></div>'
+        f'<div class="overview-timeline">{"".join(phase_rows)}</div></section>'
+    )
     return f"""<!doctype html><html lang="{_e(trip.get("language", "en"))}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · Travel guide</title><style>
-@page{{size:A4;margin:10mm}}*{{box-sizing:border-box}}body{{margin:0;color:#242424;background:#eee;font:9pt/1.55 Inter,Arial,sans-serif}}
-main{{max-width:210mm;margin:auto;background:#fff;padding:18mm 17mm}}.cover{{min-height:255mm;display:flex;flex-direction:column;justify-content:center;page-break-after:always;border-bottom:2px solid #222}}
-.jp{{font:24pt Georgia,serif;letter-spacing:.15em;color:#777}}h1{{font:36pt Georgia,serif;line-height:1.1;margin:16mm 0 5mm}}.subtitle{{font-size:12pt;color:#777}}.eyebrow{{font-size:7pt;letter-spacing:.2em;color:#8a6d4b}}.chapter,.feature{{page-break-before:always}}h2{{font:25pt Georgia,serif;margin:0 0 12mm}}.day{{display:grid;grid-template-columns:14mm 1fr;gap:5mm;padding:5mm 0;border-top:1px solid #ddd;break-inside:avoid}}.day-no{{font:20pt Georgia,serif;color:#9b7652}}.date{{font-size:7pt;letter-spacing:.1em;color:#777;text-transform:uppercase;margin:0}}h3{{font-size:12pt;margin:1mm 0 2mm}}ul{{margin:2mm 0;padding-left:5mm}}li{{margin:1mm 0}}.highlights{{display:flex;gap:8mm;flex-wrap:wrap;margin-top:12mm;color:#6b5b4b}}.stat{{display:inline-grid;margin:5mm 8mm 0 0}}.stat strong{{font:20pt Georgia,serif}}.stat span{{font-size:7pt;color:#777}}.lead{{font-size:13pt}}.callout{{padding:5mm;border-left:3px solid #9b7652;background:#f5f1eb;margin:5mm 0}}blockquote{{font:italic 15pt Georgia,serif;color:#65533f}}cite{{font-size:8pt}}table{{border-collapse:collapse;width:100%}}td{{border:1px solid #ddd;padding:2mm}}.toc li{{display:flex;justify-content:space-between;border-bottom:1px dotted #bbb;padding:3mm 0}}.toc a{{color:inherit;text-decoration:none}}.back-cover{{min-height:220mm;display:flex;flex-direction:column;justify-content:center;text-align:center;page-break-before:always}}footer{{margin-top:15mm;font-size:7pt;color:#888}}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+JP:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{{--aka:#c41e3a;--kuro:#1a1a1a;--shiro:#fff;--hai:#f5f5f5;--border:#e0e0e0}}
+@page{{size:A4;margin:10mm}}*{{box-sizing:border-box}}body{{margin:0;color:#242424;background:#eee;font:9pt/1.5 Inter,Arial,sans-serif}}
+main{{max-width:210mm;margin:auto;background:#fff;padding:0 17mm 18mm}}.cover{{min-height:277mm;page-break-after:always;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:3px solid var(--aka);position:relative;padding:20mm 14mm;margin:0 -17mm 18mm}}
+.cover-corner{{position:absolute;width:20mm;height:20mm;border:2px solid var(--aka)}}.cover-corner.tl{{top:5mm;left:5mm;border-right:0;border-bottom:0}}.cover-corner.tr{{top:5mm;right:5mm;border-left:0;border-bottom:0}}.cover-corner.bl{{bottom:5mm;left:5mm;border-right:0;border-top:0}}.cover-corner.br{{bottom:5mm;right:5mm;border-left:0;border-top:0}}
+.jp{{font:600 54pt 'Noto Serif JP',serif;letter-spacing:.15em;color:var(--aka);line-height:1.15}}.cover-line{{width:30mm;height:2px;background:var(--aka);margin:12mm auto 6mm}}h1{{font:400 34pt 'Playfair Display',Georgia,serif;line-height:1.1;margin:8mm 0 5mm;color:var(--kuro)}}.subtitle{{font:400 12pt 'Playfair Display',Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:#666}}.cover-intro{{max-width:125mm;margin:14mm auto 0;color:#555}}.cover-date{{margin-top:18mm;font:500 10pt 'JetBrains Mono',monospace;letter-spacing:.12em;color:#555}}.highlights{{display:flex;gap:8mm;flex-wrap:wrap;justify-content:center;margin-top:16mm;color:#777;font-size:8pt;text-transform:uppercase;letter-spacing:.12em}}
+.day{{display:grid;grid-template-columns:14mm 1fr;gap:5mm;padding:5mm 0;border-top:1px solid #ddd;break-inside:avoid}}.day-no{{font:20pt Georgia,serif;color:#9b7652}}.date{{font-size:7pt;letter-spacing:.1em;color:#777;text-transform:uppercase;margin:0}}h3{{font-size:12pt;margin:1mm 0 2mm}}ul{{margin:2mm 0;padding-left:5mm}}li{{margin:1mm 0}}.highlights{{display:flex;gap:8mm;flex-wrap:wrap;margin-top:12mm;color:#6b5b4b}}.stat{{display:inline-grid;margin:5mm 8mm 0 0}}.stat strong{{font:20pt Georgia,serif}}.stat span{{font-size:7pt;color:#777}}.lead{{font-size:13pt}}.callout{{padding:5mm;border-left:3px solid #9b7652;background:#f5f1eb;margin:5mm 0}}blockquote{{font:italic 15pt Georgia,serif;color:#65533f}}cite{{font-size:8pt}}table{{border-collapse:collapse;width:100%}}td{{border:1px solid #ddd;padding:2mm}}.toc{{background:#1a1a1a;color:#fff;padding:16mm;margin:0 -17mm}}.toc h2{{color:#fff}}.toc li{{display:flex;justify-content:space-between;border-bottom:1px dotted #555;padding:3mm 0;color:#ddd}}.toc a{{color:inherit;text-decoration:none}}.back-cover{{min-height:220mm;display:flex;flex-direction:column;justify-content:center;text-align:center;page-break-before:always}}footer{{margin-top:15mm;font-size:7pt;color:#888}}
 @media screen{{main{{box-shadow:0 3px 25px #0002;margin:20px auto}}}}@media print{{body{{background:white}}main{{padding:0;max-width:none}}}}
-</style></head><body><main><section class="cover"><div class="jp">{local_title}</div><h1>{title}</h1><div class="subtitle">{subtitle}</div><p>{intro}</p><div class="highlights">{"".join(f"<span>{_e(item)}</span>" for item in highlights)}</div><div>{stats_html}</div><footer>{_e(cover.get("date_label", f'{trip.get("start_date","")} — {trip.get("end_date","")}'))}</footer></section>{toc}{features}{"".join(chapters)}{hotel_sections}{reference_sections}{back_cover}</main></body></html>"""
+</style></head><body><main><section class="cover"><span class="cover-corner tl"></span><span class="cover-corner tr"></span><span class="cover-corner bl"></span><span class="cover-corner br"></span><div class="jp">{local_title}</div><div class="cover-line"></div><h1>{title}</h1><div class="subtitle">{subtitle}</div><p class="cover-intro">{intro}</p><div class="highlights">{"".join(f"<span>{_e(item)}</span>" for item in highlights)}</div><div class="cover-date">{_e(cover.get("date_label", f'{trip.get("start_date","")} — {trip.get("end_date","")}'))}</div></section>{overview_page}{toc}{features}{"".join(chapters)}{hotel_sections}{reference_sections}{back_cover}</main></body></html>"""
