@@ -343,3 +343,15 @@ Implemented:
 - Task completion remains namespaced by trip ID and task ID and does not mutate canonical data.
 
 Regression coverage checks the richer overview, task grouping, canonical completion defaults, due dates and reference links. This is a data/interaction enhancement; visual comparison with the Japan dashboard remains open.
+
+
+### Editorial guide renderer iteration — Japan-inspired cover and overview
+
+Implemented:
+- Reworked the A4 cover toward the pinned Japan guide's toner-friendly red frame, corner marks, Japanese title typography, editorial title and restrained date treatment.
+- Added a dedicated dark journey-overview page with counts for days, phases, distinct places and stays.
+- The overview timeline derives each phase's date range and unique day locations from the shared canonical build model; phase colors remain presentation metadata.
+- The shared guide context now exposes the same ordered phase records used by the dashboard.
+- Updated print typography to use the reference font families and a dark contents treatment.
+
+Automated renderer/model tests cover the added phase context and overview content. Exact typography and page pagination still require browser/PDF visual comparison; remote Google Fonts also remain a known offline limitation until locally licensed font assets are pinned.
