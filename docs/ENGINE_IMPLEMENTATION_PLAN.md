@@ -189,3 +189,17 @@ Local engine skeleton:
 CI run [#48809056855](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48809056855) completed successfully. It compiled the local engine, ran the semantic and staging tests, validated the example trip and completed a staging-build smoke test.
 
 Next: implement the canonical read-only build model and renderer interfaces, then rebuild the Japan reference dashboard and guide against the model. Seoul migration remains deferred until those renderers and their release gates are ready.
+
+
+### Shared renderer model checkpoint — 2026-12-11
+
+- `engine/model.py` now builds a read-only, renderer-friendly view model from the validated canonical document.
+- Canonical references are resolved for day locations, weather locations, stays/accommodations, phases, guide regions, timeline locations/transport segments, stop locations and day tasks.
+- Phase groups reuse the same resolved day view models as the flat itinerary; renderers therefore do not need to independently reconstruct relationships.
+- `dashboard_context()` and `guide_context()` expose separate, stable input contracts while sharing the same canonical trip/day data.
+- `engine/build.py` now stages both `trip.canonical.json` and `build-model.json`; the manifest hashes both inputs/outputs and identifies this as a renderer-model staging build.
+- Added model tests for input immutability, day ordering, resolved phase/day links, accommodation resolution and shared dashboard/guide day data.
+
+CI run [#48809633749](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48809633749) passed the updated engine/model test suite and staging smoke test.
+
+Remaining renderer work is substantial: actual dashboard and editorial HTML rendering, data-driven templates, visual/interaction parity against Japan 2026, A4 print validation and offline packaging. No Seoul migration or published output changes have been made.
