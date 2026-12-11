@@ -1,0 +1,33 @@
+name: Japan 2026 read-only extraction
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/extract_japan_2026.py'
+      - '.github/workflows/japan-extraction.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Seoul pilot
+        uses: actions/checkout@v4
+      - name: Checkout pinned Japan source
+        uses: actions/checkout@v4
+        with:
+          repository: tonderm-miharu/japan2026
+          ref: main
+          path: japan-source
+      - name: Verify source and run read-only extraction
+        run: |
+          python -m py_compile tools/extract_japan_2026.py
+          python tools/extract_japan_2026.py japan-source/itinerar.html --out migration/japan-2026
+      - name: Upload extraction reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: japan-2026-extraction
+          path: |
+            migration/japan-2026/japan-2026-extracted.json
+            migration/japan-2026/japan-2026-exceptions.json
