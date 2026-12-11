@@ -711,3 +711,47 @@ Notes:
 - 28 day-task blocks means not every day has a separate `DAY_TASKS` entry; the 53 day-note blocks indicate one day-note key per day in this source.
 - The 26 global task records include records with legacy completion markers and records with no due date. Completion and due-date semantics need explicit migration handling.
 - These counts are an initial inventory, not acceptance proof. The final extractor must parse JavaScript data safely, emit exact per-record counts and source locations, and produce a deterministic JSON output plus an exception report.
+
+
+## 30. Schema edge cases verified against source and Seoul validator
+
+### Additional Japan source checks
+A source-level scan of the current Japan dashboard confirms:
+- Tag values actually used in `DAYS`: `bike`, `car`, `fest`, `flight`, `ho`, `meet`, `onsen`.
+- Timeline `type` values: `transport`, `food`, `sight`, `work`, and the empty string. The empty value is intentional in a number of timeline rows and must remain valid.
+- `LOCATIONS` contains all 53 day keys.
+- `HOTEL_INFO` contains 50 day keys (2–51); days 1, 52 and 53 have no hotel metadata. This is not a missing-data error: these days use plane/airport/return labels or no hotel.
+- The progress-strip `phases` array has 9 entries but only 8 unique IDs: `transit` is used for both the inbound day 1 and outbound days 52–53. A normalized model must assign unique phase IDs, e.g. `outbound-transit` and `return-transit`, while retaining the visible label `FLT`. It must not key phases solely by the legacy `id`.
+- Day numbers 1–53 occur exactly once in the scanned `DAYS` block.
+
+### Important limitations in Seoul's current `itinerary_data.py`
+The existing validator is useful but is not a lossless adapter:
+- It only accepts timeline types `transport`, `food`, `sight`, `work`; an empty type from Japan would be rejected rather than preserved.
+- It only accepts tag values from a fixed tuple that does not include Japan's `fest`; it also does not include all possible project-specific tags by design.
+- Global task priority accepts only `high` and `med`. Japan uses `priority: 'done'` as a legacy completion marker and also has `done: true`; current normalizer does not preserve either completion form in its normalized task output.
+- Missing task IDs are generated from a SHA-256 hash of task text. This is deterministic but not a stable identity across text edits; the Master Template must require explicit stable IDs and report missing IDs during migration.
+- Daily tasks accept strings or objects, but normalized output contains only ID/text/optional date/priority. Any extra daily-task fields would be discarded.
+- Hotel `price`, `note`, `provider` and `meals` are normalized as strings. This is compatible with the sample but does not model amount/currency or multiple meal/booking states as typed fields.
+- The current normalizer retains only a selected subset of top-level fields. New fields must be explicitly carried through; do not assume arbitrary source JSON properties survive normalization.
+- The current schema is intentionally Seoul-oriented (chapters, day-local places, day-local hotel, highlights). It should remain supported through an import adapter, not be treated as the canonical storage schema.
+
+### Refined model decisions
+1. Phase IDs must be unique, even where display labels repeat. A phase has a required unique `id`; days reference that ID.
+2. Timeline type should be optional and open-ended. A known display category can be derived for rendering, but the original type value (including empty or unknown) must be retained.
+3. Tags should be extensible strings with a project-defined tag registry (label, icon, filter visibility, color); validation should warn on unknown tags, not silently reject or delete them.
+4. Task status and priority are separate fields. Map legacy `priority: 'done'` and `done: true` to `status: 'done'`; keep actual priority separate. Preserve original values in migration provenance.
+5. The canonical task record must include an explicit ID. Import adapters may propose an ID once (with source locator) but must emit a migration warning and require approval before the ID becomes canonical.
+6. Missing accommodation metadata for a day is valid. Day display label, accommodation entity and stay record are separate concepts; an airport/plane label is not an accommodation booking.
+7. Price display strings and structured monetary values coexist during migration: retain `legacy_price_text` until amount, currency, per-night/total semantics and taxes are confirmed.
+8. The migration report must explicitly reconcile README's 231 map-link statement with the 232 lexical `POI_URLS` count. Do not treat either number as a verified final total until parsed extraction classifies every entry.
+
+### Next technical deliverable
+Before writing canonical `trip.json`, implement a read-only extractor/report that:
+- reads the original source at a pinned commit;
+- extracts each named JS constant using a parser or a tightly scoped, tested data-block parser (never broad regex substitution across the full HTML);
+- emits a deterministic intermediate JSON plus a machine-readable exception report;
+- records source commit/blob SHA and source locator for each record;
+- verifies counts and relationships, including the duplicate phase ID and intentionally absent hotel metadata;
+- makes no edits to the Japan source or Seoul `trip.json`.
+
+The extractor is a migration tool, not the future runtime engine. The final JSON Schema and Seoul adapter should be based on its output and reviewed exceptions.
