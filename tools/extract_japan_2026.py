@@ -4,8 +4,8 @@ CI trigger validation: 2026-12-11."""
 import argparse, hashlib, json, re
 from pathlib import Path
 
-NAMES = ("TASKS", "POI_URLS", "DAYS", "LOCATIONS", "HOTEL_INFO", "DAY_TASKS", "DAY_NOTES", "CONTACTS")
-TOKEN = re.compile(r"""(?P<ws>\s+)|(?P<line>//[^\n]*)|(?P<block>/\*[\s\S]*?\*/)|(?P<string>'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(?P<number>-?(?:\d+\.\d+|\d+)(?:[eE][+-]?\d+)?)|(?P<ident>[A-Za-z_$][\w$]*)|(?P<punct>[{}\[\]:,])""")
+NAMES = ("TASKS", "POI_URLS", "DAYS", "LOCATIONS", "HOTEL_INFO", "DAY_TASKS", "DAY_NOTES", "CONTACTS", "phases", "WEATHER_ICONS", "WEATHER_DEFAULTS")
+TOKEN = re.compile(r"""(?P<ws>\s+)|(?P<line>//[^\n]*)|(?P<block>/\*[\s\S]*?\*/)|(?P<string>'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(?P<number>-?(?:\d+\.\d+|\d+)(?:[eE][+-]?\d+)?)|(?P<ident>[A-Za-z_$][\w$]*)|(?P<punct>[{}\[\]:,.])""")
 
 class ExtractError(Exception): pass
 
@@ -23,7 +23,7 @@ def lex(src):
         if m.lastgroup not in ("ws", "line", "block"): yield m.lastgroup, m.group()
 
 class Parser:
-    def __init__(self, src): self.t, self.i = list(lex(src)), 0
+    def __init__(self, src, refs=None): self.t, self.i, self.refs = list(lex(src)), 0, refs or {}
     def peek(self): return self.t[self.i] if self.i < len(self.t) else (None, None)
     def pop(self):
         x = self.peek()
@@ -64,10 +64,16 @@ class Parser:
             if raw == "true": return True
             if raw == "false": return False
             if raw == "null": return None
+            if self.peek()[1] == ".":
+                self.pop()
+                kt, member = self.pop()
+                if kt != "ident" or raw not in self.refs or member not in self.refs[raw]:
+                    raise ExtractError("Refusing unresolved symbolic reference: " + raw + "." + str(member))
+                return self.refs[raw][member]
             raise ExtractError("Refusing non-literal expression: " + raw)
         raise ExtractError("Unexpected token: " + str(raw))
 
-def extract(html, name):
+def extract(html, name, refs=None):
     hits = list(re.finditer(r"\bconst\s+" + re.escape(name) + r"\s*=\s*", html))
     if len(hits) != 1: raise ExtractError("%s: expected one declaration, found %d" % (name, len(hits)))
     start = hits[0].end()
@@ -88,7 +94,7 @@ def extract(html, name):
         elif c in "[{": stack.append("]" if c == "[" else "}")
         elif c in "]}":
             if not stack or stack.pop() != c: raise ExtractError(name + ": unbalanced delimiters")
-            if not stack: return Parser(html[start:i+1]).value()
+            if not stack: return Parser(html[start:i+1], refs).value()
         i += 1
     raise ExtractError(name + ": unterminated literal")
 
@@ -102,9 +108,21 @@ def main():
     data, errors = {}, []
     if a.expected_sha and sha != a.expected_sha:
         errors.append({"severity":"high","code":"SOURCE_SHA_MISMATCH","expected":a.expected_sha,"actual":sha})
-    for name in NAMES:
-        try: data[name] = extract(html, name)
-        except Exception as e: errors.append({"severity":"high","code":"EXTRACTION_FAILED","constant":name,"message":str(e)})
+    order = ("TASKS", "POI_URLS", "DAYS", "LOCATIONS", "HOTEL_INFO", "DAY_TASKS", "DAY_NOTES", "CONTACTS", "phases", "WEATHER_ICONS", "WEATHER_DEFAULTS")
+    for name in order:
+        try:
+            data[name] = extract(html, name, {"WEATHER_ICONS": data.get("WEATHER_ICONS", {})})
+        except Exception as e:
+            errors.append({"severity":"high","code":"EXTRACTION_FAILED","constant":name,"message":str(e)})
+    if "WEATHER_DEFAULTS" in data and "WEATHER_ICONS" in data:
+        reverse = {svg: key for key, svg in data["WEATHER_ICONS"].items()}
+        for region, months in data["WEATHER_DEFAULTS"].items():
+            for month, record in months.items():
+                icon = record.get("icon")
+                if icon not in reverse:
+                    errors.append({"severity":"high","code":"UNKNOWN_WEATHER_ICON","region":region,"month":month})
+                else:
+                    record["icon"] = reverse[icon]
     if "DAYS" in data:
         ds = data["DAYS"]; nums = [x.get("day") for x in ds]; dates = [x.get("date") for x in ds]
         checks = [("count_53",len(ds)==53,len(ds)),("unique_day_numbers",len(nums)==len(set(nums)),nums),
@@ -115,6 +133,13 @@ def main():
     for name, expected in (("TASKS",26),("CONTACTS",8)):
         if name in data and len(data[name]) != expected:
             errors.append({"severity":"medium","code":"COUNT_MISMATCH","constant":name,"expected":expected,"actual":len(data[name])})
+    if "phases" in data and "DAYS" in data:
+        phase_days = [d for p in data["phases"] for d in p.get("days", [])]
+        if sorted(phase_days) != list(range(1,54)):
+            errors.append({"severity":"high","code":"PHASE_DAY_COVERAGE","actual":phase_days})
+        phase_ids = [p.get("id") for p in data["phases"]]
+        if len(phase_ids) != len(set(phase_ids)):
+            errors.append({"severity":"medium","code":"DUPLICATE_PHASE_IDS","ids":phase_ids})
     if "DAYS" in data:
         valid = {x.get("day") for x in data["DAYS"]}
         for key in ("DAY_TASKS","HOTEL_INFO","LOCATIONS","DAY_NOTES"):
