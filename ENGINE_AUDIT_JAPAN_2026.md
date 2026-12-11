@@ -104,3 +104,75 @@ Each trip project contains a versioned local copy of one common engine. Routine 
 ## Evidence boundary
 
 This is an evidence-based audit draft, not a claim that the full reference has been reverse-engineered. Only the facts explicitly marked verified above are confirmed. Outstanding items must not be represented as implemented or approved.
+
+
+## 7. Additional component inventory — source inspection
+
+### Dashboard header and navigation
+The reference header includes:
+- Sticky header wrapper and horizontal progress strip.
+- Japan mark/logo and trip title.
+- Countdown.
+- Search controls (desktop and mobile variants).
+- Timezone clocks (desktop sidebar and mobile header variants).
+- Filters for Home Office, rental car, bike, onsen and meeting days.
+- Actions/views for Tasks, Hotels, Links, Calendar, Contacts, Transport, Weather, Summary and PDF/print.
+- Mobile dropdown menu with News and secondary navigation items.
+The progress strip is phase-aware and uses per-phase colors; phase names and color mapping must become trip data/theme tokens rather than remain Japan-specific constants.
+
+### Dashboard content regions
+The HTML source confirms a main content region with a desktop sidebar. The sidebar contains timezone display and trip-specific reference content. Day cards are rendered from a JavaScript data array; each day has a date, region, POIs and timeline content. Forecast location is currently derived from the first POI's coordinates. The engine data model must make the forecast location explicit or define a deterministic location-selection rule, rather than relying on POI ordering.
+
+### Modal and secondary views
+The navigation exposes distinct secondary views for:
+- Calendar
+- Tasks
+- Hotels
+- Contacts
+- Transport
+- Weather
+- Summary/overview
+- Links
+- News
+These must be treated as reusable engine modules. Their visibility and content should be driven by trip data and feature configuration, not hardcoded Japan-specific markup/content.
+
+### Weather source details — confirmed
+- Icon set: sun, partly cloudy, cloudy, rain, snow, storm, fog and flight.
+- Seasonal baseline data is stored in `WEATHER_DEFAULTS`, keyed by region and month.
+- Live cache key in Japan reference: `japan2026_weather`; freshness window: 24 hours.
+- Forecast horizon: 16 days.
+- Forecast endpoint: Open-Meteo forecast API; daily fields include weather code, max/min temperature, precipitation probability, max wind speed and mean relative humidity.
+- WMO weather codes are explicitly mapped to SVG icon and English description, including clear/cloudy/fog/drizzle/rain/snow/showers/thunderstorm codes.
+- When no valid fresh live cache exists, `getWeatherForDay()` returns the region/month seasonal default; unknown region/month falls back to Tokyo October.
+- Forecast requests are grouped by unique coordinates taken from the first POI of each day; timezone is Asia/Tokyo.
+- This is the actual Japan 2026 behavior. It differs from the later Seoul implementation's historical 1991–2020 archive approach. Master Template must preserve the Japan behavior unless a deliberate, documented engine-version change is approved.
+
+### Print guide typography and page design — confirmed
+- Guide language is English (`lang="en"`), unlike the dashboard's Czech (`lang="cs"`).
+- Guide imports Inter (300–700), Playfair Display (regular/medium/semibold and italic regular), Noto Serif JP (400/500/600) and JetBrains Mono (400/500).
+- Body: Inter, 9pt, line-height 1.5.
+- Japanese title/kanji elements use Noto Serif JP; editorial titles and selected headings use Playfair Display; code/technical details use JetBrains Mono where specified.
+- A4 page with 10 mm page margins.
+- Editorial palette includes `--aka: #c41e3a`, `--kuro: #1a1a1a`, `--shiro: #ffffff`, `--hai: #f5f5f5`, `--border: #e0e0e0`, plus region colors.
+- Guide has a toner-friendly cover, table of contents, trip overview, feature articles, region/day sections, practical transport reference and back cover.
+- The guide contains trip-specific editorial content and page references; these cannot simply be copied as static markup. The future guide generator needs reusable templates and generated TOC/page references or a carefully specified alternative.
+
+## 8. Architecture decisions implied by the reference
+
+1. Keep dashboard and printable guide as separate presentation targets, but render both from one normalized trip data model.
+2. Keep the visual design system separate from trip-specific content such as phase names, phase colors, title, dates, time zones, links and feature articles.
+3. Weather baseline is a region/month table with explicit trip-defined regions; forecast remains optional enhancement. Do not silently substitute Seoul's historical archive implementation for the Japan reference.
+4. Location for forecast must be an explicit day-level field or a documented selection rule; do not make it depend on incidental POI array order.
+5. The guide requires its own editorial schema for feature articles, culture notes, practical reference tables and chapter intros, in addition to day-by-day itinerary data.
+6. Locale and timezone must be trip configuration, not hardcoded values (`cs`, `en`, Prague and Tokyo are Japan-specific defaults, not global assumptions).
+
+## 9. Remaining audit gaps — still not approved
+- Full CSS breakpoint inventory and component dimensions.
+- Full DOM and class inventory for day cards, timeline event variants, hotel cards, POIs, notes, tasks, tags, maps and all modal contents.
+- Full JavaScript event/action inventory and state transitions for every secondary view.
+- Exact weather CSS styles and all climate values, including validation of regional coverage.
+- Exact SVG icon inventory beyond weather and the header/filter examples.
+- PWA manifest metadata, icon asset provenance, service worker cache behavior and update lifecycle need to be adapted from source assets and tested in a browser.
+- Full print guide component inventory and all page-break rules; page numbering and TOC references must be data-driven.
+- Font asset licensing, pinning and local hosting; no local replacement until visual equivalence is proven.
+- Browser-based baseline screenshots and print-to-PDF comparisons.
