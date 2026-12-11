@@ -252,3 +252,62 @@ The guide contains only a print media query plus A4 page settings; it does not h
 - Local task completion is browser-local via localStorage. The engine should document that this state is device/browser-specific unless a sync layer is deliberately added.
 - Guide content includes authored editorial prose; this is not derivable from daily POI/event records and needs its own optional editorial content schema.
 - The current service worker includes remote font URLs in its cache list. A future pinned local asset bundle is preferable, but changing font delivery is a visual regression risk and should be handled as a separately tested engine change.
+
+
+## 13. Normalized day-data shape — observed in Japan reference
+
+The dashboard's `DAYS` array currently uses these recurring fields:
+- `day`: sequential day number.
+- `dow`: abbreviated weekday.
+- `date`: formatted date string (currently `d.m.yyyy`).
+- `title`, `subtitle`: day heading and secondary heading.
+- `region`: phase/region identifier.
+- `tags`: array used by filters and day styling.
+- `hotel`, `price`, optional `cancel`, optional `note`.
+- `pois`: array of named places, generally with `coords` as latitude/longitude.
+- `timeline`: array of entries with optional `time`, `text`, `type`, optional `note`.
+
+Other trip-specific arrays/maps exist separately:
+- `TASKS`: task ID, optional due date, text, priority and optional initial done state.
+- `DAY_TASKS`: day-number keyed automatic reminders.
+- `DAY_NOTES`: day-number keyed notes/checklists.
+- `POI_URLS`: place-name keyed Google Maps destinations.
+- `HOTEL_INFO`: day-number keyed provider/payment/meals information.
+- `CONTACTS`: contact name, when and note.
+- `LOCATIONS`: day-number keyed display title overrides.
+- `WEATHER_DEFAULTS`: region/month climate baseline.
+- `phases`: progress-strip groups with IDs, labels and explicit day-number arrays.
+
+This confirms the current implementation's data is split across multiple parallel maps, some keyed by day number and others by display name. Master Template should consolidate these into stable IDs and explicit relationships. A hotel booking should be a hotel/accommodation entity referenced by one or more days; a POI should have a stable ID and optional map URL/coordinates; timeline entries should be structured records; tasks should have their own IDs and due dates; phases should define date ranges or day membership without duplicating manually maintained arrays.
+
+## 14. Current data-coupling and reliability observations
+
+These are source-level findings, not claims about observed browser failures:
+- Dashboard date handling mixes formatted date strings with manually embedded trip dates in countdown, progress-strip, calendar and scroll-to-today functions.
+- Calendar months and phase day membership are hardcoded independently from `DAYS`; changing trip dates requires coordinated code edits today.
+- Accommodation summary derives rows from daily `hotel` strings and `HOTEL_INFO` keyed by day number; it totals values parsed from price strings. A normalized model should use numeric amounts, currency codes and explicit booking status/provider.
+- Transport summary is authored as static HTML inside `renderTransport()`, separate from the day timeline. It can therefore drift from the itinerary and should be generated from structured transport segments.
+- Contact list is separate structured data, while some meeting reminders are also duplicated in tasks and day notes. The new schema should support linked contacts/meetings and avoid accidental duplication while retaining the current display.
+- Task completion is stored in localStorage. The task renderer reads localStorage JSON directly; unlike weather cache parsing, this path has no protective parse wrapper in the inspected function. A new engine should tolerate malformed or unavailable storage.
+- The task overdue comparison uses `new Date().toISOString()` (UTC date), while trip dates and display are local/trip timezone concepts. A new engine should define the trip-local date explicitly.
+- `DAY_TASKS` and `DAY_NOTES` duplicate day-number keyed content outside `DAYS`. These should become optional day subfields or referenced records.
+- Weather coordinates currently come from `d.pois[0]`; the schema should not make a forecast location dependent on the order of POIs.
+- Some presentation labels and UI copy are Czech, while the guide is English. UI locale, guide locale and timezone should be independently configurable.
+
+## 15. Proposed normalized schema — draft only, not implemented
+
+A possible conceptual structure for review:
+- `trip`: stable trip ID, title, start/end dates, locale settings, timezone(s), currency defaults, theme ID and feature flags.
+- `phases[]`: stable ID, label, date range, order and accent token.
+- `days[]`: stable ID, date, phase ID, title, subtitle, tags, weather location ID, accommodation reference, timeline[], POI references, notes and day tasks.
+- `places[]`: stable ID, name, category, coordinates, map URL and optional address.
+- `accommodations[]`: stable ID, name, address/place reference, booking provider, booking status, payment status, price amount/currency, cancellation deadline, meals and notes.
+- `transport_segments[]`: stable ID, mode, origin/destination place IDs, date/time, provider, booking status, price and notes.
+- `tasks[]`: stable ID, title, due date/timezone, priority, status, related day/place/booking IDs and notes.
+- `contacts[]`: stable ID, name, contact context/date and linked days/tasks.
+- `weather`: regional monthly climate defaults plus optional forecast configuration and designated location references.
+- `editorial`: guide language, cover copy, intro, contents sections, feature articles, region introductions, culture callouts, reference tables and closing page.
+- `assets`: pinned local font/icon/image references with hashes and licenses/attributions.
+- `engine`: explicit version and asset manifest/checksums.
+
+This is a draft model derived from fields actually present in the source; it is not yet a final JSON Schema. Validation rules, optionality, migration strategy and sample fixture still need to be designed and reviewed before implementation.
