@@ -28,6 +28,9 @@ class RendererTests(unittest.TestCase):
     def test_guide_is_printable_a4_and_uses_same_trip_days(self):
         self.assertIn("@page{size:A4", self.guide)
         self.assertIn("Sample guide", self.guide)
+        self.assertIn("Journey Overview", self.guide)
+        self.assertIn("overview-phase", self.guide)
+        self.assertIn("Noto Serif JP", self.guide)
         self.assertIn("Arrive in the valley", self.guide)
 
 
