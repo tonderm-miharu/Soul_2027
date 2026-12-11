@@ -29,3 +29,10 @@
 ## Approval gate
 
 The user should review these defaults together with \`MASTER_SCHEMA_PROPOSAL.md\` and \`SEOUL_2027_MIGRATION_MAP.md\`. Any changes should be recorded as explicit decisions. Only after approval should the schema be frozen and the engine/migration implementation begin.
+
+
+## Consolidated disposition
+
+The table above records the rationale behind the defaults. The normative decisions are now consolidated in `docs/MASTER_SCHEMA_PROPOSAL.md`, section 13, which supersedes the earlier wording that described each item as still open.
+
+The remaining gate is a single explicit approval of that consolidated Master Schema 1.0 design candidate. The detailed Japan content-difference and unused-map-link investigations, and the `ROZVRH.xlsx` workbook, are outside this design approval scope as recorded in section 44 of `ENGINE_AUDIT_JAPAN_2026.md`.
