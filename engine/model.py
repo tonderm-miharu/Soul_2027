@@ -111,6 +111,7 @@ def guide_context(model: dict[str, Any]) -> dict[str, Any]:
     return {
         "trip": model["trip"],
         "presentation": model["presentation"],
+        "cover": guide.get("cover", {}),
         "toc": guide.get("toc", {}),
         "overview": guide.get("overview", {}),
         "features": guide.get("features", []),
