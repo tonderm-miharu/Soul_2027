@@ -144,6 +144,14 @@ def build(trip_path: Path, output_path: Path) -> Path:
         )
         dashboard_html = render_dashboard(dashboard_context(renderer_model))
         guide_html = render_guide(guide_context(renderer_model))
+        worker_text, web_manifest = offline_assets(data["trip"]["id"], engine_version)
+        dashboard_html = dashboard_html.replace(
+            "</head>",
+            '<link rel="manifest" href="./manifest.webmanifest"></head>',
+        ).replace(
+            "</body>",
+            '<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./service-worker.js").catch(() => {});</script></body>',
+        )
         dashboard_file = temporary / "itinerary.html"
         guide_file = temporary / "guide.html"
         dashboard_file.write_text(dashboard_html, encoding="utf-8")
