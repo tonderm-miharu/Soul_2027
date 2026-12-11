@@ -24,6 +24,9 @@ class BuildModelTests(unittest.TestCase):
         model = build_model(self.fixture)
         self.assertEqual([d["number"] for d in model["days"]], sorted(d["number"] for d in model["days"]))
         self.assertEqual(model["days"][0]["phase"]["id"], model["days"][0]["phase_id"])
+        phase_day = model["phases"][0]["days"][0]
+        self.assertIsNotNone(phase_day["location"])
+        self.assertEqual(phase_day["id"], model["days"][0]["id"])
 
     def test_day_stay_and_accommodation_are_resolved(self):
         model = build_model(self.fixture)
