@@ -26,14 +26,6 @@ def build_model(data: dict[str, Any]) -> dict[str, Any]:
     contacts = source.get("contacts", [])
     links = source.get("links", [])
 
-    resolved_phases = []
-    for phase in sorted(source.get("phases", []), key=lambda item: item.get("order", 0)):
-        resolved_days = [
-            next(day for day in source.get("days", []) if day["id"] == day_id)
-            for day_id in phase.get("day_ids", [])
-        ]
-        resolved_phases.append({**phase, "days": resolved_days})
-
     resolved_days = []
     for day in sorted(source.get("days", []), key=lambda item: item["number"]):
         stay = stays.get(day.get("stay_id"))
@@ -60,6 +52,12 @@ def build_model(data: dict[str, Any]) -> dict[str, Any]:
             "stops": stops,
             "tasks": day_tasks,
         })
+
+    resolved_day_by_id = {day["id"]: day for day in resolved_days}
+    resolved_phases = []
+    for phase in sorted(source.get("phases", []), key=lambda item: item.get("order", 0)):
+        phase_days = [resolved_day_by_id[day_id] for day_id in phase.get("day_ids", [])]
+        resolved_phases.append({**phase, "days": phase_days})
 
     return {
         "schema_version": source["schema_version"],
