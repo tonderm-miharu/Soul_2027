@@ -23,8 +23,10 @@ class StagingBuildTests(unittest.TestCase):
             }
             self.assertEqual(first, second)
             manifest = json.loads((output / "build-manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["build_kind"], "validated-data-staging")
+            self.assertEqual(manifest["build_kind"], "canonical-renderer-model-staging")
             self.assertEqual(manifest["renderers"]["dashboard"], "pending")
+            self.assertIn("build-model.json", manifest["outputs"])
+            self.assertTrue((output / "build-model.json").is_file())
 
     def test_invalid_input_does_not_replace_previous_staging(self):
         with tempfile.TemporaryDirectory() as directory:
