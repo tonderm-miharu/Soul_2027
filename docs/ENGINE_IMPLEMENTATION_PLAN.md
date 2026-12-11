@@ -217,3 +217,18 @@ Implemented:
 The Japan 2026 dashboard reference was re-inspected at pinned commit `3173b220e079ddd99bee845bb7ec4570c0f1fde8`. Its source contains the established dark visual tokens, responsive layout, search/filter/navigation controls, modal views, task persistence, timezone clocks, countdown, weather/news modules and print behavior. The current renderer is intentionally only a foundation: it does not yet reproduce the complete feature set or pass screenshot/interaction parity checks.
 
 No legacy Seoul data or published `docs/` output was modified. The next checkpoint is systematic component/interaction parity work against fixed Japan reference screenshots, then editorial guide parity and print validation.
+
+
+### Editorial renderer expansion checkpoint — 2026-12-11
+
+The first editorial renderer now consumes the authored guide structures defined by Master Schema 1.0:
+- optional contents list with explicitly authored page references and section anchors;
+- editorial feature pages and rich content blocks (paragraph, heading, quote, list, callout and table);
+- regional introductions and callouts;
+- hotel spotlight pages and reference sections;
+- optional back cover content;
+- overview introduction, highlights and statistics.
+
+All authored text is HTML-escaped before rendering. The renderer keeps manual TOC page references as authored; it does not attempt to infer print pagination.
+
+Regression tests cover contents anchors, feature rendering, rich-block escaping, reference sections and back-cover text. CI run `48814242261` passed all schema, semantic, renderer and staging-build checks. The renderer remains an initial schema-complete foundation, not a visual replica of the Japan 2026 guide; typography, page composition, pagination and screenshot comparison remain open.
