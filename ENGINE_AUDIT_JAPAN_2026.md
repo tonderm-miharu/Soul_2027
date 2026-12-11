@@ -176,3 +176,79 @@ These must be treated as reusable engine modules. Their visibility and content s
 - Full print guide component inventory and all page-break rules; page numbering and TOC references must be data-driven.
 - Font asset licensing, pinning and local hosting; no local replacement until visual equivalence is proven.
 - Browser-based baseline screenshots and print-to-PDF comparisons.
+
+
+## 10. Detailed responsive, interaction and PWA inventory
+
+### Dashboard breakpoints found in source
+The dashboard contains these media-query ranges (the list below is a source inventory, not a claim that every rule has been visually regression-tested):
+- `min-width: 901px`
+- `max-width: 900px`
+- `min-width: 600px`
+- `max-width: 600px`
+- `max-width: 700px`
+- `min-width: 601px and max-width: 900px`
+- `max-width: 500px`
+- `max-width: 400px`
+- `print`
+
+The most important layout transition is at 900/901px: desktop sidebar and full view navigation give way to a compact mobile/tablet header, hidden sidebar, reduced filter set and dropdown navigation. Additional 700/600/500/400px rules fine-tune compact controls and layout. The 601–900px tablet range has its own explicit rule. Exact CSS declarations remain in the reference source and should be carried over as component-level styles rather than simplified into a generic breakpoint system without screenshot comparison.
+
+### JavaScript function inventory
+Source declarations include:
+- Date/task/weather: `getToday`, `dayToDate`, `readWeatherCache`, `getWeatherForDay`, `updateAllWeather`, `refreshWeatherIfStale`.
+- Day rendering and content formatting: `getDayBoxStyle`, `getTagIcon`, `formatHotelNote`, `parseTextWithIcons`, `getDotClass`, `getHoClass`, `renderDays`.
+- Maps/providers/news: `openMaps`, `openProviderApp`, `getProviderBadge`, `categorizeNews`, `timeAgo`, `fetchNews`, `renderNewsSidebar`, `renderNewsModal`, `updateNewsBadge`, `initNews`, `openNewsModal`, `closeNewsModal`.
+- Secondary views: `renderTasks`, `renderHotels`, `renderContacts`, `renderTransport`, `renderCalendar`.
+- Navigation/state: `handleSearch`, `setupSearchClear`, `applyFilters`, `updateCountdown`, `renderProgressStrip`, `scrollToToday`, `updateTimezone`.
+- Print: `printItinerary`.
+
+### Interaction and persistence inventory
+- Click, input, beforeprint and afterprint event listeners are used throughout the page.
+- Search exists in desktop and mobile header controls; the values are synchronized.
+- Filters and search share `applyFilters()`.
+- Progress-strip day blocks navigate to and expand the matching day card.
+- Calendar cells navigate to the corresponding day and close the calendar modal.
+- View buttons open Hotels, Contacts and Transport; action buttons trigger Weather refresh and open the printable guide.
+- Modal overlays close on outside click; explicit close buttons are supported. The source also has a mobile content-tap close behavior with exceptions for links, buttons, inputs, task rows and calendar days.
+- Task completion state is stored in localStorage under `japan2026_tasks` and `japan2026_daytasks`.
+- Weather cache is stored separately under `japan2026_weather`.
+- Countdown uses a rolling digit animation; timezone clocks are updated every second using Intl time zones Asia/Tokyo and Europe/Prague.
+- Startup renders progress strip, tasks and days, initializes news, countdown and weather refresh, then scrolls to the current day when within trip dates.
+- Print-related beforeprint/afterprint handlers temporarily expand all day cards and restore the interactive state afterwards.
+
+### PWA metadata and offline behavior
+- Dashboard links `manifest.json`, `icon.svg`, `icon-180.png`; manifest includes SVG, 192px and 512px icons.
+- Manifest: standalone display, start URL `./itinerar.html`, trip-specific name/description, dark theme/background colors.
+- Service worker cache name in inspected source: `japan2026-v8`.
+- Cached assets include dashboard, printable guide, luggage-forwarding page, manifest, icons and remote font stylesheets/font file.
+- Install caches each asset independently with `Promise.all`; an individual asset failure is logged and does not reject the entire install.
+- Activate deletes older caches and claims clients; install calls `skipWaiting()`.
+- Fetch strategy is network-first with cache fallback. Successful GET responses are cached. Open-Meteo and rss2json live API requests are network-only, so offline cached responses are not mistaken for fresh data. Google Maps requests are excluded. Navigation fallback serves the cached dashboard.
+- Service worker registration failure is silently ignored by the page.
+- This is source-level verification only; browser install/update/offline behavior still needs practical testing on desktop and iOS.
+
+## 11. Guide component inventory and data coupling
+
+The inspected `japan-travel-guide.html` has the following major component families:
+- Cover: Japanese title, subtitle, dates, trip-day count, feature labels, hanko/corner ornaments.
+- Table of contents: grouped sections and page references.
+- Dark overview page: phase timeline and trip statistics.
+- Feature pages: category, title, subtitle, hero, quote, body and attribution.
+- Region pages: region title, kanji, dates, intro and content.
+- Day cards: date/day header, timeline, hotel and notes.
+- Culture callouts and hotel spotlights.
+- Reference pages/tables and back cover.
+
+The guide contains only a print media query plus A4 page settings; it does not have a separate responsive-screen layout system comparable to the dashboard. Page-break declarations include page-break-after for major editorial pages, avoid-break rules for headings/cards/callouts and print-specific break-inside protection for day cards, feature boxes, culture boxes and hotel spotlights.
+
+**Important architecture finding:** the inspected guide is a separately authored HTML document containing its own editorial structure and trip-specific content. The dashboard separately contains trip-specific JavaScript arrays and static secondary-view markup. The current reference is therefore a visual/behavioral gold standard, but it is not yet a unified data-driven application. Master Template 1.0 must deliberately introduce a normalized source data model and generators; it must not pretend that the existing two HTML documents already share one data source.
+
+## 12. New implementation risks / decisions to preserve
+- The source uses hardcoded trip start/end assumptions and phase/day arrays in rendering logic; these must be configuration/data fields in the engine.
+- The calendar month grid is manually configured for September–November 2026; the engine should generate month grids from trip dates.
+- Weather uses the first POI's coordinates for a day; the future schema should expose a designated weather coordinate/location.
+- News is fetched from NHK via rss2json; the engine should make feed/provider optional and isolate it from core rendering.
+- Local task completion is browser-local via localStorage. The engine should document that this state is device/browser-specific unless a sync layer is deliberately added.
+- Guide content includes authored editorial prose; this is not derivable from daily POI/event records and needs its own optional editorial content schema.
+- The current service worker includes remote font URLs in its cache list. A future pinned local asset bundle is preferable, but changing font delivery is a visual regression risk and should be handled as a separately tested engine change.
