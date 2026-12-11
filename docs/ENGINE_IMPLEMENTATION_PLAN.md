@@ -252,3 +252,19 @@ Parity status against current renderer:
 - Not yet verified: screenshot comparison at desktop/tablet/mobile widths, keyboard/accessibility behavior, modal close semantics, print pagination, offline/PWA behavior.
 
 This inventory is the implementation checklist for the next dashboard renderer iterations. The source feature names are used as traceability labels, not as a mandate to copy the legacy JavaScript architecture.
+
+
+### Dashboard renderer iteration — phase navigation and trip reference panels
+
+Implemented in the local dashboard renderer:
+- Ordered phase strip with phase color, label and day count; selecting a phase scrolls to and expands its first day.
+- Timezone clocks driven by the IANA time zones configured in `presentation.clocks`; updates every 30 seconds and degrades to a placeholder for invalid browser timezone support.
+- Trip countdown derived from the canonical trip start date.
+- Accommodation and stay panels, including check-in/check-out dates, booking status and payment status.
+- Transport cards with resolved origin/destination names, operator, service number and local departure/arrival values.
+- Contact cards and external useful links with safe target/rel attributes.
+- Transport endpoints are resolved in the shared build model; canonical transport records remain unchanged.
+
+Regression coverage now checks phase navigation, timezone clock configuration, countdown presence, stay booking/payment details, resolved transport display, contact cards and external links.
+
+This remains an incremental renderer: no screenshot-based visual parity has been claimed. The calendar, modal surfaces, richer task workflows, weather/news lifecycle, map/provider actions, and full print expand/restore behavior remain open.
