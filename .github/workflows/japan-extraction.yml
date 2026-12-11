@@ -40,4 +40,5 @@ jobs:
           name: japan-2026-extraction
           path: |
             migration/japan-2026/japan-2026-extracted.json
-            migration/japan-2026/japan-2026-exceptions.json\n          migration/japan-2026/japan-2026-guide-diff.json
+            migration/japan-2026/japan-2026-exceptions.json
+            migration/japan-2026/japan-2026-guide-diff.json
