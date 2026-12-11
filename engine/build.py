@@ -1,8 +1,4 @@
-"""Deterministic, staging-only build entry point for the local trip engine.
-
-This first engine checkpoint validates and packages the canonical data model.
-Dashboard and editorial renderers are intentionally not emitted until implemented.
-"""
+"""Deterministic, staging-only build entry point for the local trip engine."""
 from __future__ import annotations
 
 import argparse
@@ -54,9 +50,10 @@ def build(trip_path: Path, output_path: Path) -> Path:
     if trip_path == output_path or output_path in trip_path.parents:
         raise ValueError("Output directory must not contain or overwrite the input trip file")
 
-    # Import the validator from this project-local engine copy.
     from engine.validate import validate_file
-    from engine.model import build_model
+    from engine.model import build_model, dashboard_context, guide_context
+    from engine.renderers.dashboard import render_dashboard
+    from engine.renderers.guide import render_guide
 
     validate_file(trip_path)
     data = json.loads(trip_path.read_text(encoding="utf-8"))
@@ -81,8 +78,14 @@ def build(trip_path: Path, output_path: Path) -> Path:
             json.dumps(renderer_model, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
             encoding="utf-8",
         )
+        dashboard_html = render_dashboard(dashboard_context(renderer_model))
+        guide_html = render_guide(guide_context(renderer_model))
+        dashboard_file = temporary / "itinerary.html"
+        guide_file = temporary / "guide.html"
+        dashboard_file.write_text(dashboard_html, encoding="utf-8")
+        guide_file.write_text(guide_html, encoding="utf-8")
         manifest = {
-            "build_kind": "canonical-renderer-model-staging",
+            "build_kind": "renderer-foundation-staging",
             "schema_version": data["schema_version"],
             "engine_version": engine_version,
             "trip_id": data["trip"]["id"],
@@ -90,11 +93,11 @@ def build(trip_path: Path, output_path: Path) -> Path:
             "schema_sha256": sha256(ROOT / "schema" / "master-trip.schema.json"),
             "canonical_data_sha256": sha256(canonical),
             "renderer_model_sha256": sha256(model_file),
-            "outputs": ["trip.canonical.json", "build-model.json"],
-            "renderers": {
-                "dashboard": "pending",
-                "editorial_guide": "pending",
-            },
+            "dashboard_sha256": sha256(dashboard_file),
+            "guide_sha256": sha256(guide_file),
+            "outputs": ["trip.canonical.json", "build-model.json", "itinerary.html", "guide.html"],
+            "renderers": {"dashboard": "foundation", "editorial_guide": "foundation"},
+            "parity_status": "not_yet_compared_to_japan_2026",
         }
         (temporary / "build-manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
@@ -118,8 +121,8 @@ def main() -> int:
     except Exception as error:
         print(f"Build failed: {error}", file=sys.stderr)
         return 1
-    print(f"Validated staging build written to: {result}")
-    print("Note: dashboard and editorial guide renderers are not implemented yet.")
+    print(f"Renderer foundation staging build written to: {result}")
+    print("Visual/interaction parity with Japan 2026 has not yet been verified.")
     return 0
 
 
