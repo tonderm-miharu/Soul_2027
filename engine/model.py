@@ -1,0 +1,129 @@
+"""Read-only canonical build model shared by dashboard and guide renderers."""
+from __future__ import annotations
+
+from copy import deepcopy
+from typing import Any
+
+
+def index_by_id(rows: list[dict]) -> dict[str, dict]:
+    return {row["id"]: row for row in rows}
+
+
+def build_model(data: dict[str, Any]) -> dict[str, Any]:
+    """Resolve canonical references into renderer-friendly view data.
+
+    The input is never mutated. All IDs and source collections remain available
+    alongside resolved objects so renderers can preserve provenance and links.
+    """
+    source = deepcopy(data)
+    locations = index_by_id(source.get("locations", []))
+    accommodations = index_by_id(source.get("accommodations", []))
+    stays = index_by_id(source.get("stays", []))
+    tasks = index_by_id(source.get("tasks", []))
+    transports = index_by_id(source.get("transport_segments", []))
+    phases = index_by_id(source.get("phases", []))
+    regions = index_by_id(source.get("guide", {}).get("regions", []))
+    contacts = source.get("contacts", [])
+    links = source.get("links", [])
+
+    resolved_phases = []
+    for phase in sorted(source.get("phases", []), key=lambda item: item.get("order", 0)):
+        resolved_days = [
+            next(day for day in source.get("days", []) if day["id"] == day_id)
+            for day_id in phase.get("day_ids", [])
+        ]
+        resolved_phases.append({**phase, "days": resolved_days})
+
+    resolved_days = []
+    for day in sorted(source.get("days", []), key=lambda item: item["number"]):
+        stay = stays.get(day.get("stay_id"))
+        accommodation = accommodations.get(stay.get("accommodation_id")) if stay else None
+        timeline = []
+        for entry in day.get("timeline", []):
+            segment = transports.get(entry.get("transport_segment_id"))
+            location = locations.get(entry.get("location_id"))
+            timeline.append({**entry, "location": location, "transport_segment": segment})
+        stops = [
+            {**stop, "location": locations.get(stop.get("location_id"))}
+            for stop in sorted(day.get("stops", []), key=lambda item: item.get("order", 0))
+        ]
+        day_tasks = [tasks[task_id] for task_id in day.get("task_ids", [])]
+        resolved_days.append({
+            **day,
+            "location": locations.get(day.get("location_id")),
+            "weather_location": locations.get(day.get("weather_location_id")),
+            "stay": stay,
+            "accommodation": accommodation,
+            "phase": phases.get(day.get("phase_id")),
+            "region": regions.get(day.get("region_id")),
+            "timeline": timeline,
+            "stops": stops,
+            "tasks": day_tasks,
+        })
+
+    return {
+        "schema_version": source["schema_version"],
+        "engine_version": source["engine_version"],
+        "trip": source["trip"],
+        "presentation": source.get("presentation", {}),
+        "phases": resolved_phases,
+        "days": resolved_days,
+        "locations": source.get("locations", []),
+        "accommodations": source.get("accommodations", []),
+        "stays": source.get("stays", []),
+        "tasks": source.get("tasks", []),
+        "contacts": contacts,
+        "transport_segments": source.get("transport_segments", []),
+        "links": links,
+        "weather": source.get("weather", {}),
+        "guide": source.get("guide", {}),
+        "provenance": source.get("provenance", {}),
+        "indexes": {
+            "locations": locations,
+            "accommodations": accommodations,
+            "stays": stays,
+            "tasks": tasks,
+            "transport_segments": transports,
+            "phases": phases,
+            "regions": regions,
+        },
+    }
+
+
+def dashboard_context(model: dict[str, Any]) -> dict[str, Any]:
+    """Stable input contract for the interactive dashboard renderer."""
+    return {
+        "trip": model["trip"],
+        "presentation": model["presentation"],
+        "phases": model["phases"],
+        "days": model["days"],
+        "tasks": model["tasks"],
+        "stays": model["stays"],
+        "accommodations": model["accommodations"],
+        "contacts": model["contacts"],
+        "transport_segments": model["transport_segments"],
+        "links": model["links"],
+        "weather": model["weather"],
+    }
+
+
+def guide_context(model: dict[str, Any]) -> dict[str, Any]:
+    """Stable input contract for the editorial print-guide renderer."""
+    guide = model["guide"]
+    return {
+        "trip": model["trip"],
+        "presentation": model["presentation"],
+        "toc": guide.get("toc", {}),
+        "overview": guide.get("overview", {}),
+        "features": guide.get("features", []),
+        "regions": guide.get("regions", []),
+        "hotel_spotlights": guide.get("hotel_spotlights", []),
+        "reference_sections": guide.get("reference_sections", []),
+        "back_cover": guide.get("back_cover", {}),
+        "days": model["days"],
+        "locations": model["locations"],
+        "accommodations": model["accommodations"],
+        "stays": model["stays"],
+        "transport_segments": model["transport_segments"],
+        "links": model["links"],
+    }
