@@ -844,3 +844,12 @@ Relationship findings from the downloaded artifact:
 - Nine phase records assign all 53 days exactly once. The ID `transit` is reused for inbound day 1 and outbound days 52–53. This is a confirmed source design issue for normalization: preserve the visible `FLT` label, but assign unique canonical IDs such as `inbound-transit` and `outbound-transit`.
 
 The five POI names without map URLs and eighteen unused map URL keys are now explicit reconciliation items, not assumed errors. The next step is to trace them back to the source HTML and guide, classify whether they are intentional omissions or stale/standalone links, and then add record-level source locators. No changes have been made to Japan source data or Seoul `trip.json`.
+
+
+### POI/map-link source trace
+
+The five daily POI names without an explicit `POI_URLS` entry all occur in the Tokyo Roppongi Art Night day (day 41). The dashboard renderer explicitly falls back to a Google Maps search URL when a POI key is missing:
+`POI_URLS[poi.name] || https://www.google.com/maps/search/?api=1&query=...`.
+Therefore these five entries are not broken links in the current dashboard; they are deliberate or at least safely handled omissions. Preserve the fallback behavior in the new engine and do not invent five hand-maintained URLs as part of extraction.
+
+The 18 unused map URL keys include hotel names, optional locations/areas and other destinations that are not in the 53 daily POI arrays. Their exact intended use is not established by this comparison alone. Retain them as standalone named map links during migration until their relationships to hotel/reference/guide sections are checked; do not discard them as dead data.
