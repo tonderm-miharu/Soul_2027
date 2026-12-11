@@ -1006,3 +1006,37 @@ Added two review documents:
 - `docs/MASTER_SCHEMA_DECISION_RECOMMENDATIONS.md`: proposes defaults for the currently open schema decisions (shared locations, global task identity, optional editorial modules, manual TOC page numbers, separate local user state, timezone-aware transport, separate accommodation/stay records, extensible tags, and distinct phases vs editorial chapters).
 
 These are design artifacts only. They do not change Seoul's current trip data, templates, build output or deployed site. The open decisions remain subject to user review and approval.
+
+
+## 44. Audit scope closure and Master Schema 1.0 design consolidation
+
+The user confirmed the priorities for closing the reference audit:
+- The `ROZVRH.xlsx` workbook is not required for the architecture decision and is excluded from the remaining audit scope.
+- Detailed classification of dashboard-only notes and guide omissions is not required for schema design.
+- Tracing unused map URL records is not required for schema design.
+- The audit should focus on capturing and applying the reference schema principles, then move toward completion.
+
+Accordingly, the following items are explicitly **not release blockers for Master Schema 1.0 design approval**:
+- Inspection of `ROZVRH.xlsx`.
+- Semantic classification of editorially omitted or shortened daily notes.
+- Reconciliation of unused map URL records and the README 231/232 documentation count.
+
+These source details must not be silently discarded if a later trip migration touches them. They are simply outside the architecture approval gate and can be preserved or handled as migration-specific provenance/warnings.
+
+The consolidated schema decisions are now recorded in:
+- `docs/MASTER_SCHEMA_PROPOSAL.md` — consolidated Master Schema 1.0 design candidate and normative ownership boundaries.
+- `docs/MASTER_SCHEMA_DECISION_RECOMMENDATIONS.md` — decision record aligned with the consolidated candidate.
+- `docs/SEOUL_2027_MIGRATION_MAP.md` — read-only compatibility map for the Seoul pilot.
+
+The architectural conclusions retained from the reference audit are:
+1. One canonical normalized trip data model feeds both the interactive dashboard and printable editorial guide.
+2. Dashboard and guide are independent renderers; authored guide prose remains separate from operational itinerary facts.
+3. Each trip project carries a pinned, local engine version and assets; no central runtime dependency.
+4. Days, phases, locations, tasks, accommodations/stays, transport segments, contacts and links have stable identities and explicit references.
+5. Presentation configuration and renderer implementation are separate from trip facts.
+6. User interaction state is local and separate from canonical trip data.
+7. Weather has explicit location references, seasonal fallback and optional live data.
+8. Generated outputs are never manually edited; data-only updates are validated and rebuilt.
+9. Structural, functional, responsive visual, print and offline/PWA checks are release gates.
+
+**Current status:** reference audit scope is closed for the purpose of defining the Master Schema. The consolidated design is ready for explicit user approval. No engine implementation, Seoul `trip.json` migration or published-output change has been started by this closure.
