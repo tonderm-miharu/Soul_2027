@@ -10,9 +10,48 @@ TOKEN = re.compile(r"""(?P<ws>\s+)|(?P<line>//[^\n]*)|(?P<block>/\*[\s\S]*?\*/)|
 class ExtractError(Exception): pass
 
 def js_string(raw):
-    if raw[0] == '"': return json.loads(raw)
-    body = raw[1:-1].replace(r"\'", "'").replace(r"\/", "/")
-    return json.loads('"' + body.replace('"', r'\"') + '"')
+    """Decode JavaScript string escapes without corrupting literal Unicode."""
+    body = raw[1:-1]
+    out, i = [], 0
+    simple = {"n":"\n", "r":"\r", "t":"\t", "b":"\b", "f":"\f", "v":"\v", "0":"\0"}
+    while i < len(body):
+        ch = body[i]
+        if ch != "\\":
+            out.append(ch); i += 1; continue
+        i += 1
+        if i >= len(body): raise ExtractError("Trailing backslash in string")
+        esc = body[i]
+        if esc in ("\n", "\r"):
+            if esc == "\r" and i+1 < len(body) and body[i+1] == "\n": i += 1
+            i += 1
+            continue
+        if esc in simple:
+            if esc == "0" and i+1 < len(body) and body[i+1].isdigit():
+                raise ExtractError("Legacy octal escape is unsupported")
+            out.append(simple[esc]); i += 1; continue
+        if esc in ("'", '"', "\\", "/"):
+            out.append(esc); i += 1; continue
+        if esc == "x":
+            digits = body[i+1:i+3]
+            if len(digits) != 2 or not re.fullmatch(r"[0-9a-fA-F]{2}", digits):
+                raise ExtractError("Invalid JavaScript hex escape")
+            out.append(chr(int(digits,16))); i += 3; continue
+        if esc == "u":
+            if i+1 < len(body) and body[i+1] == "{":
+                close = body.find("}", i+2)
+                digits = body[i+2:close] if close >= 0 else ""
+                if not digits or not re.fullmatch(r"[0-9a-fA-F]{1,6}", digits):
+                    raise ExtractError("Invalid JavaScript code-point escape")
+                code = int(digits,16)
+                if code > 0x10ffff: raise ExtractError("Unicode code point out of range")
+                out.append(chr(code)); i = close+1; continue
+            digits = body[i+1:i+5]
+            if len(digits) != 4 or not re.fullmatch(r"[0-9a-fA-F]{4}", digits):
+                raise ExtractError("Invalid JavaScript Unicode escape")
+            out.append(chr(int(digits,16))); i += 5; continue
+        if esc.isdigit(): raise ExtractError("Legacy octal escape is unsupported")
+        out.append(esc); i += 1
+    return "".join(out)
 
 def lex(src):
     pos = 0
