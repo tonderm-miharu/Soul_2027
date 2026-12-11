@@ -35,7 +35,12 @@ class BuildModelTests(unittest.TestCase):
             self.assertEqual(day["stay"]["id"], day["stay_id"])
             self.assertEqual(day["accommodation"]["id"], day["stay"]["accommodation_id"])
 
-    def test_dashboard_and_guide_contexts_share_same_day_objects(self):
+
+    def test_guide_context_includes_authored_cover(self):
+        model = build_model(self.fixture)
+        context = guide_context(model)
+        self.assertEqual(context["cover"], self.fixture["guide"]["cover"])
+\n    def test_dashboard_and_guide_contexts_share_same_day_objects(self):
         model = build_model(self.fixture)
         dashboard = dashboard_context(model)
         guide = guide_context(model)
