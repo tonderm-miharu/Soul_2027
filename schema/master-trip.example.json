@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "engine_version": "1.0.0",
+  "trip": {
+    "id": "sample-trip",
+    "title": "Sample trip",
+    "short_title": "Sample",
+    "start_date": "2027-05-14",
+    "end_date": "2027-05-15",
+    "timezone": "Europe/Vienna",
+    "home_timezone": "Europe/Prague",
+    "language": "en",
+    "country": "Austria"
+  },
+  "presentation": {
+    "theme": {
+      "accent": "#60a5fa",
+      "tokens": {}
+    },
+    "clocks": [
+      {
+        "label": "Destination",
+        "time_zone": "Europe/Vienna"
+      },
+      {
+        "label": "Home",
+        "time_zone": "Europe/Prague"
+      }
+    ],
+    "tags": [
+      {
+        "id": "bike",
+        "label": "Cycling",
+        "icon": "bike",
+        "filter_visible": true
+      }
+    ]
+  },
+  "phases": [
+    {
+      "id": "arrival",
+      "label": "Arrival",
+      "day_ids": [
+        "day-01",
+        "day-02"
+      ],
+      "color": "#60a5fa",
+      "order": 0
+    }
+  ],
+  "days": [
+    {
+      "id": "day-01",
+      "number": 1,
+      "date": "2027-05-14",
+      "title": "Arrive in the valley",
+      "phase_id": "arrival",
+      "location_id": "valley",
+      "weather_location_id": "valley",
+      "tag_ids": [],
+      "timeline": [
+        {
+          "id": "event-01",
+          "time_label": "Afternoon",
+          "text": "Arrive and check in"
+        }
+      ],
+      "stops": [],
+      "notes": [],
+      "task_ids": []
+    },
+    {
+      "id": "day-02",
+      "number": 2,
+      "date": "2027-05-15",
+      "title": "Explore the valley",
+      "phase_id": "arrival",
+      "location_id": "valley",
+      "weather_location_id": "valley",
+      "tag_ids": [
+        "bike"
+      ],
+      "timeline": [],
+      "stops": [
+        {
+          "id": "stop-01",
+          "location_id": "viewpoint",
+          "order": 0
+        }
+      ],
+      "notes": [],
+      "task_ids": [
+        "task-map"
+      ]
+    }
+  ],
+  "locations": [
+    {
+      "id": "valley",
+      "name": "Mountain valley",
+      "timezone": "Europe/Vienna"
+    },
+    {
+      "id": "viewpoint",
+      "name": "Ridge viewpoint"
+    }
+  ],
+  "accommodations": [
+    {
+      "id": "guesthouse",
+      "name": "Sample guesthouse",
+      "location_id": "valley"
+    }
+  ],
+  "stays": [
+    {
+      "id": "stay-01",
+      "accommodation_id": "guesthouse",
+      "check_in": "2027-05-14",
+      "check_out": "2027-05-15",
+      "booking_status": "confirmed",
+      "payment_status": "pay_on_site",
+      "price": {
+        "amount": 65,
+        "currency": "EUR",
+        "basis": "per_night"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-map",
+      "text": "Download an offline map",
+      "status": "open",
+      "priority": "medium",
+      "day_id": "day-02"
+    }
+  ],
+  "contacts": [],
+  "transport_segments": [],
+  "links": [],
+  "weather": {
+    "enabled": false,
+    "fallback": {
+      "strategy": "seasonal_region_month",
+      "defaults": []
+    }
+  },
+  "guide": {
+    "cover": {
+      "title_local": "旅のしおり",
+      "subtitle": "Sample guide"
+    },
+    "overview": {
+      "highlights": [
+        "Cycling",
+        "Scenic views"
+      ]
+    },
+    "features": [],
+    "regions": [
+      {
+        "id": "guide-arrival",
+        "phase_id": "arrival",
+        "title": "The valley",
+        "day_ids": [
+          "day-01",
+          "day-02"
+        ]
+      }
+    ],
+    "hotel_spotlights": [],
+    "reference_sections": []
+  },
+  "provenance": {
+    "source_repository": "",
+    "transformations": [],
+    "warnings": []
+  }
+}
