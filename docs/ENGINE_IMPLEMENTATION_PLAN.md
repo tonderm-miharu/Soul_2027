@@ -280,3 +280,18 @@ Implemented:
 - Task completion remains in trip-ID-namespaced browser storage; the task list is now presented in its own dialog.
 
 Regression tests cover the calendar entries and dialog surfaces/lifecycle wiring. This is incremental functional foundation work, not a visual-parity claim. A month-grid calendar, richer overview, weather/news, map/provider actions, print expand/restore, keyboard audit and screenshot comparison remain open.
+
+
+### Dashboard renderer iteration — optional weather with seasonal fallback
+
+Implemented from the pinned Japan 2026 dashboard weather behavior:
+- Weather remains opt-in through canonical `weather.enabled`; disabled trips do not render the panel or make network requests.
+- Per-day seasonal fallback is selected by explicit location region ID and calendar month from `weather.fallback.defaults`.
+- When coordinates exist, the dashboard can request daily weather from Open-Meteo for dates inside the configured forecast horizon (capped at 16 days).
+- Live results are cached in browser storage under a trip-specific key and expire according to `weather.cache_hours` (24 hours when omitted).
+- Network, JSON, storage and offline failures are non-fatal; the dashboard keeps seasonal or previously saved data and does not block startup.
+- The renderer identifies Open-Meteo attribution and uses a no-store request for fresh forecasts.
+
+The reference Japan dashboard uses a 16-day Open-Meteo forecast, a 24-hour live cache and regional/month seasonal defaults, with Tokyo October as its historical generic fallback. The Master Schema implementation currently uses only explicitly configured region/month fallback records rather than silently assigning a Tokyo default to unrelated trips. Forecasts require coordinates and are limited to available future dates.
+
+Regression tests cover enabled weather, explicit seasonal fallback, coordinate-backed live forecast wiring and resilience messaging. Weather visual styling and browser-level offline/network tests remain part of later parity validation.
