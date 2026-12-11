@@ -88,6 +88,23 @@ class RendererTests(unittest.TestCase):
         self.assertIn('data-date="2027-05-14"', self.dashboard)
         self.assertIn('class="calendar-cell weekend"', self.dashboard)
         self.assertIn("calendar-cell[data-date]", self.dashboard)
+        self.assertIn("Journey phases", self.dashboard)
+        self.assertIn("Task status", self.dashboard)
+        self.assertIn("Places", self.dashboard)
+
+    def test_dashboard_tasks_are_grouped_and_keep_canonical_done_defaults(self):
+        data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        data["tasks"] = [
+            {"id": "task-later", "text": "Later booking", "status": "open", "priority": "low"},
+            {"id": "task-urgent", "text": "Urgent ticket", "status": "done", "priority": "urgent", "due_date": "2027-05-14", "category": "Transport", "description": "Confirm ticket", "url": "https://example.com/ticket"}
+        ]
+        rendered = render_dashboard(dashboard_context(build_model(data)))
+        self.assertIn("By date", rendered)
+        self.assertIn("No fixed date", rendered)
+        self.assertIn('data-default-done="true"', rendered)
+        self.assertIn("Urgent ticket", rendered)
+        self.assertIn("2027-05-14", rendered)
+        self.assertIn('href="https://example.com/ticket"', rendered)
 
     def test_dashboard_weather_uses_seasonal_fallback_and_optional_live_forecast(self):
         data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
