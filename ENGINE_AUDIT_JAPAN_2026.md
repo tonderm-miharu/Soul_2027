@@ -538,3 +538,46 @@ Initial source comparison shows:
 - The existence of two printable guides means the audit must not treat the repository as having one unambiguous canonical guide output. The project needs an explicit choice of which guide is the visual gold standard, or whether the two represent distinct output formats.
 
 The full variant was only inspected at source level for its structure and selected content; no browser rendering or PDF comparison was performed.
+
+
+## 25. Canonical 53-day reference confirmed by the user
+
+The user explicitly confirmed that the **53-day Japan 2026 version (18 September–9 November 2026)** is the reference to use. This resolves the prior provenance question for the Master Template reference dataset. The later 25 September itinerary remembered from subsequent planning must not be merged into this fixture.
+
+The repository README identifies `itinerar.html` as the interactive dashboard, `japan-travel-guide.html` as the magazine-style guide opened by the PDF button, and `ROZVRH.xlsx` as the schedule/hotel spreadsheet. Therefore:
+- Dashboard visual/interaction reference: `itinerar.html`.
+- Primary guide visual reference: `japan-travel-guide.html` (the README explicitly identifies this file as the PDF-button target).
+- `japan-travel-guide-full.html` is an additional guide variant, not the README-designated primary guide.
+- Canonical trip data fixture: 53-day version represented by the repository's itinerary and planning documents. The workbook remains a potentially useful source for cross-checking structured dates/hotels, but its binary contents have not yet been inspected.
+
+## 26. Repository documentation and runtime inconsistencies
+
+The README, CLAUDE.md and runtime files are not perfectly synchronized:
+- README describes weather as static regional/monthly averages with optional live data from OpenWeatherMap.
+- CLAUDE.md documents Open-Meteo as the live provider, with a 16-day forecast cap, 24-hour cache and CC-BY 4.0 attribution.
+- The inspected `sw.js` excludes `api.open-meteo.com` and `api.rss2json.com` from caching, consistent with the CLAUDE.md description, not the README's OpenWeatherMap wording.
+- The README lists phase day counts/periods that do not visibly account for every day as a continuous 53-day sequence (e.g. Osaka I starts Sep 19 while the trip begins Sep 18; Shimanami is Oct 6–7 while Oct 4–5 are not shown in that phase table). The full itinerary/HTML day records, not this abbreviated README table, must be used for exact day-to-phase mapping.
+- CLAUDE.md labels itself as development guidance and gives detailed runtime behavior; README is product documentation and appears partly stale. Neither should override inspected source code when describing actual runtime behavior.
+
+**Implementation consequence:** use the live source code as evidence of current behavior, preserve the 53-day user-confirmed reference, and create one checked-in technical specification generated/validated against the actual engine so README, developer notes and runtime configuration cannot silently diverge. Treat weather provider, forecast window, attribution and cache behavior as explicit versioned engine configuration.
+
+## 27. PWA source review — additional release requirements
+
+The inspected manifest declares standalone display, dashboard start URL, dark theme/background and SVG/192/512 PNG icons. The inspected service worker uses cache `japan2026-v8`, precaches the dashboard, primary guide, luggage-forwarding sheet, manifest, icons and remote font assets, then deletes other cache names on activation.
+
+Observed design decisions worth preserving:
+- Cache assets individually, so one unavailable optional asset does not reject the entire install.
+- Keep live APIs network-only so an offline cached response cannot be mistaken for fresh forecast/news data.
+- Use network-first with cached fallback for ordinary GET resources, and cached dashboard fallback for navigation.
+- Do not cache Google Maps requests.
+- Bump the cache version when the asset manifest changes.
+
+Risks and test requirements:
+- The font CSS and DSEG font are remote resources in the precache list; offline installation must verify that the actual font files, not merely CSS responses, are available.
+- A successful service-worker install event does not prove every asset was cached because individual failures are caught and logged.
+- Activation deletes all other cache names under the origin, not only prior versions of this project. A reusable engine should namespace cache names to the project and engine.
+- The service worker does not provide a custom offline fallback for every missing asset; only navigation has an explicit dashboard fallback.
+- The source does not establish current browser/iOS install reliability. Test desktop Chromium, iOS Safari Add to Home Screen, update lifecycle, airplane-mode reload, offline navigation and stale-cache migration before release.
+- The separate guide and luggage sheet must remain reachable offline, not just the dashboard.
+
+No browser/PWA runtime test was performed during this source audit.
