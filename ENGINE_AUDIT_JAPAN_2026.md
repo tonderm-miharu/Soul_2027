@@ -975,3 +975,25 @@ Still required before schema approval:
 5. Review of the schema's open design decisions.
 
 No engine implementation or Seoul `trip.json` migration has started.
+
+
+## 41. Extractor provenance and JavaScript string handling
+
+The read-only extractor now emits exact source offsets and line ranges for all 11 extracted constant declarations. It additionally emits per-day locators for all 53 `DAYS` records using the source object's `day` number. Verified from artifact of successful CI run [#48801362249](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48801362249):
+- 11/11 constants have source locators.
+- 53/53 day records have a `DAYS[day=N]` path, byte/string offset and source line.
+- Day 44 locator resolves to source line 2906 in the pinned dashboard file.
+- The extraction counts remain unchanged and source SHA remains pinned/verified.
+
+The JavaScript string decoder was hardened to support common ECMAScript escapes while preserving literal Unicode: newline, carriage return, tab, backspace, form feed, vertical tab, null, escaped quotes/backslashes/slashes, hex escapes, four-digit Unicode escapes, code-point escapes and line continuations. Legacy octal escapes are rejected explicitly. The lexer was adjusted to recognize escaped line continuations.
+
+The test suite now contains 12 tests. The first test runs exposed incorrect test fixture escaping and a lexer limitation for line continuations; both were corrected. The successful run #48801362249 confirms the updated suite and extraction pass. This does not establish that every possible JavaScript expression is supported: the extractor intentionally remains a strict literal-only subset and fails closed on executable syntax.
+
+**Provenance limitation:** constant-level locators cover all extracted groups, but individual record-level locators are currently emitted only for the 53 day records. Other arrays/maps (tasks, POI URL entries, hotel metadata, notes, contacts, phases and weather defaults) still have constant-level locators only. Extend record locators for these groups before declaring record-level provenance complete.
+
+## 42. Remaining source/reference limitations
+
+- README contains two statements claiming 231 verified Google Maps links; the pinned `POI_URLS` constant contains 232 unique keys. The source parser's count is deterministic, but the documentation discrepancy remains unresolved; do not silently change the README or discard one key.
+- `ROZVRH.xlsx` exists in the pinned Japan repository. The GitHub text-fetch endpoint rejects it as non-UTF-8; it has not yet been decoded or inspected as a workbook. Therefore it has not been used to validate hotel prices, booking statuses or day-by-day source details.
+- The 18 unused map keys are provisionally classified as 9 accommodation-name matches and 9 general/optional location matches. Matching a hotel label is not proof of renderer usage; all 18 must be retained until exact code usage is traced.
+- The 5 guide reference tables have been inventoried and their record families mapped, but detailed row-by-row field reconciliation is still required (particularly rental company/pickup details, ferry/bus operator/times and the useful-link table).
