@@ -27,5 +27,7 @@ jobs:
         run: python -m py_compile tools/validate_master_trip.py tools/test_validate_master_trip.py
       - name: Run semantic unit tests
         run: python -m unittest tools.test_validate_master_trip -v
+      - name: Validate canonical example trip
+        run: python tools/validate_master_trip.py schema/master-trip.example.json
       - name: Validate schema JSON document
         run: python -c "import json; json.load(open('schema/master-trip.schema.json', encoding='utf-8'))"
