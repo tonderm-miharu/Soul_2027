@@ -203,3 +203,17 @@ Next: implement the canonical read-only build model and renderer interfaces, the
 CI run [#48809633749](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48809633749) passed the updated engine/model test suite and staging smoke test.
 
 Remaining renderer work is substantial: actual dashboard and editorial HTML rendering, data-driven templates, visual/interaction parity against Japan 2026, A4 print validation and offline packaging. No Seoul migration or published output changes have been made.
+
+
+### First renderer foundation checkpoint — 2026-12-11
+
+Implemented:
+- `engine/renderers/dashboard.py` renders an interactive HTML itinerary from the dashboard context: searchable day cards, tag filters, expandable details and browser-local task completion.
+- `engine/renderers/guide.py` renders a separate A4-oriented editorial guide from the guide context, including cover, regional chapters and day entries.
+- Both renderers consume the same normalized build model; user-authored text is HTML-escaped and embedded dashboard configuration is serialized safely.
+- `engine/build.py` now stages `itinerary.html` and `guide.html` alongside canonical data, build model and manifest. The manifest records output hashes and explicitly marks Japan-reference parity as not yet compared.
+- Renderer and build tests cover HTML output, print sizing, local task state, deterministic output and failure-safe staging.
+
+The Japan 2026 dashboard reference was re-inspected at pinned commit `3173b220e079ddd99bee845bb7ec4570c0f1fde8`. Its source contains the established dark visual tokens, responsive layout, search/filter/navigation controls, modal views, task persistence, timezone clocks, countdown, weather/news modules and print behavior. The current renderer is intentionally only a foundation: it does not yet reproduce the complete feature set or pass screenshot/interaction parity checks.
+
+No legacy Seoul data or published `docs/` output was modified. The next checkpoint is systematic component/interaction parity work against fixed Japan reference screenshots, then editorial guide parity and print validation.
