@@ -265,6 +265,12 @@
               "time": "19:00",
               "text": "Dinner in the lanes of Ikseon-dong",
               "type": "food"
+            },
+            {
+              "time": "16:00–00:00 Seoul / 09:00–17:00 Czech",
+              "text": "Home office — full day",
+              "type": "work",
+              "note": "Working hours are in Czech time (Europe/Prague); Seoul is 7 hours ahead in June."
             }
           ],
           "places": [
@@ -298,7 +304,11 @@
             }
           ],
           "notes": [
-            "Gyeongbokgung is closed on Tuesdays."
+            "Gyeongbokgung is closed on Tuesdays.",
+            "The planned 17:00 and 19:00 activities overlap with Home office (16:00–00:00 Seoul)."
+          ],
+          "tags": [
+            "ho"
           ]
         },
         {
@@ -337,6 +347,12 @@
               "time": "20:00",
               "text": "Dinner: dakhanmari alley near Dongdaemun",
               "type": "food"
+            },
+            {
+              "time": "20:00–00:00 Seoul / 13:00–17:00 Czech",
+              "text": "Home office — half day (afternoon)",
+              "type": "work",
+              "note": "Working hours are in Czech time (Europe/Prague); Seoul is 7 hours ahead in June."
             }
           ],
           "places": [
@@ -368,6 +384,12 @@
                 127.0092
               ]
             }
+          ],
+          "tags": [
+            "ho"
+          ],
+          "notes": [
+            "The planned 18:00 DDP visit and 20:00 dinner overlap with Home office (20:00–00:00 Seoul)."
           ]
         },
         {
