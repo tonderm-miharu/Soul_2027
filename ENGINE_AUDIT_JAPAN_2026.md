@@ -311,3 +311,102 @@ A possible conceptual structure for review:
 - `engine`: explicit version and asset manifest/checksums.
 
 This is a draft model derived from fields actually present in the source; it is not yet a final JSON Schema. Validation rules, optionality, migration strategy and sample fixture still need to be designed and reviewed before implementation.
+
+
+
+## 16. Day-card component inventory and interaction details — source inspection
+
+The dashboard's `renderDays()` builds each day card from the `DAYS` record plus parallel day-keyed maps. The rendered card contains these distinct content areas:
+
+1. **Collapsed header**
+   - Day/date number and weekday.
+   - Display title, with optional `LOCATIONS[day]` override, plus the original title/subtitle.
+   - Inline weather icon/temperature when a usable temperature exists.
+   - Accommodation name, tag icons and optional price.
+   - Expand/collapse affordance.
+2. **Weather detail**
+   - Icon, temperature range, live-forecast versus average badge, description.
+   - For live data only: precipitation probability, wind and humidity.
+3. **Program / timeline**
+   - Repeating timeline rows with optional time, text and optional note.
+   - Observed non-empty timeline `type` values: `transport`, `sight`, `food`, `work`. Empty/omitted type also occurs and must remain valid.
+4. **Accommodation**
+   - Name, optionally linked through `POI_URLS`.
+   - Optional formatted note.
+   - Provider badge; payment states rendered include `paid` and `on-site`; on-site amount may be shown in JPY.
+   - Optional cancellation deadline, meal badges (`breakfast`, `half-board`), bonus label and price.
+5. **Places**
+   - Optional list of POIs. Link is taken from `POI_URLS` by display name, otherwise a Google Maps search URL is constructed from the name plus Japan.
+   - Clicking calls `openMaps()` with the place query and URL.
+   - POI records observed with name and coordinates; coordinates are not directly displayed in this card.
+6. **Daily tasks**
+   - Optional day-specific checklist from `DAY_TASKS[day]`.
+   - Each task is keyed by day number plus array index in the current DOM/local state.
+   - Task text is parsed for an icon; completion is persisted in browser localStorage under `japan2026_daytasks`.
+7. **Notes & tips**
+   - Optional summary from the day-level `note`, plus optional `DAY_NOTES[day]` list.
+   - Current styling class is inferred from note text markers/keywords (warning, tip, highlight), not from an explicit semantic type.
+   - Text is passed through icon parsing.
+
+**Observed day-card interaction rules**
+- Clicking `.day-head` toggles the card's `expanded` class.
+- Clicking inside an expanded `.day-body` collapses it, except when the click target is within a link, button, day-task checkbox or POI link.
+- Daily task state is loaded from and saved to localStorage; the implementation currently uses day-number/index composite keys.
+- The card's search corpus is assembled from title, subtitle and hotel text; tag filters use the `data-tags` attribute.
+- Weather is obtained by day number and displayed both in the collapsed header and expanded body.
+- The renderer inserts content through HTML template strings. The future engine should preserve the current rendered result while introducing safe, validated data-to-view boundaries.
+
+**Implications for the normalized model**
+- Timeline type should be an extensible enum/string with a neutral/unspecified state; do not reject empty types.
+- Separate a place's identity from its display name and map URL. Do not key relationships solely by names.
+- Accommodation should be a referenced entity with structured payment, provider, meal, cancellation and price fields, rather than a mixture of day strings and `HOTEL_INFO`.
+- Day tasks and notes should be part of the day record or linked records with stable IDs. Do not use array position as persistent task identity.
+- Notes should carry an explicit semantic kind (e.g. warning/tip/info/highlight) rather than deriving meaning from prose keywords.
+- Tag vocabulary observed in the source includes `flight`, `fest`, `ho`, `bike`, `meet`, `onsen` and `car`. Keep tags configurable and define their display/filter metadata centrally.
+
+## 17. Printable guide structure — generated data versus authored editorial
+
+The inspected guide is a separate, static English-language editorial document. Its major page sequence is:
+1. Toner-friendly cover.
+2. Table of contents.
+3. Trip overview.
+4. Four feature articles: Onsen, Shimanami Kaido, Sakamoto Ryoma and Aogashima.
+5. Seven regional chapters: Osaka, Kyoto, Lake Biwa, Shimanami, Kyushu, Tokyo and Okinawa.
+6. Transport reference.
+7. Back cover.
+
+**Content suitable for structured generation from the normalized trip data**
+- Cover dates and day count (where derived from validated trip dates), plus configurable cover title/kanji/feature labels.
+- Region chapter headings, date ranges and ordered day membership.
+- Day cards: date/weekday, title/subtitle, accommodation name/price, schedule/timeline and notes.
+- Transport reference tables when transport segments are structured.
+- Accommodation, contact and booking reference tables when their underlying records and statuses are structured.
+- Contents entries and page references only if the print-generation pipeline can calculate final page positions reliably. Otherwise use manually reviewed page references or omit page numbers; never imply they are dynamically correct when they are not.
+- Overview statistics and phase timeline only when calculated from explicit data with documented definitions.
+
+**Content that must remain authored editorial content (not inferred from POIs or schedule entries)**
+- Feature article prose, narrative framing, quotes and attributions.
+- Region introductions and cultural context.
+- Culture boxes, practical advice, explanatory sidebars and interpretive text.
+- Editorial selection/order of feature stories and their narrative emphasis.
+- Cover subtitle and descriptive feature labels, unless deliberately supplied as editorial fields.
+
+**Observed guide component vocabulary**
+- Cover ornaments/hanko, Japanese title/kanji and feature labels.
+- TOC grouped into Features, Regions, Practical and Cultural Notes.
+- Overview statistics and phase timeline.
+- Feature hero/category/title/subtitle/body/quote/feature-box.
+- Region header with region-specific visual class, kanji, name and date range; region intro and culture boxes.
+- Day cards with date block, title block, accommodation/price, schedule timeline and notes with warning/tip variants.
+- Hotel spotlights, practical reference tables and back cover.
+
+The guide uses its own editorial typography and page layout (A4 print composition), separate from the dashboard's Inter/Orbitron/Electrolize/Oxanium/DSEG7 visual system. The two outputs can share trip facts and IDs, but should not be forced into one shared visual component system.
+
+## 18. Source snapshot discrepancy — must be resolved before data migration
+
+The current GitHub source inspected in this audit is a coherent older itinerary snapshot, but it does not match the later trip plan recorded in the project context:
+- Dashboard `DAYS` begins on 18 September 2026 with Vienna → Taipei; the guide cover says 18 September–9 November 2026 and 53 days.
+- The guide's chapter sequence and day-level content describe that same older snapshot (including Kishiwada/Danjiri, Kyoto, Lake Biwa, Shimanami, Kyushu, Tokyo/Izu and Okinawa).
+- Later confirmed trip planning has a different start date and a different itinerary structure.
+
+This is a provenance/version issue, not a design issue. Before using Japan 2026 as the canonical **data** fixture or migrating any itinerary content, identify the intended authoritative final data source/version. Until then, this repository snapshot is valid evidence for visual design, component inventory and interaction behavior only. Do not silently merge it with later itinerary facts from conversation history.
