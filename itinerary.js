@@ -370,6 +370,23 @@ function seasonalAverage(day) {
     const value = SEASONAL_WEATHER[month];
     return value ? {...value, rain:null, wet:null, wind:null, fallback:true} : null;
 }
+const WEATHER_ICONS = {
+    sun: '<svg class="weather-icon wi-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41-1.41"/></svg>',
+    partlyCloudy: '<svg class="weather-icon wi-partly" viewBox="0 0 24 24"><path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2"/><circle cx="12" cy="10" r="4"/><path d="M18 18H6a4 4 0 010-8h.29a6 6 0 0111.42 0H18a4 4 0 010 8z"/></svg>',
+    cloudy: '<svg class="weather-icon wi-cloudy" viewBox="0 0 24 24"><path d="M18 18H6a4 4 0 010-8h.29a6 6 0 0111.42 0H18a4 4 0 010 8z"/></svg>',
+    rain: '<svg class="weather-icon wi-rain" viewBox="0 0 24 24"><path d="M16 13v8M8 13v8M12 15v8"/><path d="M20 16.58A5 5 0 0018 7h-1.26A8 8 0 104 15.25"/></svg>',
+    snow: '<svg class="weather-icon wi-snow" viewBox="0 0 24 24"><path d="M20 17.58A5 5 0 0018 8h-1.26A8 8 0 104 16.25"/><path d="M8 20h.01M12 21h.01M16 20h.01M12 17h.01"/></svg>',
+    storm: '<svg class="weather-icon wi-storm" viewBox="0 0 24 24"><path d="M19 16.9A5 5 0 0018 7h-1.26a8 8 0 10-11.62 9"/><path d="M13 11l-4 6h5l-1 5"/></svg>',
+    fog: '<svg class="weather-icon wi-fog" viewBox="0 0 24 24"><path d="M4 14h16M4 10h16M4 18h16"/></svg>',
+    flight: '<svg class="weather-icon wi-flight" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5v5.5l-2 1.5v1.5l3.5-1 3.5 1v-1.5l-2-1.5v-5.5l8 2.5z"/></svg>'
+};
+const weatherIconForCode = code => code === 0 || code === 1 ? WEATHER_ICONS.sun
+    : code === 2 ? WEATHER_ICONS.partlyCloudy
+    : code === 3 ? WEATHER_ICONS.cloudy
+    : code === 45 || code === 48 ? WEATHER_ICONS.fog
+    : code >= 51 && code <= 67 || code >= 80 && code <= 82 ? WEATHER_ICONS.rain
+    : code >= 71 && code <= 77 || code >= 85 && code <= 86 ? WEATHER_ICONS.snow
+    : code >= 95 ? WEATHER_ICONS.storm : WEATHER_ICONS.partlyCloudy;
 const weatherLabel = code => code === 0 ? '☀️ Clear' : code <= 3 ? '⛅ Cloudy' : code <= 48 ? '🌫️ Fog' : code <= 67 || (code >= 80 && code <= 82) ? '🌧️ Rain' : code >= 95 ? '⛈️ Thunderstorms' : '🌨️ Snow';
 const climateLabel = code => code === 0 ? 'Mostly clear' : code <= 3 ? 'Partly cloudy' : code <= 48 ? 'Foggy' : code <= 67 || (code >= 80 && code <= 82) ? 'Rain is typical' : code >= 95 ? 'Thunderstorms occurred' : 'Snow is possible';
 function renderWeather() {
@@ -384,16 +401,21 @@ function renderWeather() {
         const average = !live && climate && [climate.min, climate.max, climate.rain, climate.wet, climate.wind, climate.code, climate.fetched].every(Number.isFinite)
             && Date.now() - climate.fetched < CLIMATE_TTL;
         const seasonal = !live && !average ? seasonalAverage(d) : null;
+        const weather = live ? {code: forecast.code, min: forecast.min, max: forecast.max, isLive:true}
+            : average ? {code: climate.code, min: climate.min, max: climate.max, isLive:false}
+            : seasonal ? {code: seasonal.code, min: seasonal.min, max: seasonal.max, isLive:false}
+            : null;
+        const icon = d.tags?.includes('flight') ? WEATHER_ICONS.flight : weather ? weatherIconForCode(weather.code) : WEATHER_ICONS.partlyCloudy;
         const short = live ? `${forecast.max}°` : average ? `${climate.max}° avg.` : seasonal ? `${seasonal.max}° avg.` : 'Weather unavailable';
         const shortEl = $(`wx-short-${d.number}`);
-        if (shortEl) shortEl.textContent = ` · ${short}`;
+        if (shortEl) shortEl.innerHTML = weather ? `<span class="weather-inline"><span class="weather-inline-icon">${icon}</span><span class="weather-inline-temp">${short}</span></span>` : `<span class="weather-inline">${short}</span>`;
         const details = live
-            ? `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-temp">${forecast.min}–${forecast.max} °C <span class="weather-badge weather-live">Forecast</span></div><div class="weather-detail-desc">${weatherLabel(forecast.code)}</div><div class="weather-detail-extra">${Number.isFinite(forecast.rain) ? `Rain ${forecast.rain} mm` : ''}${Number.isFinite(forecast.wet) ? ` · ${forecast.wet}% chance` : ''}${Number.isFinite(forecast.wind) ? ` · Wind up to ${forecast.wind} km/h` : ''}</div></div></div>`
+            ? `<div class="weather-detail"><span class="weather-detail-icon">${icon}</span><div class="weather-detail-info"><div class="weather-detail-temp">${forecast.min}–${forecast.max} °C <span class="weather-badge weather-live">Forecast</span></div><div class="weather-detail-desc">${weatherLabel(forecast.code)}</div><div class="weather-detail-extra">${Number.isFinite(forecast.rain) ? `Rain ${forecast.rain} mm` : ''}${Number.isFinite(forecast.wet) ? ` · ${forecast.wet}% chance` : ''}${Number.isFinite(forecast.wind) ? ` · Wind up to ${forecast.wind} km/h` : ''}</div></div></div>`
             : average
-                ? `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-temp">${climate.min}–${climate.max} °C <span class="weather-badge weather-avg">Climate avg. · 1991–2020</span></div><div class="weather-detail-desc">${climateLabel(climate.code)}</div><div class="weather-detail-extra">Average precipitation ${climate.rain} mm · wet days ${climate.wet}% · typical max wind ${climate.wind} km/h</div></div></div>`
+                ? `<div class="weather-detail"><span class="weather-detail-icon">${icon}</span><div class="weather-detail-info"><div class="weather-detail-temp">${climate.min}–${climate.max} °C <span class="weather-badge weather-avg">Climate avg. · 1991–2020</span></div><div class="weather-detail-desc">${climateLabel(climate.code)}</div><div class="weather-detail-extra">Average precipitation ${climate.rain} mm · wet days ${climate.wet}% · typical max wind ${climate.wind} km/h</div></div></div>`
                 : seasonal
-                    ? `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-temp">${seasonal.min}–${seasonal.max} °C <span class="weather-badge weather-avg">Seasonal avg.</span></div><div class="weather-detail-desc">${seasonal.desc}</div></div></div>`
-                    : `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-desc">Weather data is unavailable for this day.</div></div></div>`;
+                    ? `<div class="weather-detail"><span class="weather-detail-icon">${icon}</span><div class="weather-detail-info"><div class="weather-detail-temp">${seasonal.min}–${seasonal.max} °C <span class="weather-badge weather-avg">Seasonal avg.</span></div><div class="weather-detail-desc">${seasonal.desc}</div></div></div>`
+                    : `<div class="weather-detail"><span class="weather-detail-icon">${icon}</span><div class="weather-detail-info"><div class="weather-detail-desc">Weather data is unavailable for this day.</div></div></div>`;
         const detailEl = $(`wx-detail-${d.number}`);
         if (detailEl) detailEl.innerHTML = details;
     }
