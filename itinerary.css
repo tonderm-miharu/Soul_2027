@@ -1936,3 +1936,9 @@ header, main { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-
 }
 
 
+
+/* Weather fallback and forecast metadata */
+
+.weather-detail-extra { line-height: 1.55; }
+.weather-badge { white-space: nowrap; vertical-align: 0.15em; }
+.day-weather-inline { white-space: nowrap; }
