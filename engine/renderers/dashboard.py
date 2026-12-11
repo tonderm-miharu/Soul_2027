@@ -4,8 +4,10 @@ This is the first renderer foundation, not yet a Japan 2026 parity release.
 """
 from __future__ import annotations
 
+import calendar
 import html
 import json
+from datetime import date
 from typing import Any
 
 
@@ -60,10 +62,40 @@ def render_dashboard(context: dict[str, Any]) -> str:
             f'<p class="stay">{_e(stay.get("booking_status", ""))}</p></div></article>'
         )
 
-    calendar_items = "".join(
-        f'<a class="calendar-day" href="#day-{_e(day.get("id"))}" data-day-target="{_e(day.get("id"))}"><strong>{_e(day.get("date", ""))}</strong><span>{_e(day.get("title", "Day"))}</span><small>{_e((day.get("location") or {}).get("name", ""))}</small></a>'
-        for day in days
-    )
+    days_by_date: dict[date, dict[str, Any]] = {}
+    for day in days:
+        try:
+            days_by_date[date.fromisoformat(day.get("date", ""))] = day
+        except (TypeError, ValueError):
+            continue
+    month_keys = sorted({(day_date.year, day_date.month) for day_date in days_by_date})
+    calendar_parts = []
+    weekdays = "".join(f'<span class="calendar-weekday">{label}</span>' for label in ("M", "T", "W", "T", "F", "S", "S"))
+    for year, month in month_keys:
+        month_days = calendar.monthrange(year, month)[1]
+        offset = date(year, month, 1).weekday()
+        cells = ['<span class="calendar-empty" aria-hidden="true"></span>'] * offset
+        for day_number in range(1, month_days + 1):
+            day_date = date(year, month, day_number)
+            day = days_by_date.get(day_date)
+            if day is None:
+                cells.append('<span class="calendar-empty" aria-hidden="true"></span>')
+                continue
+            day_id = _e(day.get("id"))
+            day_title = _e(day.get("title", "Day"))
+            day_location = _e((day.get("location") or {}).get("name", ""))
+            weekend = " weekend" if day_date.weekday() >= 5 else ""
+            cells.append(
+                f'<a class="calendar-cell{weekend}" href="#day-{day_id}" '
+                f'data-day-target="{day_id}" data-date="{day_date.isoformat()}" '
+                f'title="{day_title} · {day_location}" aria-label="{day_date.isoformat()}: {day_title}, {day_location}">'
+                f'<strong>{day_number}</strong><small>{day_title}</small></a>'
+            )
+        calendar_parts.append(
+            f'<section class="calendar-month"><h3>{_e(calendar.month_name[month])} {year}</h3>'
+            f'<div class="calendar-grid">{weekdays}{"".join(cells)}</div></section>'
+        )
+    calendar_items = "".join(calendar_parts)
     task_items = "".join(
         f'<label class="task"><input type="checkbox" data-task-id="{_e(task.get("id"))}">'
         f'<span>{_e(task.get("text", ""))}</span></label>'
@@ -139,7 +171,7 @@ header{{position:sticky;top:0;z-index:5;background:#0a0a0aeF;backdrop-filter:blu
 main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 20px}}h1{{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 8px}}.sub{{color:var(--muted)}}
 .filters{{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}}button{{font:inherit;cursor:pointer}}.filter{{background:var(--card);color:var(--dim);border:1px solid var(--border);padding:7px 13px;border-radius:99px}}.filter.active{{background:var(--accent);border-color:var(--accent);color:#07111f}}
 .day-list{{display:grid;gap:10px}}.day-card{{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}}.day-toggle{{display:flex;align-items:center;gap:16px;width:100%;padding:16px;background:transparent;color:inherit;border:0;text-align:left}}.day-toggle:hover{{background:var(--hover)}}.day-number{{font:700 22px/1 Oxanium,system-ui;color:var(--accent);min-width:34px}}.day-heading{{display:grid;gap:3px;flex:1}}.day-heading small,.day-meta{{color:var(--muted);font-size:12px}}.day-details{{padding:0 22px 20px 68px;display:grid;grid-template-columns:1fr 1fr;gap:20px}}.day-details h3{{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.day-details ul{{padding-left:18px;color:var(--dim)}}.day-details li{{margin:6px 0}}.day-details time{{color:var(--accent);display:inline-block;min-width:88px;font-variant-numeric:tabular-nums}}.stay{{color:var(--muted);font-size:12px}}
- .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 18px Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.link-row:hover{{border-color:var(--accent)}}.quick-nav{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}}.quick-nav button{{background:var(--card);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:8px 12px}}dialog{{width:min(760px,calc(100% - 28px));max-height:82vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px}}dialog::backdrop{{background:#000b}}.dialog-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--card);padding:2px 0 12px}}.dialog-close{{background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:6px 10px}}.calendar-list{{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}}.calendar-day{{display:grid;gap:2px;padding:10px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);text-decoration:none}}.calendar-day strong{{color:var(--accent)}}.calendar-day span{{color:var(--text);font-weight:650}}.calendar-day small{{color:var(--muted)}}.weather-toolbar{{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}}.weather-toolbar button{{background:var(--hover);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:7px 11px}}.weather-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:12px}}.weather-card{{display:grid;gap:4px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.weather-card strong{{color:var(--text)}}.weather-card small,.weather-status{{color:var(--muted);font-size:11px}}.weather-temp{{font-size:19px;color:var(--accent);font-weight:700}}.weather-live{{color:#34d399}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;padding:8px 0;color:var(--dim)}}.task input{{accent-color:var(--accent)}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
+ .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 18px Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.link-row:hover{{border-color:var(--accent)}}.quick-nav{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}}.quick-nav button{{background:var(--card);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:8px 12px}}dialog{{width:min(760px,calc(100% - 28px));max-height:82vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px}}dialog::backdrop{{background:#000b}}.dialog-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--card);padding:2px 0 12px}}.dialog-close{{background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:6px 10px}}.calendar-list{{display:grid;gap:20px}}.calendar-month h3{{font-size:14px;color:var(--text);margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid var(--border)}}.calendar-grid{{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}}.calendar-weekday{{text-align:center;color:var(--muted);font-size:11px;padding:3px}}.calendar-empty{{min-height:48px}}.calendar-cell{{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--text);text-decoration:none;overflow:hidden}}.calendar-cell strong{{font-size:13px;color:var(--accent)}}.calendar-cell small{{display:block;max-width:100%;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}.calendar-cell.weekend{{background:#20242b}}.calendar-cell.today{{outline:2px solid #fff;outline-offset:1px}}.calendar-cell:hover{{border-color:var(--accent);background:#242a33}}@media(max-width:520px){{.calendar-grid{{gap:3px}}.calendar-cell,.calendar-empty{{min-height:43px}}.calendar-cell small{{font-size:8px}}}}.weather-toolbar{{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}}.weather-toolbar button{{background:var(--hover);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:7px 11px}}.weather-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:12px}}.weather-card{{display:grid;gap:4px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.weather-card strong{{color:var(--text)}}.weather-card small,.weather-status{{color:var(--muted);font-size:11px}}.weather-temp{{font-size:19px;color:var(--accent);font-weight:700}}.weather-live{{color:#34d399}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;padding:8px 0;color:var(--dim)}}.task input{{accent-color:var(--accent)}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
 [hidden]{{display:none!important}}@media(max-width:650px){{.header-inner{{padding:13px 16px}}main{{padding:0 14px}}.day-meta{{display:none}}.day-details{{padding-left:18px;grid-template-columns:1fr}}.trip-dates{{display:none}}}}
 @media print{{header{{position:static}}.quick-nav,.filters,.panel,header input[type=search],dialog{{display:none!important}}.day-details{{display:grid!important}}.day-toggle{{padding:9px;color:#111}}body{{background:white;color:#111}}.day-card{{break-inside:avoid;border-color:#ccc;background:white;color:#111}}.day-heading small,.day-meta{{color:#555}}}}
 </style></head>
@@ -251,6 +283,8 @@ document.querySelectorAll('[data-day-target]').forEach(link=>link.addEventListen
  const id=link.dataset.dayTarget;document.getElementById('calendar-dialog')?.close();
  const card=document.getElementById('day-'+id);if(card){{card.hidden=false;card.scrollIntoView({{behavior:'smooth',block:'start'}});const toggle=card.querySelector('.day-toggle');if(toggle?.getAttribute('aria-expanded')!=='true')toggle?.click();}}
 }}));
+const todayKey=new Date().toLocaleDateString('en-CA');
+document.querySelectorAll('.calendar-cell[data-date]').forEach(cell=>{if(cell.dataset.date===todayKey)cell.classList.add('today');});
 document.querySelectorAll('.day-toggle').forEach(btn=>btn.addEventListener('click',()=>{{const panel=btn.nextElementSibling;const open=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!open));panel.hidden=open;}}));
 function apply(){{const q=search.value.trim().toLowerCase();const tag=document.querySelector('.filter.active')?.dataset.tag||'all';cards.forEach(card=>{{const matchText=card.dataset.search.includes(q);const matchTag=tag==='all'||card.dataset.tags.split(' ').includes(tag);card.hidden=!(matchText&&matchTag);}});}}
 search.addEventListener('input',apply);document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{{document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===btn));apply();}}));
