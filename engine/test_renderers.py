@@ -74,6 +74,15 @@ class RendererTests(unittest.TestCase):
         self.assertIn('href="https://example.com/map"', rendered)
         self.assertIn("days to go", rendered)
 
+    def test_dashboard_renders_calendar_and_accessible_dialog_surfaces(self):
+        self.assertIn('data-open-dialog="overview-dialog"', self.dashboard)
+        self.assertIn('id="calendar-dialog"', self.dashboard)
+        self.assertIn('data-day-target="arrival-day"', self.dashboard)
+        self.assertIn('id="tasks-dialog"', self.dashboard)
+        self.assertIn('id="links-dialog"', self.dashboard)
+        self.assertIn("showModal()", self.dashboard)
+        self.assertIn("dialog.addEventListener('close'", self.dashboard)
+
     def test_user_text_is_html_escaped(self):
         hostile = self.dashboard.replace("Sample trip", "&lt;script&gt;")
         self.assertNotIn("<script>&lt;script&gt;</script>", hostile)
