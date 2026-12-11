@@ -1,0 +1,155 @@
+# Master Trip Engine 1.0 — implementation architecture
+
+**Status:** Approved implementation plan. Master Schema 1.0 was approved by the project owner on 2026-12-11.  
+**Canonical contract:** `schema/master-trip.schema.json`  
+**Reference design:** Japan 2026; **pilot:** Seoul 2027.
+
+## 1. Implementation objectives
+
+- Preserve the Japan 2026 dashboard's visual language and interaction model as the reference.
+- Produce the interactive dashboard and editorial A4 guide from one normalized trip document.
+- Keep every project self-contained with a pinned local engine and assets.
+- Make routine itinerary updates data-only.
+- Keep the current Seoul 2027 published outputs stable until a migrated build passes the release gates.
+
+## 2. Repository target layout
+
+The engine is copied into each trip repository. A project must build without fetching engine code at runtime.
+
+```text
+trip-project/
+  trip.json
+  schema/
+    master-trip.schema.json
+  engine/
+    ENGINE_VERSION
+    build.py
+    validate.py
+    render/
+      dashboard/
+      guide/
+    runtime/
+      itinerary.js
+      itinerary.css
+      guide.css
+      sw-template.js
+    assets/
+      fonts/
+      icons/
+    tests/
+      fixtures/
+      test_validation.py
+      test_build.py
+  docs/                 # generated output only
+  migration/
+    source-map.json
+    migration-report.json
+```
+
+This is the target architecture, not a claim that these directories have already been created. The Japan extraction tools and historical audit documents remain outside the runtime engine.
+
+## 3. Build pipeline
+
+1. Read UTF-8 `trip.json` and the project's pinned engine version.
+2. Validate JSON against the pinned Master Schema.
+3. Run semantic validation: stable-ID uniqueness, all references, day ordering/numbering, phase coverage, valid timezone identifiers, stay ranges, transport endpoints and tag references.
+4. Normalize values into an internal read-only build model. Preserve provenance and unknown extension data; do not let it alter layout.
+5. Render dashboard HTML and guide HTML independently from that same model.
+6. Generate manifest, icons and service worker with project-scoped cache namespace.
+7. Write all outputs to a staging directory.
+8. Run output smoke tests; publish/copy to `docs/` only after every required check passes.
+
+A failed build must leave the last known-good `docs/` output untouched.
+
+## 4. Module boundaries
+
+| Module | Responsibility |
+|---|---|
+| Schema validator | Structural JSON contract and supported schema/engine version checks. |
+| Semantic validator | Uniqueness, dates, relationship integrity, timezones and cross-entity rules. |
+| Normalizer | Read-only canonical model; legacy adapters are separate from canonical validation. |
+| Dashboard renderer | Screen layout, day cards, progress, navigation, calendar, filters, tasks and secondary views. |
+| Guide renderer | A4 editorial pages, TOC, region chapters, features, day cards and reference sections. |
+| Asset manager | Local pinned fonts/icons, licenses, checksums and manifest. |
+| PWA builder | Per-project cache namespace, precache list, offline fallback and update lifecycle. |
+| Migration adapter | Source-specific conversion with provenance and exception report; never part of runtime rendering. |
+| Test harness | Unit, semantic, functional, screenshot, print and offline/PWA release checks. |
+
+## 5. Versioning and compatibility
+
+- `schema_version` identifies the data contract.
+- `engine_version` identifies the exact local renderer/validator implementation.
+- Engine releases use semantic versioning. Patch releases fix defects without changing the schema; minor releases add backward-compatible capabilities; major releases require an explicit data migration.
+- Each project pins its own engine files and checksums. No CDN or central engine runtime dependency is allowed.
+- A build must fail clearly if the declared schema or engine version is unsupported.
+
+## 6. User-state separation
+
+Task completion, expanded/collapsed day cards, filters, current view and other transient preferences live in browser-local storage under a namespace derived from trip ID and task ID. These values never modify `trip.json` or generated HTML. Cross-device sync/export is out of scope for v1.0.
+
+## 7. Security and resilience
+
+- Escape all user-authored strings in HTML and safely serialize embedded JSON.
+- Validate external URLs and reject executable URL schemes.
+- Treat rich-text guide blocks as structured content, never raw HTML.
+- Treat missing optional fields as valid; unknown optional fields are preserved and surfaced as warnings.
+- Weather/news and other live services are optional enhancements; failures must not prevent the dashboard or guide from building.
+- Service-worker cache names are namespaced by project ID and engine version; activation must not delete unrelated applications' caches.
+
+## 8. Release gates
+
+### Data and build
+- JSON Schema validation passes.
+- Semantic validation reports zero errors and only reviewed warnings.
+- All entity IDs are unique and every required reference resolves.
+- Dashboard and guide build from one canonical input.
+- Build is deterministic for unchanged input, engine and assets.
+- A failed build does not overwrite known-good outputs.
+
+### Reference fidelity and behavior
+- Capture Japan reference screenshots at fixed desktop, tablet and mobile viewports.
+- Compare header, progress strip, day cards, timeline, POIs, sidebar, filters, modals and navigation.
+- Verify search/filter behavior, calendar navigation, task state, clocks, countdown and print expansion.
+- Compare A4 guide typography, page breaks, cover, TOC, editorial modules and day cards.
+
+### Offline/PWA
+- Desktop Chromium install/update/offline/reload checks.
+- iOS Safari Add to Home Screen and offline launch checks.
+- Verify every required font and asset is locally available.
+- Verify stale cache migration and project-scoped cleanup.
+
+No claim of pixel-identical output is permitted until screenshot comparisons have actually passed.
+
+## 9. Implementation sequence
+
+### Phase A — contract and validator
+- Finalize schema definitions and examples.
+- Implement structural and semantic validator.
+- Add positive and negative fixtures and CI checks.
+
+### Phase B — engine skeleton
+- Introduce versioned local engine directory.
+- Implement deterministic build/staging and no-overwrite-on-failure behavior.
+- Keep existing Seoul pipeline available until the new engine can build a neutral fixture.
+
+### Phase C — reference renderers
+- Rebuild dashboard and guide components against the Japan reference.
+- Capture and compare visual baselines.
+- Complete responsive, print and PWA tests.
+
+### Phase D — Seoul pilot
+- Write a read-only migration adapter from current Seoul `trip.json` to Master Schema 1.0.
+- Produce migration report and review all unresolved mappings.
+- Build candidate outputs to a staging location; do not replace published `docs/` until visual and functional gates pass.
+- Switch published outputs only after explicit review of the candidate.
+
+## 10. Current implementation checkpoint
+
+- [x] Master Schema 1.0 approved.
+- [x] Canonical JSON Schema file added.
+- [x] Target engine architecture and release gates documented.
+- [ ] Schema and semantic validator implemented.
+- [ ] CI contract tests added.
+- [ ] Versioned local engine skeleton created.
+- [ ] Japan reference renderer rebuilt and compared.
+- [ ] Seoul migration adapter and candidate build.
