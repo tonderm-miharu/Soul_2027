@@ -25,6 +25,7 @@ jobs:
           python -m py_compile tools/extract_japan_2026.py
           python tools/extract_japan_2026.py japan-source/itinerar.html --out migration/japan-2026
       - name: Upload extraction reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: japan-2026-extraction
