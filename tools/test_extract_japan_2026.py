@@ -14,6 +14,19 @@ class LiteralParserTests(unittest.TestCase):
     def test_unicode_and_escaped_quote(self):
         self.assertEqual(self.parse("['日本語', 'it\\'s fine']"), ["日本語","it's fine"])
 
+    def test_javascript_escape_sequences(self):
+        self.assertEqual(
+            self.parse(r"['line\\nnext', 'tab\\tstop', '\\x41', '\\u65e5', '\\u{1F600}', 'slash\\\\path']"),
+            ["line\nnext", "tab\tstop", "A", "日", "😀", "slash\\path"]
+        )
+
+    def test_javascript_line_continuation(self):
+        self.assertEqual(self.parse("'two\\\\\nlines'"), "twolines")
+
+    def test_rejects_legacy_octal_escape(self):
+        with self.assertRaises(ExtractError):
+            self.parse(r"'\\141'")
+
     def test_comments_are_ignored(self):
         self.assertEqual(self.parse("{/*x*/a:1,// y\n b:2}"), {"a":1,"b":2})
 
