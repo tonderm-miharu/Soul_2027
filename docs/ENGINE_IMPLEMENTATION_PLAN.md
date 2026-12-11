@@ -355,3 +355,8 @@ Implemented:
 - Updated print typography to use the reference font families and a dark contents treatment.
 
 Automated renderer/model tests cover the added phase context and overview content. Exact typography and page pagination still require browser/PDF visual comparison; remote Google Fonts also remain a known offline limitation until locally licensed font assets are pinned.
+
+
+### Dashboard calendar date handling hardening
+
+The current-day highlight now constructs its date key from the browser's local year, month and day components instead of relying on locale-specific output from `toLocaleDateString('en-CA')`. This avoids depending on the browser's locale formatting when comparing canonical ISO dates. Regression tests assert the explicit local-date construction.
