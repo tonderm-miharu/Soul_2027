@@ -52,6 +52,26 @@ class RendererTests(unittest.TestCase):
         self.assertIn("Getting around", rendered)
         self.assertIn("Keep exploring.", rendered)
 
+
+    def test_dashboard_renders_phase_navigation_clocks_and_reference_panels(self):
+        data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        data["contacts"] = [{"id": "contact-1", "name": "Local host", "phone": "+43 123"}]
+        data["transport_segments"] = [{
+            "id": "train-1", "mode": "rail", "from_location_id": "valley",
+            "to_location_id": "viewpoint", "operator": "Regional Rail",
+            "departure": {"local_datetime": "2027-05-15T09:00", "timezone": "Europe/Vienna"},
+            "arrival": {"local_datetime": "2027-05-15T09:30", "timezone": "Europe/Vienna"}
+        }]
+        data["links"] = [{"id": "map-1", "label": "Offline map", "url": "https://example.com/map", "category": "Maps"}]
+        model = build_model(data)
+        rendered = render_dashboard(dashboard_context(model))
+        self.assertIn('data-phase-target="arrival"', rendered)
+        self.assertIn('data-timezone="Europe/Vienna"', rendered)
+        self.assertIn("Local host", rendered)
+        self.assertIn("Regional Rail", rendered)
+        self.assertIn('href="https://example.com/map"', rendered)
+        self.assertIn("days to go", rendered)
+
     def test_user_text_is_html_escaped(self):
         hostile = self.dashboard.replace("Sample trip", "&lt;script&gt;")
         self.assertNotIn("<script>&lt;script&gt;</script>", hostile)
