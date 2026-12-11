@@ -106,7 +106,22 @@ def render_dashboard(context: dict[str, Any]) -> str:
         for item in links
     )
     overview_stats = f'<div class="overview-stats"><div><strong>{len(days)}</strong><span>Days</span></div><div><strong>{len(phases)}</strong><span>Phases</span></div><div><strong>{len(tasks)}</strong><span>Tasks</span></div><div><strong>{len(stays)}</strong><span>Stays</span></div></div>'
-    payload = _json_script({"trip_id": trip.get("id", "trip"), "start_date": trip.get("start_date", ""), "tasks": [t.get("id") for t in tasks]})
+    weather = context.get("weather", {}) or {}
+    weather_enabled = bool(weather.get("enabled"))
+    weather_days = [
+        {
+            "id": day.get("id"), "date": day.get("date"),
+            "title": day.get("title", ""),
+            "region_id": ((day.get("weather_location") or {}).get("region_id") or day.get("region_id") or ""),
+            "location": (day.get("weather_location") or {}).get("name", ""),
+            "coordinates": (day.get("weather_location") or {}).get("coordinates")
+        } for day in days
+    ]
+    payload = _json_script({
+        "trip_id": trip.get("id", "trip"), "start_date": trip.get("start_date", ""),
+        "tasks": [t.get("id") for t in tasks],
+        "weather": weather, "weather_days": weather_days
+    })
     title = _e(trip.get("title", "Trip itinerary"))
     dates = _e(f'{trip.get("start_date", "")} — {trip.get("end_date", "")}')
     return f"""<!doctype html>
@@ -124,7 +139,7 @@ header{{position:sticky;top:0;z-index:5;background:#0a0a0aeF;backdrop-filter:blu
 main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 20px}}h1{{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 8px}}.sub{{color:var(--muted)}}
 .filters{{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}}button{{font:inherit;cursor:pointer}}.filter{{background:var(--card);color:var(--dim);border:1px solid var(--border);padding:7px 13px;border-radius:99px}}.filter.active{{background:var(--accent);border-color:var(--accent);color:#07111f}}
 .day-list{{display:grid;gap:10px}}.day-card{{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}}.day-toggle{{display:flex;align-items:center;gap:16px;width:100%;padding:16px;background:transparent;color:inherit;border:0;text-align:left}}.day-toggle:hover{{background:var(--hover)}}.day-number{{font:700 22px/1 Oxanium,system-ui;color:var(--accent);min-width:34px}}.day-heading{{display:grid;gap:3px;flex:1}}.day-heading small,.day-meta{{color:var(--muted);font-size:12px}}.day-details{{padding:0 22px 20px 68px;display:grid;grid-template-columns:1fr 1fr;gap:20px}}.day-details h3{{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.day-details ul{{padding-left:18px;color:var(--dim)}}.day-details li{{margin:6px 0}}.day-details time{{color:var(--accent);display:inline-block;min-width:88px;font-variant-numeric:tabular-nums}}.stay{{color:var(--muted);font-size:12px}}
- .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 18px Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.link-row:hover{{border-color:var(--accent)}}.quick-nav{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}}.quick-nav button{{background:var(--card);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:8px 12px}}dialog{{width:min(760px,calc(100% - 28px));max-height:82vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px}}dialog::backdrop{{background:#000b}}.dialog-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--card);padding:2px 0 12px}}.dialog-close{{background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:6px 10px}}.calendar-list{{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}}.calendar-day{{display:grid;gap:2px;padding:10px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);text-decoration:none}}.calendar-day strong{{color:var(--accent)}}.calendar-day span{{color:var(--text);font-weight:650}}.calendar-day small{{color:var(--muted)}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;padding:8px 0;color:var(--dim)}}.task input{{accent-color:var(--accent)}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
+ .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 18px Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.link-row:hover{{border-color:var(--accent)}}.quick-nav{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}}.quick-nav button{{background:var(--card);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:8px 12px}}dialog{{width:min(760px,calc(100% - 28px));max-height:82vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px}}dialog::backdrop{{background:#000b}}.dialog-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--card);padding:2px 0 12px}}.dialog-close{{background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:6px 10px}}.calendar-list{{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}}.calendar-day{{display:grid;gap:2px;padding:10px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);text-decoration:none}}.calendar-day strong{{color:var(--accent)}}.calendar-day span{{color:var(--text);font-weight:650}}.calendar-day small{{color:var(--muted)}}.weather-toolbar{{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}}.weather-toolbar button{{background:var(--hover);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:7px 11px}}.weather-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:12px}}.weather-card{{display:grid;gap:4px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.weather-card strong{{color:var(--text)}}.weather-card small,.weather-status{{color:var(--muted);font-size:11px}}.weather-temp{{font-size:19px;color:var(--accent);font-weight:700}}.weather-live{{color:#34d399}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;padding:8px 0;color:var(--dim)}}.task input{{accent-color:var(--accent)}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
 [hidden]{{display:none!important}}@media(max-width:650px){{.header-inner{{padding:13px 16px}}main{{padding:0 14px}}.day-meta{{display:none}}.day-details{{padding-left:18px;grid-template-columns:1fr}}.trip-dates{{display:none}}}}
 @media print{{header{{position:static}}.filters,.panel{{display:none}}.day-details{{display:grid!important}}.day-toggle{{padding:9px}}body{{background:white;color:#111}}.day-card{{break-inside:avoid;border-color:#ccc}}}}
 </style></head>
@@ -149,6 +164,65 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 <script>
 (()=>{{const cfg=JSON.parse(document.getElementById('trip-data').textContent);const key='trip:'+cfg.trip_id+':tasks';
 const cards=[...document.querySelectorAll('.day-card')];const search=document.getElementById('search');
+const weatherCfg=cfg.weather||{{}};
+if(weatherCfg.enabled){{
+ const weatherGrid=document.getElementById('weather-grid');
+ const weatherStatus=document.getElementById('weather-status');
+ const cacheKey='trip:'+cfg.trip_id+':weather:v1';
+ const weatherDays=cfg.weather_days||[];
+ const defaults=((weatherCfg.fallback||{{}}).defaults)||[];
+ const fallbackFor=day=>{{
+   const month=Number((day.date||'').slice(5,7));
+   const region=day.region_id||'';
+   return defaults.find(item=>item.region_id===region&&item.month===month)||null;
+ }};
+ const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[ch]));
+ let weatherCache={{}};
+ try{{const raw=localStorage.getItem(cacheKey);weatherCache=raw?JSON.parse(raw):{{}};if(!weatherCache||typeof weatherCache!=='object'||Array.isArray(weatherCache))weatherCache={{}};}}catch(e){{weatherCache={{}};}}
+ const fresh=entry=>entry&&entry.fetched&&Date.now()-entry.fetched<Math.max(1,Number(weatherCfg.cache_hours||24))*3600000;
+ const renderWeather=()=>{{
+   weatherGrid.innerHTML=weatherDays.map(day=>{{
+     const live=weatherCache[day.id];const fallback=fallbackFor(day);
+     const data=fresh(live)?live:fallback;
+     if(!data)return '<article class="weather-card"><strong>'+esc(day.date)+' · '+esc(day.title)+'</strong><small>'+esc(day.location)+'</small><span class="weather-status">No weather data configured</span></article>';
+     const temp=live&&fresh(live)?(Math.round(live.min)+'–'+Math.round(live.max)+'°C'):(data.min_temp_c!==undefined&&data.max_temp_c!==undefined?Math.round(data.min_temp_c)+'–'+Math.round(data.max_temp_c)+'°C':'Seasonal');
+     return '<article class="weather-card"><strong>'+esc(day.date)+' · '+esc(day.title)+'</strong><small>'+esc(day.location)+'</small><span class="weather-temp">'+esc(temp)+'</span><span>'+esc(live&&fresh(live)?live.description:(data.description||'Seasonal outlook'))+'</span><small class="'+(live&&fresh(live)?'weather-live':'')+'">'+(live&&fresh(live)?'Live forecast':'Seasonal reference')+'</small></article>';
+   }}).join('');
+ }};
+ const codeText=code=>({{0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',56:'Freezing drizzle',57:'Dense freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with heavy hail'}}[code]||'Variable conditions');
+ const refreshWeather=async()=>{{
+   const now=new Date();const eligible=weatherDays.filter(day=>{{
+     const date=new Date((day.date||'')+'T00:00:00');const ahead=Math.floor((date-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
+     return ahead>=0&&ahead<Math.min(16,Number(weatherCfg.forecast_days||16))&&day.coordinates&&Number.isFinite(day.coordinates.latitude)&&Number.isFinite(day.coordinates.longitude);
+   }});
+   const groups=new Map();eligible.forEach(day=>{{const coords=day.coordinates;const key=coords.latitude.toFixed(4)+','+coords.longitude.toFixed(4);if(!groups.has(key))groups.set(key,{{coords,days:[]}});groups.get(key).days.push(day);}});
+   if(!groups.size){{weatherStatus.textContent='No days with coordinates fall within the 16-day forecast window.';return;}}
+   if(navigator.onLine===false){{weatherStatus.textContent='Offline · showing seasonal outlook or saved forecast.';renderWeather();return;}}
+   weatherStatus.textContent='Updating forecast…';
+   try{{
+     for(const group of groups.values()){{
+       const p=new URLSearchParams({{latitude:String(group.coords.latitude),longitude:String(group.coords.longitude),daily:'weather_code,temperature_2m_max,temperature_2m_min',timezone:'auto',forecast_days:String(Math.min(16,Number(weatherCfg.forecast_days||16)))}});
+       const response=await fetch('https://api.open-meteo.com/v1/forecast?'+p.toString(),{{cache:'no-store'}});
+       if(!response.ok)throw new Error('Forecast request failed: '+response.status);
+       const result=await response.json();const daily=result.daily||{{}};
+       group.days.forEach(day=>{{
+         const index=(daily.time||[]).indexOf(day.date);if(index<0)return;
+         weatherCache[day.id]={{min:daily.temperature_2m_min[index],max:daily.temperature_2m_max[index],description:codeText(daily.weather_code[index]),fetched:Date.now()}};
+       }});
+     }}
+     try{{localStorage.setItem(cacheKey,JSON.stringify(weatherCache));}}catch(e){{}}
+     weatherStatus.textContent='Forecast updated · Open-Meteo · 16-day maximum horizon';renderWeather();
+   }}catch(error){{
+     weatherStatus.textContent='Forecast unavailable · showing seasonal outlook or saved data.';
+     renderWeather();
+   }}
+ }};
+ renderWeather();
+ const hasStale=weatherDays.some(day=>!fresh(weatherCache[day.id]));
+ if(hasStale&&navigator.onLine!==false)refreshWeather();
+ document.getElementById('weather-refresh')?.addEventListener('click',refreshWeather);
+}}
+
 let lastFocus=null;
 document.querySelectorAll('[data-open-dialog]').forEach(button=>button.addEventListener('click',()=>{{
  const dialog=document.getElementById(button.dataset.openDialog);if(!dialog)return;lastFocus=button;dialog.showModal();
