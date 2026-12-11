@@ -41,6 +41,70 @@ def replace_directory(staged: Path, target: Path) -> None:
         shutil.rmtree(backup)
 
 
+def offline_assets(trip_id: str, engine_version: str) -> tuple[str, str]:
+    """Return a trip-scoped offline service worker and web app manifest."""
+    cache_version = f"{trip_id}-{engine_version}"
+    worker = f"""// Generated per trip and engine version; never deletes unrelated origin caches.
+const SCOPE = self.registration.scope;
+const PREFIX = "trip-engine:" + SCOPE + ":{cache_version}:";
+const CACHE = PREFIX + "offline";
+const PRECACHE = ["./itinerary.html", "./guide.html", "./manifest.webmanifest", "./trip.canonical.json"];
+const HOME = new URL("./itinerary.html", SCOPE).href;
+
+self.addEventListener("install", event => {{
+  event.waitUntil((async () => {{
+    const cache = await caches.open(CACHE);
+    try {{
+      await cache.addAll(PRECACHE.map(path => new Request(new URL(path, SCOPE), {{cache:"reload"}})));
+      await self.skipWaiting();
+    }} catch (error) {{
+      await caches.delete(CACHE);
+      throw error;
+    }}
+  }})());
+}});
+
+self.addEventListener("activate", event => {{
+  event.waitUntil((async () => {{
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith("trip-engine:" + SCOPE + ":") && key !== CACHE).map(key => caches.delete(key)));
+    await self.clients.claim();
+  }})());
+}});
+
+self.addEventListener("fetch", event => {{
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || !url.href.startsWith(SCOPE)) return;
+  const isNavigation = request.mode === "navigate";
+  if (!isNavigation && !PRECACHE.some(path => new URL(path, SCOPE).href === url.href)) return;
+  event.respondWith((async () => {{
+    const cache = await caches.open(CACHE);
+    if (!isNavigation) return (await cache.match(request)) || fetch(request);
+    try {{
+      const response = await fetch(request, {{cache:"no-cache"}});
+      if (response.ok) return response;
+      return (await cache.match(request)) || (await cache.match(HOME)) || response;
+    }} catch (error) {{
+      return (await cache.match(request)) || (await cache.match(HOME)) || Response.error();
+    }}
+  }})());
+}});
+"""
+    manifest = {{
+        "id": f"./?trip={trip_id}",
+        "name": trip_id.replace("-", " ").title() + " Travel Itinerary",
+        "short_name": trip_id[:20],
+        "start_url": "./itinerary.html",
+        "scope": "./",
+        "display": "standalone",
+        "background_color": "#0a0a0a",
+        "theme_color": "#0a0a0a"
+    }}
+    return worker, json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\\n"
+
+
 def build(trip_path: Path, output_path: Path) -> Path:
     trip_path = trip_path.resolve()
     output_path = output_path.resolve()
@@ -84,6 +148,8 @@ def build(trip_path: Path, output_path: Path) -> Path:
         guide_file = temporary / "guide.html"
         dashboard_file.write_text(dashboard_html, encoding="utf-8")
         guide_file.write_text(guide_html, encoding="utf-8")
+        (temporary / "service-worker.js").write_text(worker_text, encoding="utf-8")
+        (temporary / "manifest.webmanifest").write_text(web_manifest, encoding="utf-8")
         manifest = {
             "build_kind": "renderer-foundation-staging",
             "schema_version": data["schema_version"],
@@ -95,7 +161,7 @@ def build(trip_path: Path, output_path: Path) -> Path:
             "renderer_model_sha256": sha256(model_file),
             "dashboard_sha256": sha256(dashboard_file),
             "guide_sha256": sha256(guide_file),
-            "outputs": ["trip.canonical.json", "build-model.json", "itinerary.html", "guide.html"],
+            "outputs": ["trip.canonical.json", "build-model.json", "itinerary.html", "guide.html", "service-worker.js", "manifest.webmanifest"],
             "renderers": {"dashboard": "foundation", "editorial_guide": "foundation"},
             "parity_status": "not_yet_compared_to_japan_2026",
         }
