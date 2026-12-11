@@ -1,5 +1,5 @@
 import unittest
-from extract_japan_2026 import Parser, ExtractError, extract
+from tools.extract_japan_2026 import Parser, ExtractError, extract
 
 class LiteralParserTests(unittest.TestCase):
     def parse(self, source, refs=None):
