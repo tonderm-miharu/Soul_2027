@@ -57,6 +57,45 @@ class SemanticValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "continuous sequence"):
             validate_semantics(data)
 
+    def test_rejects_duplicate_timeline_ids(self):
+        data = sample()
+        data["days"][0]["timeline"] = [
+            {"id":"entry-a","text":"First"},
+            {"id":"entry-a","text":"Second"}
+        ]
+        with self.assertRaisesRegex(ValueError, "days\\[day-1\\].timeline: duplicate ID"):
+            validate_semantics(data)
+
+    def test_rejects_duplicate_tag_registry_ids(self):
+        data = sample()
+        data["presentation"]["tags"].append({"id":"bike","label":"Duplicate"})
+        with self.assertRaisesRegex(ValueError, "presentation.tags: duplicate ID"):
+            validate_semantics(data)
+
+    def test_rejects_unknown_guide_feature_day(self):
+        data = sample()
+        data["guide"]["features"] = [{
+            "id":"feature-a","title":"Feature","blocks":[],
+            "related_day_ids":["missing-day"]
+        }]
+        with self.assertRaisesRegex(ValueError, "related_day_ids: unknown day"):
+            validate_semantics(data)
+
+    def test_rejects_unknown_reference_section_transport(self):
+        data = sample()
+        data["guide"]["reference_sections"] = [{
+            "id":"transport-guide","title":"Transport",
+            "transport_segment_ids":["missing-segment"]
+        }]
+        with self.assertRaisesRegex(ValueError, "unknown transport segment"):
+            validate_semantics(data)
+
+    def test_rejects_unknown_weather_region(self):
+        data = sample()
+        data["weather"] = {"fallback":{"defaults":[{"region_id":"missing-region","month":10}]}}
+        with self.assertRaisesRegex(ValueError, "unknown guide region"):
+            validate_semantics(data)
+
     def test_rejects_unknown_timezone(self):
         data = sample()
         data["trip"]["timezone"] = "Mars/Olympus"
