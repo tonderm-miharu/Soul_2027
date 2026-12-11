@@ -25,13 +25,13 @@ jobs:
       - name: Install validation dependency
         run: python -m pip install -r requirements-dev.txt
       - name: Compile validators, engine and tests
-        run: python -m py_compile tools/validate_master_trip.py tools/test_validate_master_trip.py engine/validate.py engine/model.py engine/build.py engine/test_build.py engine/test_model.py
+        run: python -m py_compile tools/validate_master_trip.py tools/test_validate_master_trip.py engine/validate.py engine/model.py engine/build.py engine/test_build.py engine/test_model.py engine/renderers/dashboard.py engine/renderers/guide.py engine/test_renderers.py
       - name: Run semantic unit tests
         run: python -m unittest tools.test_validate_master_trip -v
       - name: Validate canonical example trip
         run: python tools/validate_master_trip.py schema/master-trip.example.json
-      - name: Run engine staging build tests
-        run: python -m unittest engine.test_build engine.test_model -v
+      - name: Run engine and renderer tests
+        run: python -m unittest engine.test_build engine.test_model engine.test_renderers -v
       - name: Smoke-test staging build
         run: python -m engine.build --trip schema/master-trip.example.json --output "$RUNNER_TEMP/master-trip-staging"
       - name: Validate schema JSON document
