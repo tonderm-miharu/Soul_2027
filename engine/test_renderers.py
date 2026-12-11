@@ -82,6 +82,12 @@ class RendererTests(unittest.TestCase):
         self.assertIn('id="links-dialog"', self.dashboard)
         self.assertIn("showModal()", self.dashboard)
         self.assertIn("dialog.addEventListener('close'", self.dashboard)
+        self.assertIn('class="calendar-month"><h3>May 2027</h3>', self.dashboard)
+        self.assertIn('class="calendar-weekday">M</span>', self.dashboard)
+        self.assertIn('class="calendar-cell', self.dashboard)
+        self.assertIn('data-date="2027-05-14"', self.dashboard)
+        self.assertIn('class="calendar-cell weekend"', self.dashboard)
+        self.assertIn("calendar-cell[data-date]", self.dashboard)
 
     def test_dashboard_weather_uses_seasonal_fallback_and_optional_live_forecast(self):
         data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
