@@ -959,8 +959,8 @@ This confirms the proposed schema needs explicit transport segments, contact app
 ## 39. Map URL key classification — current findings
 
 Of the 18 `POI_URLS` keys not used by daily POIs:
-- 11 match an accommodation name used in daily hotel labels (including CANDEO Hotels Fukuyama, APA Nagasaki Dejima, Welina Hotel Dotonbori, Hotel The Cube Naha, Smile Hotel Miyakojima, Container House Villa, Hotel Grateful Takachiho, Hotel Sambancho, JISCO Hotel, and two others).
-- 7 are general/optional place or area links: Mt. Fuji World Heritage Centre, Kawazu Loop Bridge, Shimokitazawa, Kichijoji, Inokashira Park, Tokyo, Kawazu Seven Waterfalls, Fuji Five Lakes and Tsukishima. (The initial key list actually has nine non-accommodation names; retain all nine pending final usage trace.)
+- 9 match an accommodation name used in daily hotel labels: CANDEO Hotels Fukuyama, APA Nagasaki Dejima, Welina Hotel Dotonbori, Hotel The Cube Naha, Smile Hotel Miyakojima, Container House Villa, Hotel Grateful Takachiho, Hotel Sambancho and JISCO Hotel.
+- 9 are general/optional place or area links: Mt. Fuji World Heritage Centre, Kawazu Loop Bridge, Shimokitazawa, Kichijoji, Inokashira Park, Tokyo, Kawazu Seven Waterfalls, Fuji Five Lakes and Tsukishima.
 The distinction is provisional: matching a hotel display name establishes a likely accommodation-map use, not proof of a direct renderer reference. Keep all 18 links as standalone records until the source UI/reference usage is traced.
 
 ## 40. Current CI state and remaining audit work
