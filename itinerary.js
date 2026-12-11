@@ -343,23 +343,103 @@ document.addEventListener('keydown', e => {
 filterButtons.forEach(b => b.setAttribute('aria-pressed', 'false'));
 
 const WEATHER_MAX_DAYS = 16;
+const CLIMATE_START = '1991-01-01';
+const CLIMATE_END = '2020-12-31';
+const CLIMATE_TTL = 30 * 86400000;
 const weatherDays = days.filter(d => d.coords);
 const weatherKey = d => `${d.date}:${d.coords.join(',')}`;
 const weatherLabel = code => code === 0 ? '☀️ Clear' : code <= 3 ? '⛅ Cloudy' : code <= 48 ? '🌫️ Fog' : code <= 67 || (code >= 80 && code <= 82) ? '🌧️ Rain' : code >= 95 ? '⛈️ Thunderstorms' : '🌨️ Snow';
+const climateLabel = code => code === 0 ? 'Mostly clear' : code <= 3 ? 'Partly cloudy' : code <= 48 ? 'Foggy' : code <= 67 || (code >= 80 && code <= 82) ? 'Rain is typical' : code >= 95 ? 'Thunderstorms occurred' : 'Snow is possible';
 function renderWeather() {
-    const entries = load('weather');
+    const forecasts = load('weather');
+    const climates = load('climate');
     for (const d of weatherDays) {
-        const forecast = entries[weatherKey(d)];
+        const key = weatherKey(d);
+        const forecast = forecasts[key];
         const live = forecast && [forecast.min, forecast.max, forecast.code, forecast.fetched].every(Number.isFinite)
             && Date.now() - forecast.fetched < 86400000 && d.date >= today();
-        $(`wx-short-${d.number}`).textContent = live ? ` · ${forecast.max} °C` : '';
-        $(`wx-detail-${d.number}`).innerHTML = live ? `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-temp">${forecast.min} to ${forecast.max} °C <span class="weather-badge weather-live">Forecast</span></div><div class="weather-detail-desc">${weatherLabel(forecast.code)}</div></div></div>` : '';
+        const climate = climates[key];
+        const average = !live && climate && [climate.min, climate.max, climate.rain, climate.wet, climate.wind, climate.code, climate.fetched].every(Number.isFinite)
+            && Date.now() - climate.fetched < CLIMATE_TTL;
+        const short = live ? `${forecast.max}°` : average ? `${climate.max}° avg.` : 'Weather loading…';
+        const shortEl = $(`wx-short-${d.number}`);
+        if (shortEl) shortEl.textContent = ` · ${short}`;
+        const details = live
+            ? `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-temp">${forecast.min}–${forecast.max} °C <span class="weather-badge weather-live">Forecast</span></div><div class="weather-detail-desc">${weatherLabel(forecast.code)}</div><div class="weather-detail-extra">${Number.isFinite(forecast.rain) ? `Rain ${forecast.rain} mm` : ''}${Number.isFinite(forecast.wet) ? ` · ${forecast.wet}% chance` : ''}${Number.isFinite(forecast.wind) ? ` · Wind up to ${forecast.wind} km/h` : ''}</div></div></div>`
+            : average
+                ? `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-temp">${climate.min}–${climate.max} °C <span class="weather-badge weather-avg">Climate avg. · 1991–2020</span></div><div class="weather-detail-desc">${climateLabel(climate.code)}</div><div class="weather-detail-extra">Average precipitation ${climate.rain} mm · wet days ${climate.wet}% · typical max wind ${climate.wind} km/h</div></div></div>`
+                : `<div class="weather-detail"><div class="weather-detail-info"><div class="weather-detail-desc">Loading climate averages (1991–2020)…</div></div></div>`;
+        const detailEl = $(`wx-detail-${d.number}`);
+        if (detailEl) detailEl.innerHTML = details;
     }
 }
 let weatherBusy = false;
 async function updateWeather(manual = false) {
     if (weatherBusy || !trip.weather) return;
+    weatherBusy = true;
     const status = $('weather-status');
+    if (manual) status.textContent = 'Updating weather data…';
+    try {
+        await Promise.all([updateClimate(manual), updateForecast(manual)]);
+        renderWeather();
+        if (manual) status.textContent = 'Weather data updated. Forecasts replace climate averages when available.';
+    } catch {
+        renderWeather();
+        if (manual) status.textContent = 'Some weather data could not be loaded. Cached data remains available.';
+    } finally { weatherBusy = false; }
+}
+async function updateClimate(manual = false) {
+    const climates = load('climate');
+    const missing = weatherDays.filter(d => {
+        const item = climates[weatherKey(d)];
+        return !item || !Number.isFinite(item.fetched) || Date.now() - item.fetched >= CLIMATE_TTL;
+    });
+    if (!missing.length) return;
+    const locations = [...new Map(missing.map(d => [d.coords.join(','), d.coords])).values()];
+    const params = new URLSearchParams({
+        latitude: locations.map(c => c[0]).join(','),
+        longitude: locations.map(c => c[1]).join(','),
+        start_date: CLIMATE_START, end_date: CLIMATE_END,
+        daily: 'weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max',
+        timezone: 'auto'
+    });
+    const response = await fetch(`https://archive-api.open-meteo.com/v1/archive?${params}`);
+    if (!response.ok) throw new Error('Climate data unavailable');
+    const result = await response.json();
+    const results = Array.isArray(result) ? result : [result];
+    const next = {...climates};
+    locations.forEach((coords, i) => {
+        const daily = results[i]?.daily;
+        if (!daily?.time) return;
+        const byMonthDay = new Map();
+        daily.time.forEach((date, index) => {
+            const monthDay = date.slice(5);
+            const bucket = byMonthDay.get(monthDay) || {min:[],max:[],rain:[],wind:[],codes:[],wet:0,count:0};
+            const min = daily.temperature_2m_min?.[index], max = daily.temperature_2m_max?.[index];
+            const rain = daily.precipitation_sum?.[index], wind = daily.wind_speed_10m_max?.[index], code = daily.weather_code?.[index];
+            if (Number.isFinite(min) && Number.isFinite(max)) { bucket.min.push(min); bucket.max.push(max); }
+            if (Number.isFinite(rain)) { bucket.rain.push(rain); bucket.wet += rain >= 1 ? 1 : 0; bucket.count++; }
+            if (Number.isFinite(wind)) bucket.wind.push(wind);
+            if (Number.isFinite(code)) bucket.codes.push(code);
+            byMonthDay.set(monthDay, bucket);
+        });
+        missing.filter(d => d.coords.join(',') === coords.join(',')).forEach(d => {
+            const bucket = byMonthDay.get(d.date.slice(5));
+            if (!bucket?.min.length) return;
+            const mode = bucket.codes.sort((a,b) => bucket.codes.filter(v => v === b).length - bucket.codes.filter(v => v === a).length)[0] ?? 3;
+            next[weatherKey(d)] = {
+                min: Math.round(bucket.min.reduce((a,b)=>a+b,0)/bucket.min.length),
+                max: Math.round(bucket.max.reduce((a,b)=>a+b,0)/bucket.max.length),
+                rain: Math.round(bucket.rain.reduce((a,b)=>a+b,0)/Math.max(1,bucket.rain.length)*10)/10,
+                wet: Math.round(bucket.wet/Math.max(1,bucket.count)*100),
+                wind: Math.round(bucket.wind.reduce((a,b)=>a+b,0)/Math.max(1,bucket.wind.length)),
+                code: mode, fetched: Date.now()
+            };
+        });
+    });
+    save('climate', next);
+}
+async function updateForecast(manual = false) {
     const groups = new Map();
     for (const d of weatherDays) {
         const distance = (stamp(d.date) - stamp(today())) / 86400000;
@@ -368,31 +448,34 @@ async function updateWeather(manual = false) {
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(d);
     }
-    if (!groups.size) { if (manual) status.textContent = 'Forecasts are only available for days within the next 16 days that have coordinates.'; return; }
+    if (!groups.size) return;
     const cached = load('weather');
-    if (!manual && [...groups.values()].flat().every(d => Date.now() - cached[weatherKey(d)]?.fetched < 3600000)) return;
-    weatherBusy = true;
-    if (manual) status.textContent = 'Loading forecast…';
-    try {
-        const entries = [...groups.values()];
-        const params = new URLSearchParams({latitude:entries.map(g => g[0].coords[0]).join(','),longitude:entries.map(g => g[0].coords[1]).join(','),daily:'weather_code,temperature_2m_min,temperature_2m_max',timezone:'auto',forecast_days:String(WEATHER_MAX_DAYS)});
-        const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, {cache:'no-store'});
-        if (!response.ok) throw new Error('Forecast unavailable');
-        const result = await response.json();
-        const forecasts = Array.isArray(result) ? result : [result];
-        const next = {...cached};
-        entries.forEach((group,i) => group.forEach(d => {
-            const daily = forecasts[i]?.daily;
-            const at = daily?.time?.indexOf(d.date) ?? -1;
-            if (at < 0) return;
-            const min = daily.temperature_2m_min?.[at], max = daily.temperature_2m_max?.[at], code = daily.weather_code?.[at];
-            if ([min,max,code].every(Number.isFinite)) next[weatherKey(d)] = {min:Math.round(min),max:Math.round(max),code,fetched:Date.now()};
-        }));
-        save('weather', next);
-        renderWeather();
-        if (manual) status.textContent = 'Forecast updated.';
-    } catch { if (manual) status.textContent = 'Could not load the forecast. The itinerary is still available.'; }
-    finally { weatherBusy = false; }
+    const pending = [...groups.values()].flat().filter(d => !cached[weatherKey(d)] || Date.now() - cached[weatherKey(d)].fetched >= 3600000);
+    if (!pending.length && !manual) return;
+    const locations = [...groups.values()];
+    const params = new URLSearchParams({
+        latitude: locations.map(g => g[0].coords[0]).join(','),
+        longitude: locations.map(g => g[0].coords[1]).join(','),
+        daily: 'weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max',
+        timezone: 'auto', forecast_days: String(WEATHER_MAX_DAYS)
+    });
+    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, {cache:'no-store'});
+    if (!response.ok) throw new Error('Forecast unavailable');
+    const result = await response.json();
+    const forecasts = Array.isArray(result) ? result : [result];
+    const next = {...cached};
+    locations.forEach((group,i) => group.forEach(d => {
+        const daily = forecasts[i]?.daily;
+        const at = daily?.time?.indexOf(d.date) ?? -1;
+        if (at < 0) return;
+        const min = daily.temperature_2m_min?.[at], max = daily.temperature_2m_max?.[at], code = daily.weather_code?.[at];
+        if ([min,max,code].every(Number.isFinite)) next[weatherKey(d)] = {
+            min:Math.round(min), max:Math.round(max), code,
+            rain:daily.precipitation_sum?.[at], wet:daily.precipitation_probability_max?.[at],
+            wind:daily.wind_speed_10m_max?.[at], fetched:Date.now()
+        };
+    }));
+    save('weather', next);
 }
 
 renderDays();
