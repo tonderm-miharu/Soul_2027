@@ -60,6 +60,10 @@ def render_dashboard(context: dict[str, Any]) -> str:
             f'<p class="stay">{_e(stay.get("booking_status", ""))}</p></div></article>'
         )
 
+    calendar_items = "".join(
+        f'<a class="calendar-day" href="#day-{_e(day.get("id"))}" data-day-target="{_e(day.get("id"))}"><strong>{_e(day.get("date", ""))}</strong><span>{_e(day.get("title", "Day"))}</span><small>{_e((day.get("location") or {}).get("name", ""))}</small></a>'
+        for day in days
+    )
     task_items = "".join(
         f'<label class="task"><input type="checkbox" data-task-id="{_e(task.get("id"))}">'
         f'<span>{_e(task.get("text", ""))}</span></label>'
@@ -101,6 +105,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
         f'<a class="data-row link-row" href="{_e(item.get("url", "#"))}" target="_blank" rel="noopener noreferrer"><strong>{_e(item.get("label", ""))}</strong><span>{_e(item.get("category", ""))} · {_e(item.get("description", ""))}</span></a>'
         for item in links
     )
+    overview_stats = f'<div class="overview-stats"><div><strong>{len(days)}</strong><span>Days</span></div><div><strong>{len(phases)}</strong><span>Phases</span></div><div><strong>{len(tasks)}</strong><span>Tasks</span></div><div><strong>{len(stays)}</strong><span>Stays</span></div></div>'
     payload = _json_script({"trip_id": trip.get("id", "trip"), "start_date": trip.get("start_date", ""), "tasks": [t.get("id") for t in tasks]})
     title = _e(trip.get("title", "Trip itinerary"))
     dates = _e(f'{trip.get("start_date", "")} — {trip.get("end_date", "")}')
@@ -119,27 +124,44 @@ header{{position:sticky;top:0;z-index:5;background:#0a0a0aeF;backdrop-filter:blu
 main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 20px}}h1{{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 8px}}.sub{{color:var(--muted)}}
 .filters{{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}}button{{font:inherit;cursor:pointer}}.filter{{background:var(--card);color:var(--dim);border:1px solid var(--border);padding:7px 13px;border-radius:99px}}.filter.active{{background:var(--accent);border-color:var(--accent);color:#07111f}}
 .day-list{{display:grid;gap:10px}}.day-card{{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}}.day-toggle{{display:flex;align-items:center;gap:16px;width:100%;padding:16px;background:transparent;color:inherit;border:0;text-align:left}}.day-toggle:hover{{background:var(--hover)}}.day-number{{font:700 22px/1 Oxanium,system-ui;color:var(--accent);min-width:34px}}.day-heading{{display:grid;gap:3px;flex:1}}.day-heading small,.day-meta{{color:var(--muted);font-size:12px}}.day-details{{padding:0 22px 20px 68px;display:grid;grid-template-columns:1fr 1fr;gap:20px}}.day-details h3{{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.day-details ul{{padding-left:18px;color:var(--dim)}}.day-details li{{margin:6px 0}}.day-details time{{color:var(--accent);display:inline-block;min-width:88px;font-variant-numeric:tabular-nums}}.stay{{color:var(--muted);font-size:12px}}
- .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 18px Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.link-row:hover{{border-color:var(--accent)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;padding:8px 0;color:var(--dim)}}.task input{{accent-color:var(--accent)}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
+ .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 18px Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.link-row:hover{{border-color:var(--accent)}}.quick-nav{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}}.quick-nav button{{background:var(--card);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:8px 12px}}dialog{{width:min(760px,calc(100% - 28px));max-height:82vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px}}dialog::backdrop{{background:#000b}}.dialog-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--card);padding:2px 0 12px}}.dialog-close{{background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:6px 10px}}.calendar-list{{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}}.calendar-day{{display:grid;gap:2px;padding:10px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);text-decoration:none}}.calendar-day strong{{color:var(--accent)}}.calendar-day span{{color:var(--text);font-weight:650}}.calendar-day small{{color:var(--muted)}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;padding:8px 0;color:var(--dim)}}.task input{{accent-color:var(--accent)}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
 [hidden]{{display:none!important}}@media(max-width:650px){{.header-inner{{padding:13px 16px}}main{{padding:0 14px}}.day-meta{{display:none}}.day-details{{padding-left:18px;grid-template-columns:1fr}}.trip-dates{{display:none}}}}
 @media print{{header{{position:static}}.filters,.panel{{display:none}}.day-details{{display:grid!important}}.day-toggle{{padding:9px}}body{{background:white;color:#111}}.day-card{{break-inside:avoid;border-color:#ccc}}}}
 </style></head>
 <body>
-<header><div class="header-inner"><div class="brand">{title}<span> / TRIP</span></div><div class="trip-dates">{dates}</div><input id="search" type="search" placeholder="Search days, places, tags…" aria-label="Search itinerary"></div></header>
+<header><div class="header-inner"><div class="brand">{title}<span> / TRIP</span></div><div class="trip-dates">{dates}</div><div class="quick-nav"><button type="button" data-open-dialog="overview-dialog">Overview</button><button type="button" data-open-dialog="calendar-dialog">Calendar</button><button type="button" data-open-dialog="tasks-dialog">Tasks</button><button type="button" data-open-dialog="links-dialog">Links</button></div><input id="search" type="search" placeholder="Search days, places, tags…" aria-label="Search itinerary"></div></header>
 <main><section class="intro"><h1>{title}</h1><div class="sub">{dates} · {_e(len(days))} days</div></section>
 <div class="clocks" aria-label="Local times">{clock_items}</div>
 <nav class="progress-strip" aria-label="Trip phases">{phase_strip}</nav>
 <nav class="filters" aria-label="Filter days">{tag_buttons}</nav>
 <section class="day-list" id="days" aria-label="Daily itinerary">{''.join(day_cards) or '<p>No days in this trip yet.</p>'}</section>
-<section class="panel"><h2>Important tasks</h2>{task_items or '<p class="sub">No tasks.</p>'}</section>
+
 <section class="panel"><h2>Hotels & stays</h2><div class="data-grid">{hotel_items}{stay_items or '<p class="sub">No stay bookings.</p>'}</div></section>
 <section class="panel"><h2>Transport</h2><div class="data-grid">{transport_items or '<p class="sub">No transport segments.</p>'}</div></section>
 <section class="panel"><h2>Contacts</h2><div class="data-grid">{contact_items or '<p class="sub">No contacts.</p>'}</div></section>
-<section class="panel"><h2>Useful links</h2><div class="data-grid">{link_items or '<p class="sub">No links.</p>'}</div></section></main>
+</main>
+<dialog id="overview-dialog" aria-labelledby="overview-title"><div class="dialog-head"><h2 id="overview-title">Trip overview</h2><button class="dialog-close" type="button">Close</button></div>{overview_stats}<p class="sub">{dates}</p></dialog>
+<dialog id="calendar-dialog" aria-labelledby="calendar-title"><div class="dialog-head"><h2 id="calendar-title">Trip calendar</h2><button class="dialog-close" type="button">Close</button></div><div class="calendar-list">{calendar_items or '<p>No days available.</p>'}</div></dialog>
+<dialog id="tasks-dialog" aria-labelledby="tasks-title"><div class="dialog-head"><h2 id="tasks-title">Important tasks</h2><button class="dialog-close" type="button">Close</button></div>{task_items or '<p class="sub">No tasks.</p>'}</dialog>
+<dialog id="links-dialog" aria-labelledby="links-title"><div class="dialog-head"><h2 id="links-title">Useful links</h2><button class="dialog-close" type="button">Close</button></div><div class="data-grid">{link_items or '<p class="sub">No links.</p>'}</div></dialog>
 <footer>Generated from canonical trip data · Engine {_e(context.get("engine_version", ""))}</footer>
 <script id="trip-data" type="application/json">{payload}</script>
 <script>
 (()=>{{const cfg=JSON.parse(document.getElementById('trip-data').textContent);const key='trip:'+cfg.trip_id+':tasks';
 const cards=[...document.querySelectorAll('.day-card')];const search=document.getElementById('search');
+let lastFocus=null;
+document.querySelectorAll('[data-open-dialog]').forEach(button=>button.addEventListener('click',()=>{{
+ const dialog=document.getElementById(button.dataset.openDialog);if(!dialog)return;lastFocus=button;dialog.showModal();
+}}));
+document.querySelectorAll('dialog').forEach(dialog=>{{
+ dialog.querySelector('.dialog-close')?.addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('click',event=>{{if(event.target===dialog)dialog.close();}});
+ dialog.addEventListener('close',()=>lastFocus?.focus());
+}});
+document.querySelectorAll('[data-day-target]').forEach(link=>link.addEventListener('click',()=>{{
+ const id=link.dataset.dayTarget;document.getElementById('calendar-dialog')?.close();
+ const card=document.getElementById('day-'+id);if(card){{card.hidden=false;card.scrollIntoView({{behavior:'smooth',block:'start'}});const toggle=card.querySelector('.day-toggle');if(toggle?.getAttribute('aria-expanded')!=='true')toggle?.click();}}
+}}));
 document.querySelectorAll('.day-toggle').forEach(btn=>btn.addEventListener('click',()=>{{const panel=btn.nextElementSibling;const open=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!open));panel.hidden=open;}}));
 function apply(){{const q=search.value.trim().toLowerCase();const tag=document.querySelector('.filter.active')?.dataset.tag||'all';cards.forEach(card=>{{const matchText=card.dataset.search.includes(q);const matchTag=tag==='all'||card.dataset.tags.split(' ').includes(tag);card.hidden=!(matchText&&matchTag);}});}}
 search.addEventListener('input',apply);document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{{document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===btn));apply();}}));
