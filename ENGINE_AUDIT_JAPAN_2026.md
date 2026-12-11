@@ -997,3 +997,12 @@ The test suite now contains 12 tests. The first test runs exposed incorrect test
 - `ROZVRH.xlsx` exists in the pinned Japan repository. The GitHub text-fetch endpoint rejects it as non-UTF-8; it has not yet been decoded or inspected as a workbook. Therefore it has not been used to validate hotel prices, booking statuses or day-by-day source details.
 - The 18 unused map keys are provisionally classified as 9 accommodation-name matches and 9 general/optional location matches. Matching a hotel label is not proof of renderer usage; all 18 must be retained until exact code usage is traced.
 - The 5 guide reference tables have been inventoried and their record families mapped, but detailed row-by-row field reconciliation is still required (particularly rental company/pickup details, ferry/bus operator/times and the useful-link table).
+
+
+## 43. Seoul pilot mapping and recommended schema decisions
+
+Added two review documents:
+- `docs/SEOUL_2027_MIGRATION_MAP.md`: maps the current Seoul pilot's 9 nested day records, 4 chapters, 8 global tasks, 3 transport records and 2 contacts to the proposed normalized model. It records compatibility issues such as mixed hotel string/object shapes, nested and global tasks, fixed tag validation and sparse transport/contact fields.
+- `docs/MASTER_SCHEMA_DECISION_RECOMMENDATIONS.md`: proposes defaults for the currently open schema decisions (shared locations, global task identity, optional editorial modules, manual TOC page numbers, separate local user state, timezone-aware transport, separate accommodation/stay records, extensible tags, and distinct phases vs editorial chapters).
+
+These are design artifacts only. They do not change Seoul's current trip data, templates, build output or deployed site. The open decisions remain subject to user review and approval.
