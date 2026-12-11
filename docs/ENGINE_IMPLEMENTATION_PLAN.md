@@ -232,3 +232,23 @@ The first editorial renderer now consumes the authored guide structures defined 
 All authored text is HTML-escaped before rendering. The renderer keeps manual TOC page references as authored; it does not attempt to infer print pagination.
 
 Regression tests cover contents anchors, feature rendering, rich-block escaping, reference sections and back-cover text. CI run `48814242261` passed all schema, semantic, renderer and staging-build checks. The renderer remains an initial schema-complete foundation, not a visual replica of the Japan 2026 guide; typography, page composition, pagination and screenshot comparison remain open.
+
+
+### Japan dashboard parity inventory — pinned reference re-check
+
+The following inventory is extracted from `itinerar.html` at pinned source commit `3173b220e079ddd99bee845bb7ec4570c0f1fde8` (source blob `4dc3211ab2a03691b71fa966e3a019b2fbc55f5a`).
+
+Reference navigation surfaces:
+- Dedicated views: hotels, contacts, transport.
+- Modal surfaces: links, calendar, tasks, overview, news.
+- Header actions: print and weather.
+- Core interaction functions include `renderDays`, `handleSearch`, `applyFilters`, `renderProgressStrip`, `renderCalendar`, `renderHotels`, `renderContacts`, `renderTransport`, `renderTasks`, `updateCountdown`, `updateTimezone`, `printItinerary`, and news/weather lifecycle functions.
+- Responsive breakpoints present: 400, 500, 600, 601, 700, 900 and 901 px.
+- Legacy browser task keys: `japan2026_tasks` and `japan2026_daytasks`. These are reference behavior only; the reusable engine must namespace local state by trip ID and stable task ID rather than reuse those global keys.
+
+Parity status against current renderer:
+- Present in foundation: day cards, simple search, tag filtering, expand/collapse, task completion persistence and print stylesheet.
+- Not yet implemented: phase progress strip and scroll-to-day navigation, calendar, overview modal, hotel/contact/transport/link views, richer task surfaces, countdown/timezone display, weather, news, map/provider actions, and full print expand/restore behavior.
+- Not yet verified: screenshot comparison at desktop/tablet/mobile widths, keyboard/accessibility behavior, modal close semantics, print pagination, offline/PWA behavior.
+
+This inventory is the implementation checklist for the next dashboard renderer iterations. The source feature names are used as traceability labels, not as a mandate to copy the legacy JavaScript architecture.
