@@ -92,7 +92,7 @@ self.addEventListener("fetch", event => {{
   }})());
 }});
 """
-    manifest = {{
+    manifest = {
         "id": f"./?trip={trip_id}",
         "name": trip_id.replace("-", " ").title() + " Travel Itinerary",
         "short_name": trip_id[:20],
@@ -101,8 +101,8 @@ self.addEventListener("fetch", event => {{
         "display": "standalone",
         "background_color": "#0a0a0a",
         "theme_color": "#0a0a0a"
-    }}
-    return worker, json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\\n"
+    }
+    return worker, json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
 
 
 def build(trip_path: Path, output_path: Path) -> Path:
