@@ -23,6 +23,12 @@ def render_dashboard(context: dict[str, Any]) -> str:
     days = context["days"]
     tags = context.get("presentation", {}).get("tags", [])
     tasks = context.get("tasks", [])
+    phases = context.get("phases", [])
+    clocks = context.get("presentation", {}).get("clocks", [])
+    accommodations = context.get("accommodations", [])
+    contacts = context.get("contacts", [])
+    transports = context.get("transport_segments", [])
+    links = context.get("links", [])
     theme = context.get("presentation", {}).get("theme", {})
     tokens = theme.get("tokens", {}) if isinstance(theme, dict) else {}
     accent = theme.get("accent", tokens.get("accent", "#60a5fa"))
@@ -43,7 +49,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
         )
         tags_text = " ".join(day.get("tag_ids", []))
         day_cards.append(
-            f'<article class="day-card" data-search="{_e(" ".join([day.get("title",""), location.get("name",""), tags_text])) .lower()}" data-tags="{_e(tags_text)}">'
+            f'<article id="day-{_e(day.get("id"))}" class="day-card" data-phase="{_e(day.get("phase_id", ""))}" data-search="{_e(" ".join([day.get("title",""), location.get("name",""), tags_text])) .lower()}" data-tags="{_e(tags_text)}">'
             f'<button class="day-toggle" aria-expanded="false"><span class="day-number">{int(day.get("number", 0)):02d}</span>'
             f'<span class="day-heading"><strong>{_e(day.get("title", "Untitled day"))}</strong>'
             f'<small>{_e(day.get("date", ""))} · {_e(location.get("name", ""))}</small></span>'
@@ -62,7 +68,32 @@ def render_dashboard(context: dict[str, Any]) -> str:
         f'<button class="filter" data-tag="{_e(tag.get("id"))}">{_e(tag.get("label", tag.get("id")))}</button>'
         for tag in tags if isinstance(tag, dict)
     )
-    payload = _json_script({"trip_id": trip.get("id", "trip"), "tasks": [t.get("id") for t in tasks]})
+    phase_strip = "".join(
+        f'<button class="phase" data-phase-target="{_e(phase.get("id"))}" style="--phase-color:{_e(phase.get("color", accent))}">'
+        f'<span>{_e(phase.get("label", phase.get("id", "")))}</span><i>{len(phase.get("days", []))} days</i></button>'
+        for phase in phases
+    )
+    clock_items = "".join(
+        f'<div class="clock" data-timezone="{_e(clock.get("time_zone", ""))}"><small>{_e(clock.get("label", "Time"))}</small><strong>--:--</strong></div>'
+        for clock in clocks
+    )
+    hotel_items = "".join(
+        f'<article class="data-row"><strong>{_e(item.get("name", ""))}</strong><span>{_e(item.get("type", ""))} · {_e(item.get("phone", ""))}</span><span>{_e(item.get("website", ""))}</span></article>'
+        for item in accommodations
+    )
+    contact_items = "".join(
+        f'<article class="data-row"><strong>{_e(item.get("name", ""))}</strong><span>{_e(item.get("role", item.get("organization", "")))}</span><span>{_e(item.get("phone", ""))} {_e(item.get("email", ""))}</span></article>'
+        for item in contacts
+    )
+    transport_items = "".join(
+        f'<article class="data-row"><strong>{_e(item.get("mode", "").replace("_", " ").title())}: {_e((item.get("from_location") or {}).get("name", item.get("from_location_id", "")))} → {_e((item.get("to_location") or {}).get("name", item.get("to_location_id", "")))}</strong><span>{_e(item.get("operator", ""))} {_e(item.get("service_number", ""))}</span><span>{_e((item.get("departure") or {}).get("local_datetime", ""))} → {_e((item.get("arrival") or {}).get("local_datetime", ""))}</span></article>'
+        for item in transports
+    )
+    link_items = "".join(
+        f'<a class="data-row link-row" href="{_e(item.get("url", "#"))}" target="_blank" rel="noopener noreferrer"><strong>{_e(item.get("label", ""))}</strong><span>{_e(item.get("category", ""))} · {_e(item.get("description", ""))}</span></a>'
+        for item in links
+    )
+    payload = _json_script({"trip_id": trip.get("id", "trip"), "start_date": trip.get("start_date", ""), "tasks": [t.get("id") for t in tasks]})
     title = _e(trip.get("title", "Trip itinerary"))
     dates = _e(f'{trip.get("start_date", "")} — {trip.get("end_date", "")}')
     return f"""<!doctype html>
@@ -80,16 +111,22 @@ header{{position:sticky;top:0;z-index:5;background:#0a0a0aeF;backdrop-filter:blu
 main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 20px}}h1{{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 8px}}.sub{{color:var(--muted)}}
 .filters{{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}}button{{font:inherit;cursor:pointer}}.filter{{background:var(--card);color:var(--dim);border:1px solid var(--border);padding:7px 13px;border-radius:99px}}.filter.active{{background:var(--accent);border-color:var(--accent);color:#07111f}}
 .day-list{{display:grid;gap:10px}}.day-card{{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}}.day-toggle{{display:flex;align-items:center;gap:16px;width:100%;padding:16px;background:transparent;color:inherit;border:0;text-align:left}}.day-toggle:hover{{background:var(--hover)}}.day-number{{font:700 22px/1 Oxanium,system-ui;color:var(--accent);min-width:34px}}.day-heading{{display:grid;gap:3px;flex:1}}.day-heading small,.day-meta{{color:var(--muted);font-size:12px}}.day-details{{padding:0 22px 20px 68px;display:grid;grid-template-columns:1fr 1fr;gap:20px}}.day-details h3{{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.day-details ul{{padding-left:18px;color:var(--dim)}}.day-details li{{margin:6px 0}}.day-details time{{color:var(--accent);display:inline-block;min-width:88px;font-variant-numeric:tabular-nums}}.stay{{color:var(--muted);font-size:12px}}
-.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;padding:8px 0;color:var(--dim)}}.task input{{accent-color:var(--accent)}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
+ .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 18px Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.link-row:hover{{border-color:var(--accent)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;padding:8px 0;color:var(--dim)}}.task input{{accent-color:var(--accent)}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
 [hidden]{{display:none!important}}@media(max-width:650px){{.header-inner{{padding:13px 16px}}main{{padding:0 14px}}.day-meta{{display:none}}.day-details{{padding-left:18px;grid-template-columns:1fr}}.trip-dates{{display:none}}}}
 @media print{{header{{position:static}}.filters,.panel{{display:none}}.day-details{{display:grid!important}}.day-toggle{{padding:9px}}body{{background:white;color:#111}}.day-card{{break-inside:avoid;border-color:#ccc}}}}
 </style></head>
 <body>
 <header><div class="header-inner"><div class="brand">{title}<span> / TRIP</span></div><div class="trip-dates">{dates}</div><input id="search" type="search" placeholder="Search days, places, tags…" aria-label="Search itinerary"></div></header>
 <main><section class="intro"><h1>{title}</h1><div class="sub">{dates} · {_e(len(days))} days</div></section>
+<div class="clocks" aria-label="Local times">{clock_items}</div>
+<nav class="progress-strip" aria-label="Trip phases">{phase_strip}</nav>
 <nav class="filters" aria-label="Filter days">{tag_buttons}</nav>
 <section class="day-list" id="days" aria-label="Daily itinerary">{''.join(day_cards) or '<p>No days in this trip yet.</p>'}</section>
-<section class="panel"><h2>Important tasks</h2>{task_items or '<p class="sub">No tasks.</p>'}</section></main>
+<section class="panel"><h2>Important tasks</h2>{task_items or '<p class="sub">No tasks.</p>'}</section>
+<section class="panel"><h2>Hotels & stays</h2><div class="data-grid">{hotel_items or '<p class="sub">No accommodation data.</p>'}</div></section>
+<section class="panel"><h2>Transport</h2><div class="data-grid">{transport_items or '<p class="sub">No transport segments.</p>'}</div></section>
+<section class="panel"><h2>Contacts</h2><div class="data-grid">{contact_items or '<p class="sub">No contacts.</p>'}</div></section>
+<section class="panel"><h2>Useful links</h2><div class="data-grid">{link_items or '<p class="sub">No links.</p>'}</div></section></main>
 <footer>Generated from canonical trip data · Engine {_e(context.get("engine_version", ""))}</footer>
 <script id="trip-data" type="application/json">{payload}</script>
 <script>
@@ -98,6 +135,14 @@ const cards=[...document.querySelectorAll('.day-card')];const search=document.ge
 document.querySelectorAll('.day-toggle').forEach(btn=>btn.addEventListener('click',()=>{{const panel=btn.nextElementSibling;const open=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!open));panel.hidden=open;}}));
 function apply(){{const q=search.value.trim().toLowerCase();const tag=document.querySelector('.filter.active')?.dataset.tag||'all';cards.forEach(card=>{{const matchText=card.dataset.search.includes(q);const matchTag=tag==='all'||card.dataset.tags.split(' ').includes(tag);card.hidden=!(matchText&&matchTag);}});}}
 search.addEventListener('input',apply);document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{{document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===btn));apply();}}));
+document.querySelectorAll('[data-phase-target]').forEach(btn=>btn.addEventListener('click',()=>{{
+ const target=cards.find(card=>card.dataset.phase===btn.dataset.phaseTarget);
+ if(target){{target.hidden=false;target.scrollIntoView({{behavior:'smooth',block:'start'}});target.querySelector('.day-toggle')?.click();}}
+}}));
+function updateClocks(){{document.querySelectorAll('.clock[data-timezone]').forEach(el=>{{try{{el.querySelector('strong').textContent=new Intl.DateTimeFormat([],{{timeZone:el.dataset.timezone,hour:'2-digit',minute:'2-digit',hour12:false}}).format(new Date());}}catch(e){{el.querySelector('strong').textContent='--:--';}}}});}}
+updateClocks();setInterval(updateClocks,30000);
+const start=cfg.start_date?new Date(cfg.start_date+'T00:00:00'):null;
+if(start){{const daysLeft=Math.ceil((start-new Date())/86400000);const subtitle=document.querySelector('.intro .sub');if(daysLeft>0)subtitle.textContent+=' · '+daysLeft+' days to go';else if(daysLeft===0)subtitle.textContent+=' · Starts today';}}
 let saved={{}};try{{saved=JSON.parse(localStorage.getItem(key)||'{{}}')}}catch(e){{}}document.querySelectorAll('[data-task-id]').forEach(input=>{{input.checked=!!saved[input.dataset.taskId];input.addEventListener('change',()=>{{saved[input.dataset.taskId]=input.checked;try{{localStorage.setItem(key,JSON.stringify(saved));}}catch(e){{}}}});}});
 }})();
 </script></body></html>"""
