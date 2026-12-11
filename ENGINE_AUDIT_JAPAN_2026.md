@@ -785,3 +785,34 @@ A source review caught and corrected a defect in the Git-blob SHA calculation: t
 Execution status remains unverified. The available GitHub workflow-run lookup returned no run for the extractor commits, so I cannot report a successful CI run or parser output. The workflow file and script are committed, but no claim is made that the workflow executed. Before using its output, confirm a successful Actions run and inspect the artifact; if Actions are disabled or unavailable, run the documented command in a local Python 3 environment with the exact Japan source file.
 
 A further limitation to address before schema freeze: the current script extracts only the eight listed constants and its date checks intentionally target the confirmed 53-day canonical version (18 September–9 November 2026). It does not yet include source line/offset provenance per individual record, phase definitions, weather defaults, guide editorial blocks, or a full relationship audit. Those remain explicit outstanding tasks.
+
+
+## 33. First successful canonical extraction
+
+A successful GitHub Actions run completed on 11 December 2026:
+- Workflow run: [#48797674358](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48797674358)
+- Result: `success`
+- Japan source commit pinned in the workflow: `3173b220e079ddd99bee845bb7ec4570c0f1fde8`
+- Source file Git blob SHA: `4dc3211ab2a03691b71fa966e3a019b2fbc55f5a`, matching the expected SHA exactly.
+- Artifact: `japan-2026-extraction`, artifact ID `16527888220`, containing `japan-2026-extracted.json` and `japan-2026-exceptions.json`.
+
+Successful extraction counts:
+| Constant | Records |
+|---|---:|
+| TASKS | 26 |
+| POI_URLS | 232 |
+| DAYS | 53 |
+| LOCATIONS | 53 |
+| HOTEL_INFO | 50 |
+| DAY_TASKS | 28 |
+| DAY_NOTES | 53 |
+| CONTACTS | 8 |
+
+Additional checks on the downloaded artifact:
+- 53 day records, numbered 1–53.
+- First day: 18.9.2026; last day: 9.11.2026.
+- 235 POI rows and 285 timeline rows inside the day records.
+- Exception report is an empty JSON array (`[]`).
+- The two JSON files were downloaded from the Actions artifact and inspected; source SHA and expected SHA match.
+
+The first two workflow runs failed: first because the workflow attempted to check out `main` even though the Japan repository's default branch is `master`; next due to numeric JavaScript object keys not being accepted by the literal parser. The workflow now checks out the immutable source commit and the parser preserves numeric object keys as their JavaScript string property names. The successful run demonstrates extraction of the eight configured constants, not yet full migration completeness or correctness of every cross-reference. The phase definitions, weather defaults, guide editorial content, source locations per record and detailed POI/map-link reconciliation remain outstanding.
