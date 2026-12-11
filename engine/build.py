@@ -56,6 +56,7 @@ def build(trip_path: Path, output_path: Path) -> Path:
 
     # Import the validator from this project-local engine copy.
     from engine.validate import validate_file
+    from engine.model import build_model
 
     validate_file(trip_path)
     data = json.loads(trip_path.read_text(encoding="utf-8"))
@@ -74,15 +75,22 @@ def build(trip_path: Path, output_path: Path) -> Path:
             json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
             encoding="utf-8",
         )
+        renderer_model = build_model(data)
+        model_file = temporary / "build-model.json"
+        model_file.write_text(
+            json.dumps(renderer_model, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+            encoding="utf-8",
+        )
         manifest = {
-            "build_kind": "validated-data-staging",
+            "build_kind": "canonical-renderer-model-staging",
             "schema_version": data["schema_version"],
             "engine_version": engine_version,
             "trip_id": data["trip"]["id"],
             "input_sha256": sha256(trip_path),
             "schema_sha256": sha256(ROOT / "schema" / "master-trip.schema.json"),
             "canonical_data_sha256": sha256(canonical),
-            "outputs": ["trip.canonical.json"],
+            "renderer_model_sha256": sha256(model_file),
+            "outputs": ["trip.canonical.json", "build-model.json"],
             "renderers": {
                 "dashboard": "pending",
                 "editorial_guide": "pending",
