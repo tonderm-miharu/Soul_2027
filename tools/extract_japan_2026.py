@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Read-only extractor for literal Japan 2026 dashboard data."""
+"""Read-only extractor for literal Japan 2026 dashboard data.
+CI trigger validation: 2026-12-11."""
 import argparse, hashlib, json, re
 from pathlib import Path
 
