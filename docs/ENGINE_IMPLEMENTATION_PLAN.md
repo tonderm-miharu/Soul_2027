@@ -268,3 +268,15 @@ Implemented in the local dashboard renderer:
 Regression coverage now checks phase navigation, timezone clock configuration, countdown presence, stay booking/payment details, resolved transport display, contact cards and external links.
 
 This remains an incremental renderer: no screenshot-based visual parity has been claimed. The calendar, modal surfaces, richer task workflows, weather/news lifecycle, map/provider actions, and full print expand/restore behavior remain open.
+
+
+### Dashboard renderer iteration — calendar and quick navigation dialogs
+
+Implemented:
+- Header quick navigation opens overview, calendar, tasks and useful-links dialogs.
+- Overview counts days, phases, tasks and stays from the canonical build context.
+- Calendar lists canonical trip days with date, title and location. Selecting a day closes the calendar, scrolls to its day card and expands it.
+- Native HTML dialog behavior provides Escape handling, labelled dialog headings, explicit close controls, backdrop click-to-close and focus restoration.
+- Task completion remains in trip-ID-namespaced browser storage; the task list is now presented in its own dialog.
+
+Regression tests cover the calendar entries and dialog surfaces/lifecycle wiring. This is incremental functional foundation work, not a visual-parity claim. A month-grid calendar, richer overview, weather/news, map/provider actions, print expand/restore, keyboard audit and screenshot comparison remain open.
