@@ -475,3 +475,52 @@ The text-content icon parser uses a separate icon vocabulary from day tags. The 
 - The print action opens the separate guide HTML in a new tab; it does not print the dashboard itself. The guide remains an independent output.
 
 These findings are based on static source inspection only; no browser interaction or cross-device test is claimed.
+
+
+## 22. Printable guide — repeated components, reference tables and print behavior
+
+Further inspection of the guide source confirms these implementation details:
+
+**Page and print model**
+- The guide is a single static HTML document with inline CSS and content. Its print page is explicitly A4 with 10 mm margins.
+- Major editorial sections use page-break-after declarations (cover, contents, overview and chapter/feature boundaries). The CSS uses both legacy `page-break-inside: avoid` and modern `break-inside: avoid` on selected components.
+- The print stylesheet begins at approximately line 762 in the inspected source. It changes screen presentation for print; it does not calculate a live table of contents or page numbers.
+- The guide's cover uses `height: 100vh`; contents and overview use viewport-height minimum/height behavior. Browser print engines can interpret viewport units and page breaks differently, so PDF output needs cross-browser regression tests rather than assuming CSS declarations guarantee one intended page.
+- There is no evidence in the inspected source of an automated pagination/page-number pipeline. TOC page references must therefore be treated as authored/manual, not dynamically guaranteed.
+
+**Repeated day and editorial components**
+- Day cards repeat a consistent structure: date block (day number/month/weekday), title/subtitle, accommodation name/price, schedule timeline and notes.
+- Timeline rows use a time label and text; labels may be descriptive periods such as “Morning” or empty, not only clock times.
+- Notes use modifier classes such as `warning` and `tip`; plain notes are the default. These classes are explicit in the guide markup, unlike the dashboard's keyword-derived note styling.
+- Hotel spotlights are standalone editorial blocks inserted between day cards/within regional chapters. They contain authored title and prose, and should not be inferred automatically from an accommodation record.
+- Culture boxes and feature boxes are separate editorial callouts with their own semantic styling. Keep them authored in the guide's editorial data, not generated from day notes.
+- Region chapters use region-specific header classes and authored introductions; dates and day membership can be data-driven, but chapter intro and cultural framing remain editorial.
+
+**Reference tables**
+- The closing practical section includes a transport schedule built as a static HTML table. The inspected table has distinct columns for date, route, time, flight and airline; other transport types and reference material are separately authored rather than derived from one structured transport source.
+- Contacts and useful links are also represented as static reference content near the end of the guide. The dashboard has separate contacts/links data, so these facts can diverge unless the normalized model provides one canonical record and the guide adds only editorial grouping/labels.
+- Reference tables are a strong candidate for generation from structured flight, ferry, rental-car, contact and link records. Column definitions should be output-specific and omit inapplicable fields rather than forcing every transport mode into a flight-shaped row.
+
+**Design and asset implications**
+- Guide fonts are requested through a Google Fonts CSS import: Inter, Playfair Display, Noto Serif JP and JetBrains Mono. This is a network dependency and is not equivalent to the dashboard's font set.
+- The source inspected here does not establish that the fonts are locally bundled or licensed for redistribution. Before pinning local font files into a project, identify exact font files/versions and verify their respective licenses and required notices.
+- The editorial palette and typography are distinct from the dashboard system. Shared tokens should be limited to project identity/brand values where deliberate; do not unify the two typography systems or force the dashboard's neon/digital visual language into the print guide.
+
+**Implementation consequences**
+- Keep the guide as a separate output renderer/template sharing normalized trip facts and stable IDs with the dashboard.
+- Model editorial page sequence, feature articles, region introductions, hotel spotlights, callouts and back-cover content as explicit authored guide content.
+- Generate day cards and practical tables from normalized records, but preserve their output-specific layouts.
+- Treat TOC page references as manual/reviewed until a reliable PDF pagination mechanism exists.
+- Include print-to-PDF tests for A4 page count, clipping, orphan headings, broken cards/tables, font fallback and page-break consistency in the release gate.
+
+## 23. Rechecking itinerary provenance against repository planning documents
+
+The repository contains more than the two HTML outputs. The following planning sources were inspected:
+- `KONSOLIDOVANY_ITINERAR.md` — explicitly identifies the trip as 18 September–9 November 2026 and starts with Vienna → Taipei → Kansai; it is consistent with the older HTML snapshot.
+- `ADJUSTED_MASTER_PLAN.md` — likewise describes 18 September–9 November 2026 (53 days), and its planning notes align with the same route, including the October Izu road trip.
+- `CLAUDE.md` — describes the dashboard as a 53-day 18 September–9 November trip and documents implementation details, offline behavior and data structures. It also labels the Izu road trip as final and Hachijojima/Aogashima as abandoned.
+- `ROZVRH.xlsx` is present in the repository and is described by `CLAUDE.md` as the source spreadsheet for schedule/hotels, but its workbook contents have not yet been inspected in this audit.
+
+This cross-check strengthens the conclusion that the repository's Markdown planning documents and HTML outputs form one internally consistent 18 September snapshot. It does **not** reconcile that snapshot with the later 25 September itinerary recorded in the conversation context. The spreadsheet remains an uninspected possible source of additional provenance, not proof of a later version.
+
+**Provenance rule:** do not choose a canonical itinerary source based solely on filename or recency assumptions. Inspect the workbook and, if needed, compare its dates/day count/major route against the Markdown and HTML. Even after that, obtain the user's explicit confirmation of which source should be the design reference and which should be the authoritative trip-data fixture. The Japan visual reference can be audited independently of the final trip data.
