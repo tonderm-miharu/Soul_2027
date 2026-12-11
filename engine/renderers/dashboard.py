@@ -81,6 +81,13 @@ def render_dashboard(context: dict[str, Any]) -> str:
         f'<article class="data-row"><strong>{_e(item.get("name", ""))}</strong><span>{_e(item.get("type", ""))} · {_e(item.get("phone", ""))}</span><span>{_e(item.get("website", ""))}</span></article>'
         for item in accommodations
     )
+    accommodation_by_id = {item.get("id"): item for item in accommodations}
+    stay_items = "".join(
+        f'<article class="data-row"><strong>{_e((accommodation_by_id.get(item.get("accommodation_id")) or {}).get("name", "Accommodation"))}</strong>'
+        f'<span>{_e(item.get("check_in", ""))} → {_e(item.get("check_out", ""))}</span>'
+        f'<span>Booking: {_e(item.get("booking_status", "unknown"))} · Payment: {_e(item.get("payment_status", "unknown"))}</span></article>'
+        for item in stays
+    )
     contact_items = "".join(
         f'<article class="data-row"><strong>{_e(item.get("name", ""))}</strong><span>{_e(item.get("role", item.get("organization", "")))}</span><span>{_e(item.get("phone", ""))} {_e(item.get("email", ""))}</span></article>'
         for item in contacts
@@ -123,7 +130,7 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 <nav class="filters" aria-label="Filter days">{tag_buttons}</nav>
 <section class="day-list" id="days" aria-label="Daily itinerary">{''.join(day_cards) or '<p>No days in this trip yet.</p>'}</section>
 <section class="panel"><h2>Important tasks</h2>{task_items or '<p class="sub">No tasks.</p>'}</section>
-<section class="panel"><h2>Hotels & stays</h2><div class="data-grid">{hotel_items or '<p class="sub">No accommodation data.</p>'}</div></section>
+<section class="panel"><h2>Hotels & stays</h2><div class="data-grid">{hotel_items}{stay_items or '<p class="sub">No stay bookings.</p>'}</div></section>
 <section class="panel"><h2>Transport</h2><div class="data-grid">{transport_items or '<p class="sub">No transport segments.</p>'}</div></section>
 <section class="panel"><h2>Contacts</h2><div class="data-grid">{contact_items or '<p class="sub">No contacts.</p>'}</div></section>
 <section class="panel"><h2>Useful links</h2><div class="data-grid">{link_items or '<p class="sub">No links.</p>'}</div></section></main>
