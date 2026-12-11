@@ -39,7 +39,7 @@ function workClass(day) {
     if (!match) return 'ho-full';
     const [, startH, startM, endH, endM] = match.map(Number);
     const minutes = ((endH - startH) * 60 + endM - startM + 1440) % 1440;
-    return minutes && minutes <= 240 ? 'ho-third' : minutes > 240 && minutes < 480 ? 'ho-half' : 'ho-full';
+    return minutes && minutes < 240 ? 'ho-third' : minutes >= 240 && minutes < 480 ? 'ho-half' : 'ho-full';
 }
 const phases = trip.chapters.map(phase => ({...phase, days: phase.days.map(day => ({...day, phase}))}));
 const days = phases.flatMap(phase => phase.days);
