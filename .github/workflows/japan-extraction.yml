@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: tonderm-miharu/japan2026
-          ref: main
+          ref: 3173b220e079ddd99bee845bb7ec4570c0f1fde8
           path: japan-source
       - name: Verify source and run read-only extraction
         run: |
