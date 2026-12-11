@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'tools/extract_japan_2026.py'
+      - 'tools/test_extract_japan_2026.py'
       - '.github/workflows/japan-extraction.yml'
   workflow_dispatch:
 permissions:
@@ -23,6 +24,7 @@ jobs:
       - name: Verify source and run read-only extraction
         run: |
           python -m py_compile tools/extract_japan_2026.py
+          python -m unittest tools.test_extract_japan_2026
           python tools/extract_japan_2026.py japan-source/itinerar.html --out migration/japan-2026
       - name: Upload extraction reports
         if: always()
