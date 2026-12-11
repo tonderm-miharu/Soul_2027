@@ -1,7 +1,7 @@
 // Scope and version keep this cache separate from other trips on the same host.
 const SCOPE = self.registration.scope;
 const PREFIX = `travel-itinerary:${SCOPE}:`;
-const CACHE = PREFIX + 'seoul-2027-icon-v2';
+const CACHE = PREFIX + 'seoul-2027-home-office-v1';
 const HOME = new URL('./itinerar.html', SCOPE).href;
 const ASSETS = ["./index.html", "./itinerar.html", "./pruvodce.html", "./manifest.webmanifest", "./icon-180.png?v=seoul-home-v2", "./icon-192.png?v=7b8e03974e55", "./icon-512.png?v=7b8e03974e55", "./fonts/DSEG7Classic-Bold.woff2", "./fonts/electrolize.woff2", "./fonts/inter-latin-ext.woff2", "./fonts/inter.woff2", "./fonts/orbitron.woff2", "./fonts/oxanium-latin-ext.woff2", "./fonts/oxanium.woff2"].map(path => new URL(path, SCOPE).href);
 
