@@ -68,6 +68,8 @@ class RendererTests(unittest.TestCase):
         self.assertIn('data-phase-target="arrival"', rendered)
         self.assertIn('data-timezone="Europe/Vienna"', rendered)
         self.assertIn("Local host", rendered)
+        self.assertIn("Booking: confirmed", rendered)
+        self.assertIn("2027-05-14", rendered)
         self.assertIn("Regional Rail", rendered)
         self.assertIn('href="https://example.com/map"', rendered)
         self.assertIn("days to go", rendered)
