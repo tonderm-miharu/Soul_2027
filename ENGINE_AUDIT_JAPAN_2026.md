@@ -581,3 +581,110 @@ Risks and test requirements:
 - The separate guide and luggage sheet must remain reachable offline, not just the dashboard.
 
 No browser/PWA runtime test was performed during this source audit.
+
+
+## 28. Comparative data-model audit: Japan source vs Seoul pilot
+
+This section is based on the inspected Japan `itinerar.html` data block (including `TASKS`, `POI_URLS`, `DAYS`, `LOCATIONS`, `HOTEL_INFO`, `DAY_TASKS`, `DAY_NOTES`, `CONTACTS`) and Seoul `trip.json` plus `itinerary_data.py`.
+
+### Japan source model (observed)
+- `DAYS[]` is a flat chronological list. Each record has a sequential `day`, localized date string, weekday abbreviation, title, subtitle, region key, tags, hotel name, display price, optional cancellation date, POIs with name and coordinates, timeline entries with free-text time/text and optional type/note, and optional single note.
+- Hotel identity and display text are embedded in every day. Booking/payment/provider/meals/JPY due/bonus are stored separately in `HOTEL_INFO`, keyed by day number. Display location/sleeping place is separately stored in `LOCATIONS`, also keyed by day number.
+- POI coordinates are embedded per day; map destinations are held in a separate global `POI_URLS` dictionary keyed by place display name. This creates name-coupling and duplicate place records across days.
+- Main tasks live in `TASKS[]`; per-day tasks and operational notes are separate day-number keyed arrays in `DAY_TASKS` and `DAY_NOTES`. A task may have a due date distinct from the event date described in its text. Task status has legacy forms: `priority: done` and/or `done: true`; user-completion state is also stored in browser localStorage.
+- Contacts are separate records with a display date, day number and free-text note. Confirmation/proposal/potential status is embedded in the note string.
+- Region membership is repeated in each day via `region`; progress phases, colors, date labels and summary phase descriptions are also separately authored.
+- Weather defaults are region/month keyed, while a live forecast location is inferred from day POIs in the legacy implementation.
+- Transport overview is separately authored as HTML and is not guaranteed to match timeline transport entries.
+
+### Seoul pilot model (observed)
+- `trip.json` nests days under `chapters[]`; each chapter carries title, label, intro and color.
+- Day records use ISO dates, title/location/subtitle, tags, day coordinates, schedule, places, hotel, notes, links and day tasks.
+- Hotel data is mostly inline as a string or object; places and coordinates are duplicated per day; daily tasks are nested in days.
+- Global tasks, transport, contacts, links, clocks, highlights and weather flags are top-level.
+- `itinerary_data.py` normalizes and validates this structure, but it does not yet enforce a full referential model for shared places/accommodations. It derives missing task IDs from text hashes, defaults priority, restricts tags and timeline types to a fixed vocabulary, and accepts both strings and objects for daily tasks.
+- Seoul's chapter nesting is convenient for authoring, but it couples day order and phase membership. It also permits the same real-world place and hotel to be repeated with potentially divergent coordinates or details.
+
+### Recommended Master Template model (design proposal, not yet implemented)
+
+Use a normalized, ID-linked source model with flat chronological days and separate ordered phases. This avoids requiring a chapter nesting structure while preserving editorial grouping in both renderers.
+
+**Trip metadata**
+- `trip.id`, `title`, `short_title`, `subtitle`, `start_date`, `end_date`, `language`, `display_locale`, `time_zone`, `home_time_zone`, `currency`, `theme`, `features`.
+- Explicit start/end dates and time zones; no date parsing from localized display strings and no hardcoded Japan/Tokyo assumptions.
+
+**Phases**
+- `phases[]`: stable `id`, `title`, `label`, `start_date`, `end_date`, `order`, `color`, optional `intro`, optional `summary_places[]`.
+- Days reference `phase_id`. Phase date spans must be checked against day membership; transfer/travel phases are valid and need not be hidden.
+
+**Days**
+- `days[]`: stable `id`, `date` (ISO), `phase_id`, `title`, `subtitle`, `display_location`, `tags[]`, optional `weather_location_id`, `accommodation_stay_id`, `timeline[]`, `place_ids[]`, `notes[]`, `task_ids[]`.
+- Preserve source order explicitly. Sequential day numbers are derived at render time from sorted dates, not treated as durable identifiers.
+- Timeline items preserve `time_label` as arbitrary text (e.g. “Morning”, “All day”, “~15:00”, “08:30–09:45”, or empty), `text`, optional `type`, `note`, and optional explicit start/end timestamps only when known. Do not force all legacy time labels into machine-parsed times.
+- Timeline type must permit unknown/legacy values or preserve the original value alongside a normalized display category. Do not silently drop empty or unrecognized values.
+- Notes have explicit `kind` (plain, warning, tip, highlight, logistics, etc.) and text. Legacy notes without reliable semantics remain `plain`; do not infer a warning solely from keywords.
+
+**Places and map links**
+- `places[]`: stable `id`, `name`, optional `category`, `coordinates` ([latitude, longitude]), `map_url`, `address`, `notes`.
+- A day references place IDs. If the same named place has different source coordinates, flag a migration conflict for review rather than silently selecting one.
+- Preserve exact existing map URLs, including Google Maps CID URLs and Maps short links. Do not regenerate them from names.
+- A day-level `weather_location_id` is independent of its first POI; weather coordinates are explicit.
+
+**Accommodation and stays**
+- `accommodations[]`: stable `id`, `name`, `address`, `map_url`, `provider`, booking/reference metadata where supplied.
+- `stays[]`: stable `id`, `accommodation_id`, `check_in`, `check_out`, `booking_status`, `payment_status`, `price_amount`, `price_currency`, `amount_due`, `amount_due_currency`, `provider`, `cancellation_deadline`, `meals[]`, `bonus`, `notes`.
+- A day references a stay, not a free-text hotel string. One stay can cover multiple days. Preserve day-specific display labels/location overrides separately.
+- Legacy prices such as “58 EUR”, “¥10,700”, “35,640 (6 nights)” and “–” need a migration review when the currency/amount meaning is ambiguous. Never parse an amount from prose without storing the original source string.
+
+**Tasks and operational reminders**
+- Global `tasks[]` with stable `id`, `title`, `description`, `due_date`, `due_time`, `time_zone`, `status` (open/done/cancelled), `priority`, `category`, `related_day_ids[]`, `related_place_ids[]`, `related_stay_ids[]`, optional `event_date`, `source_text`.
+- Daily operational reminders are represented as tasks or as explicitly typed day notes, not an unrelated parallel array.
+- Preserve distinction between task due date and event date. A booking task may be due days before the event.
+- Completion state should be stored separately from immutable trip content (local device state or an explicitly chosen sync mechanism); source fixture should not mix `priority: done` with user checkbox state.
+- Stable IDs are required. Do not hash task text to invent IDs because copy edits would change identity.
+
+**Transport**
+- `transport_segments[]`: stable `id`, `date`, `mode`, `origin_place_id`, `destination_place_id`, `departure_time`, `arrival_time`, `provider`, `service_number`, `booking_status`, `booking_reference` only if supplied, `price_amount`, `price_currency`, `notes`, `url`.
+- Keep transport segments separate from timeline rows. A timeline row may reference a transport segment, but need not: it can also describe generic movement or a transfer without a confirmed service.
+- Generate dashboard transport overview and guide reference tables from this one dataset. Preserve static authored sections only where they are genuinely editorial.
+
+**Contacts**
+- `contacts[]`: stable `id`, `name`, `date_or_date_range`, optional `time`, `status` (confirmed/proposed/tentative/cancelled/unknown), `related_day_ids[]`, `notes`, optional `url`.
+- Keep status structured; do not encode it only in emojis or note prose.
+
+**Weather**
+- `weather.config`: provider, forecast horizon, cache duration, attribution, units, request batching policy.
+- `weather.locations[]` and `weather.seasonal_defaults[]`: explicit location/region/month values. Preserve the Japan seasonal-default fallback as the baseline unless a separately approved engine upgrade changes it.
+- Weather is optional and its failure must never block itinerary rendering.
+
+**Editorial guide content**
+- Separate `editorial.guide` data: language, cover text, overview copy/stat definitions, feature articles, region introductions, hotel spotlights, callouts, reference-page ordering, back-cover content.
+- Editorial prose and page sequence are not inferred from day data. Dates/day cards and factual reference tables are generated from normalized records.
+- TOC page numbers remain manual/reviewed until a tested PDF pagination pipeline exists.
+
+### Migration rules and loss-prevention gates
+
+1. Preserve an immutable copy of the original Japan source files and record their Git commit/blob SHAs as migration provenance.
+2. Build an extraction report before transformation: counts of days, timeline rows, POIs, unique map URLs, accommodation labels, hotel-info entries, tasks, day tasks, day notes, contacts, phases and transport records.
+3. Give every migrated record a stable ID. Keep a source locator such as `source_file`, `source_symbol`, `source_day_number`, `source_array_index` and original text where useful.
+4. Keep original free text in `source_text` whenever parsing into structured fields. Parsing must be reversible or flagged for manual review.
+5. Detect and report duplicate names with conflicting coordinates, duplicate dates, missing phase membership, orphan day tasks, hotel metadata without a matching stay, missing map URL matches and transport facts duplicated only in static HTML.
+6. Do not drop blank timeline types, free-form time labels, optional notes, unknown tags, display strings, legacy status markers or map URL variants. Unsupported values must be preserved and reported.
+7. Validate exact day count = 53, first date = 2026-09-18, last date = 2026-11-09, all dates unique and consecutive where the source indicates a daily itinerary, and all days assigned to exactly one phase.
+8. Compare generated dashboard and guide facts against the source: dates, titles, phase membership, day order, timeline text/order, POI names/coordinates/URLs, accommodation/stay assignment, price display, notes, tasks, contacts and transport.
+9. Keep an explicit migration exceptions file. No unresolved high-severity discrepancy can pass the migration gate.
+10. Do not make any visual or interaction changes during the data migration. Visual regression and functional regression are separate acceptance gates.
+
+### Compatibility decision for the Seoul pilot
+
+The existing Seoul `trip.json` shape is an authoring format, not the final normalized Master Template schema. It may be migrated through a compatibility adapter:
+- `chapters[].days[]` -> flat `days[]` plus `phases[]` and `phase_id`.
+- `day.schedule[]` -> `day.timeline[]`, preserving free-form `time` values and `type`.
+- `day.places[]` -> global `places[]` plus `place_ids[]`; duplicate/conflicting records are reported.
+- `day.hotel` -> accommodation/stay records; shared consecutive stays are deduplicated only when source facts agree.
+- `trip.transport[]` -> `transport_segments[]`.
+- `trip.tasks[]` and `day.tasks[]` -> global tasks with related day IDs.
+- `trip.contacts[]`, `trip.links[]`, clocks and weather config -> normalized top-level records/config.
+- Existing Seoul-specific fields such as `highlights[]`, chapter `intro` and day `location` must be preserved; do not discard them merely because they are not in Japan's legacy dashboard schema.
+
+The compatibility adapter should be tested on a copy of Seoul data before any pilot migration. The existing `trip.json` must remain untouched until the adapter output is reviewed and approved.
