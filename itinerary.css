@@ -1724,10 +1724,10 @@
         .calendar-day.weekend { background: linear-gradient(135deg, #4b5563, #6b7280); }
         .calendar-day.ho-full { background: linear-gradient(to right, #059669 50%, #dc2626 50%); }
         .calendar-day.ho-half { background: linear-gradient(to right, #059669 60%, #dc2626 60%); }
-        .calendar-day.ho-third { background: linear-gradient(to bottom left, #dc2626 30%, transparent 30%), linear-gradient(135deg, #059669, #10b981); }
+        .calendar-day.ho-third { background: linear-gradient(to bottom left, #dc2626 25%, transparent 25%), linear-gradient(135deg, #059669, #10b981); }
         .calendar-day.weekend.ho-full { background: linear-gradient(to right, #4b5563 50%, #dc2626 50%); }
         .calendar-day.weekend.ho-half { background: linear-gradient(to right, #4b5563 60%, #dc2626 60%); }
-        .calendar-day.weekend.ho-third { background: linear-gradient(to bottom left, #dc2626 30%, transparent 30%), linear-gradient(135deg, #4b5563, #6b7280); }
+        .calendar-day.weekend.ho-third { background: linear-gradient(to bottom left, #dc2626 25%, transparent 25%), linear-gradient(135deg, #4b5563, #6b7280); }
 
         /* Sidebar calendar */
         .sidebar-calendar {
