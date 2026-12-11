@@ -524,3 +524,17 @@ The repository contains more than the two HTML outputs. The following planning s
 This cross-check strengthens the conclusion that the repository's Markdown planning documents and HTML outputs form one internally consistent 18 September snapshot. It does **not** reconcile that snapshot with the later 25 September itinerary recorded in the conversation context. The spreadsheet remains an uninspected possible source of additional provenance, not proof of a later version.
 
 **Provenance rule:** do not choose a canonical itinerary source based solely on filename or recency assumptions. Inspect the workbook and, if needed, compare its dates/day count/major route against the Markdown and HTML. Even after that, obtain the user's explicit confirmation of which source should be the design reference and which should be the authoritative trip-data fixture. The Japan visual reference can be audited independently of the final trip data.
+
+
+## 24. Additional guide variant found in the Japan repository
+
+The repository tree contains a second printable-guide file, `japan-travel-guide-full.html` (94,338 characters in the fetched source; blob SHA `056bf1df47c7160d446dd8abcb1bcc068f8788d2`). It is not the same document as `japan-travel-guide.html` (182,196 characters; blob SHA `bdd22b32b25a2f8c1115f724106f1273976ca514`).
+
+Initial source comparison shows:
+- Both documents describe the 18 September–9 November, 53-day itinerary, not the later 25 September itinerary.
+- The full variant has a different editorial composition: light cover, stats page, phase headers, highlights cards, compact day cards with accommodation/tag sidebar, and appended summary tables/checklists.
+- It uses Inter, Noto Serif JP and Playfair Display, while the other guide additionally uses JetBrains Mono and has a darker TOC/overview and feature-article structure.
+- The full variant contains its own static hard-deadline, luggage-shipping and trip-phase tables, plus a pre-departure checklist. These are separate static facts and can drift from both the dashboard and the other guide.
+- The existence of two printable guides means the audit must not treat the repository as having one unambiguous canonical guide output. The project needs an explicit choice of which guide is the visual gold standard, or whether the two represent distinct output formats.
+
+The full variant was only inspected at source level for its structure and selected content; no browser rendering or PDF comparison was performed.
