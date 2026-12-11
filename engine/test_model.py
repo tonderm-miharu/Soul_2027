@@ -36,6 +36,11 @@ class BuildModelTests(unittest.TestCase):
             self.assertEqual(day["accommodation"]["id"], day["stay"]["accommodation_id"])
 
 
+    def test_guide_context_includes_ordered_phases(self):
+        model = build_model(self.fixture)
+        context = guide_context(model)
+        self.assertEqual(context["phases"], model["phases"])
+
     def test_guide_context_includes_authored_cover(self):
         model = build_model(self.fixture)
         context = guide_context(model)
