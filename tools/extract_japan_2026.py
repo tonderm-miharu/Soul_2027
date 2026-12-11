@@ -96,7 +96,7 @@ def main():
     ap.add_argument("--out", type=Path, default=Path("migration/japan-2026"))
     ap.add_argument("--expected-sha", default="4dc3211ab2a03691b71fa966e3a019b2fbc55f5a")
     a = ap.parse_args()
-    raw = a.source.read_bytes(); html = raw.decode("utf-8"); sha = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
+    raw = a.source.read_bytes(); html = raw.decode("utf-8"); sha = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
     data, errors = {}, []
     if a.expected_sha and sha != a.expected_sha:
         errors.append({"severity":"high","code":"SOURCE_SHA_MISMATCH","expected":a.expected_sha,"actual":sha})
