@@ -755,3 +755,22 @@ Before writing canonical `trip.json`, implement a read-only extractor/report tha
 - makes no edits to the Japan source or Seoul `trip.json`.
 
 The extractor is a migration tool, not the future runtime engine. The final JSON Schema and Seoul adapter should be based on its output and reviewed exceptions.
+
+
+## 31. Read-only extractor added (execution still pending)
+
+Added `tools/extract_japan_2026.py` to the Seoul repository. It is designed to:
+- read a local copy of the Japan dashboard HTML without modifying it;
+- extract only the eight literal data constants `TASKS`, `POI_URLS`, `DAYS`, `LOCATIONS`, `HOTEL_INFO`, `DAY_TASKS`, `DAY_NOTES` and `CONTACTS`;
+- parse a deliberately limited JavaScript literal subset (objects, arrays, strings, numbers, booleans and null), ignoring comments and refusing executable expressions;
+- verify the source Git blob SHA against the pinned Japan source revision;
+- write a complete intermediate JSON report and a separate exceptions JSON report;
+- check the 53-day count, day-number sequence, first/last dates and orphan day-keyed metadata.
+
+Important status distinction:
+- The script has been committed, but it has **not yet been executed against the actual Japan source file**. No extracted JSON, exception report, parser test result or migration validation is claimed at this stage.
+- The script currently covers the eight constants listed above. It does not yet extract the progress-strip phase definitions, weather defaults, static transport HTML, editorial guide content or all external assets. These require separate extraction/reconciliation work.
+- The expected source SHA is a Git blob SHA (not a raw-file SHA); the extractor computes the Git blob object hash before comparing.
+- Before treating the tool as reliable, run it against the pinned source and a small set of synthetic fixtures (escaped quotes, Unicode, comments, trailing commas, nested objects, and deliberate non-literal expressions). Any parser failure must stop the extraction rather than yield partial data as if complete.
+
+The next step is to make the pinned source available in a controlled local/CI workspace, run the extractor and its fixtures, inspect every reported exception, and only then freeze the canonical schema.
