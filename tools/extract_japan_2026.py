@@ -40,6 +40,7 @@ class Parser:
             while self.peek()[1] != "}":
                 kt, key = self.pop()
                 if kt == "string": key = js_string(key)
+                elif kt == "number": key = str(int(float(key))) if float(key).is_integer() else key
                 elif kt != "ident": raise ExtractError("Invalid object key")
                 self.expect(":")
                 if key in out: raise ExtractError("Duplicate key: " + key)
@@ -116,16 +117,16 @@ def main():
             errors.append({"severity":"medium","code":"COUNT_MISMATCH","constant":name,"expected":expected,"actual":len(data[name])})
     if "DAYS" in data:
         valid = {x.get("day") for x in data["DAYS"]}
-        for key in ("DAY_TASKS","HOTEL_INFO"):
+        for key in ("DAY_TASKS","HOTEL_INFO","LOCATIONS","DAY_NOTES"):
             if key in data:
-                orphan = sorted(set(data[key]) - valid)
+                orphan = sorted(int(k) for k in data[key] if str(k).isdigit() and int(k) not in valid)
                 if orphan: errors.append({"severity":"high","code":"ORPHAN_KEYS","constant":key,"keys":orphan})
     report = {"source":{"filename":a.source.name,"sha1":sha,"expected_sha1":a.expected_sha},
               "counts":{k:len(v) for k,v in data.items()},"data":data,"exceptions":errors}
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out/"japan-2026-extracted.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (a.out/"japan-2026-exceptions.json").write_text(json.dumps(errors,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({"sha1":sha,"counts":report["counts"],"exceptions":len(errors)},ensure_ascii=False,indent=2))
+    print(json.dumps({"sha1":sha,"counts":report["counts"],"exceptions":errors},ensure_ascii=False,indent=2))
     if any(x["severity"]=="high" for x in errors): raise SystemExit(2)
 
 if __name__ == "__main__": main()
