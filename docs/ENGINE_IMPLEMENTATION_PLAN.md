@@ -306,3 +306,16 @@ Implemented against the Japan reference's before/after print expansion behavior:
 - Navigation controls, filters, data panels and dialogs are excluded from the print layout; day cards use a simplified paper-friendly treatment.
 
 Regression tests cover the print action and before/after lifecycle hooks. Browser print-preview and pagination comparison against the Japan reference have not yet been run.
+
+
+### Staging build iteration — generated offline/PWA package
+
+Implemented a project-scoped offline package in the staging build:
+- The builder now emits `service-worker.js` and `manifest.webmanifest` alongside both HTML renderers and canonical data.
+- The dashboard links the manifest and registers the worker only on HTTPS when Service Worker support exists.
+- The worker precaches the dashboard, printable guide, manifest and canonical trip data as one install transaction. A failed precache deletes the incomplete new cache and does not activate it.
+- Cache names are scoped by registration scope, trip ID and engine version. Activation removes only older caches in that same engine/scope namespace and never deletes unrelated origin caches.
+- Same-origin navigation is network-first with a cached page/dashboard fallback; explicitly precached assets are cache-first. Third-party requests such as Open-Meteo remain outside service-worker interception.
+- The manifest starts at the dashboard in standalone display mode. Icons are not emitted yet, so install artwork and store-quality PWA metadata remain future work.
+
+The offline package is generated only in staging. No published Seoul files or service worker were changed. Tests cover emitted assets, registration, manifest start URL, cache namespace and atomic precache wiring. Browser-level offline install/refresh and cross-project cache-isolation tests remain required before release.
