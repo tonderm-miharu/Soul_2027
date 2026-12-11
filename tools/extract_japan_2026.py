@@ -73,30 +73,46 @@ class Parser:
             raise ExtractError("Refusing non-literal expression: " + raw)
         raise ExtractError("Unexpected token: " + str(raw))
 
-def extract(html, name, refs=None):
+def constant_span(html, name):
     hits = list(re.finditer(r"\bconst\s+" + re.escape(name) + r"\s*=\s*", html))
-    if len(hits) != 1: raise ExtractError("%s: expected one declaration, found %d" % (name, len(hits)))
+    if len(hits) != 1:
+        raise ExtractError("%s: expected one declaration, found %d" % (name, len(hits)))
     start = hits[0].end()
-    i, stack, quote, esc, line, block = start, [], None, False, False, False
+    i, stack, quote, esc, line_comment, block_comment = start, [], None, False, False, False
     while i < len(html):
-        c = html[i]; n = html[i+1] if i+1 < len(html) else ""
-        if line:
-            if c == "\n": line = False
-        elif block:
-            if c == "*" and n == "/": block = False; i += 1
+        ch = html[i]
+        nxt = html[i+1] if i+1 < len(html) else ""
+        if line_comment:
+            if ch == "\n": line_comment = False
+        elif block_comment:
+            if ch == "*" and nxt == "/": block_comment = False; i += 1
         elif quote:
             if esc: esc = False
-            elif c == "\\": esc = True
-            elif c == quote: quote = None
-        elif c in ("'", '"'): quote = c
-        elif c == "/" and n == "/": line = True; i += 1
-        elif c == "/" and n == "*": block = True; i += 1
-        elif c in "[{": stack.append("]" if c == "[" else "}")
-        elif c in "]}":
-            if not stack or stack.pop() != c: raise ExtractError(name + ": unbalanced delimiters")
-            if not stack: return Parser(html[start:i+1], refs).value()
+            elif ch == "\\": esc = True
+            elif ch == quote: quote = None
+        elif ch in ("'", '"'): quote = ch
+        elif ch == "/" and nxt == "/": line_comment = True; i += 1
+        elif ch == "/" and nxt == "*": block_comment = True; i += 1
+        elif ch in "[{": stack.append("]" if ch == "[" else "}")
+        elif ch in "]}":
+            if not stack or stack.pop() != ch: raise ExtractError(name + ": unbalanced delimiters")
+            if not stack: return start, i+1
         i += 1
     raise ExtractError(name + ": unterminated literal")
+
+def extract(html, name, refs=None):
+    start, end = constant_span(html, name)
+    return Parser(html[start:end], refs).value()
+
+def source_locator(html, name):
+    start, end = constant_span(html, name)
+    return {
+        "constant": name,
+        "start_offset": start,
+        "end_offset": end,
+        "start_line": html.count("\n", 0, start) + 1,
+        "end_line": html.count("\n", 0, end) + 1
+    }
 
 def main():
     ap = argparse.ArgumentParser()
@@ -105,13 +121,14 @@ def main():
     ap.add_argument("--expected-sha", default="4dc3211ab2a03691b71fa966e3a019b2fbc55f5a")
     a = ap.parse_args()
     raw = a.source.read_bytes(); html = raw.decode("utf-8"); sha = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
-    data, errors = {}, []
+    data, errors, source_locators = {}, [], {}
     if a.expected_sha and sha != a.expected_sha:
         errors.append({"severity":"high","code":"SOURCE_SHA_MISMATCH","expected":a.expected_sha,"actual":sha})
     order = ("TASKS", "POI_URLS", "DAYS", "LOCATIONS", "HOTEL_INFO", "DAY_TASKS", "DAY_NOTES", "CONTACTS", "phases", "WEATHER_ICONS", "WEATHER_DEFAULTS")
     for name in order:
         try:
             data[name] = extract(html, name, {"WEATHER_ICONS": data.get("WEATHER_ICONS", {})})
+            source_locators[name] = source_locator(html, name)
         except Exception as e:
             errors.append({"severity":"high","code":"EXTRACTION_FAILED","constant":name,"message":str(e)})
     if "WEATHER_DEFAULTS" in data and "WEATHER_ICONS" in data:
@@ -170,6 +187,7 @@ def main():
             "duplicate_phase_ids": sorted({p.get("id") for p in data["phases"] if sum(1 for q in data["phases"] if q.get("id") == p.get("id")) > 1})
         }
     report = {"source":{"filename":a.source.name,"sha1":sha,"expected_sha1":a.expected_sha},
+              "source_locators":source_locators,
               "counts":{k:len(v) for k,v in data.items()},"relationship_audit":relationship_audit,
               "data":data,"exceptions":errors}
     a.out.mkdir(parents=True, exist_ok=True)
