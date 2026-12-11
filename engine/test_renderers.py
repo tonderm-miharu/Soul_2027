@@ -30,6 +30,28 @@ class RendererTests(unittest.TestCase):
         self.assertIn("Sample guide", self.guide)
         self.assertIn("Arrive in the valley", self.guide)
 
+
+    def test_guide_renders_authored_features_contents_and_reference_material(self):
+        from copy import deepcopy
+        from engine.model import build_model, guide_context
+
+        data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        data["guide"]["toc"] = {"sections": [{"id": "toc-region", "label": "The valley", "page": 4, "target_id": "guide-arrival"}]}
+        data["guide"]["features"] = [{
+            "id": "feature-cycle", "category": "CYCLING", "title": "A cycling note",
+            "lead": "Take the quiet road.", "blocks": [{"type": "callout", "title": "Tip", "text": "<safe>"}]
+        }]
+        data["guide"]["reference_sections"] = [{
+            "id": "ref-transport", "title": "Getting around", "intro": "Local transport."
+        }]
+        data["guide"]["back_cover"] = {"quote": "Keep exploring.", "attribution": "Guide"}
+        rendered = render_guide(guide_context(build_model(data)))
+        self.assertIn('href="#guide-arrival"', rendered)
+        self.assertIn("A cycling note", rendered)
+        self.assertIn("&lt;safe&gt;", rendered)
+        self.assertIn("Getting around", rendered)
+        self.assertIn("Keep exploring.", rendered)
+
     def test_user_text_is_html_escaped(self):
         hostile = self.dashboard.replace("Sample trip", "&lt;script&gt;")
         self.assertNotIn("<script>&lt;script&gt;</script>", hostile)
