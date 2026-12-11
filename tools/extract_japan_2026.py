@@ -168,6 +168,18 @@ def main():
         try:
             data[name] = extract(html, name, {"WEATHER_ICONS": data.get("WEATHER_ICONS", {})})
             source_locators[name] = source_locator(html, name)
+            if name == "DAYS":
+                span_start, span_end = constant_span(html, name)
+                day_records = {}
+                for match in re.finditer(r"\bday\s*:\s*(\d+)", html[span_start:span_end]):
+                    offset = span_start + match.start()
+                    day_number = int(match.group(1))
+                    day_records[str(day_number)] = {
+                        "path": f"DAYS[day={day_number}]",
+                        "start_offset": offset,
+                        "line": html.count("\n", 0, offset) + 1
+                    }
+                source_locators[name]["records"] = day_records
         except Exception as e:
             errors.append({"severity":"high","code":"EXTRACTION_FAILED","constant":name,"message":str(e)})
     if "WEATHER_DEFAULTS" in data and "WEATHER_ICONS" in data:
