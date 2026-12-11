@@ -688,3 +688,26 @@ The existing Seoul `trip.json` shape is an authoring format, not the final norma
 - Existing Seoul-specific fields such as `highlights[]`, chapter `intro` and day `location` must be preserved; do not discard them merely because they are not in Japan's legacy dashboard schema.
 
 The compatibility adapter should be tested on a copy of Seoul data before any pilot migration. The existing `trip.json` must remain untouched until the adapter output is reviewed and approved.
+
+
+## 29. Japan 2026 extraction inventory (source-level counts)
+
+A lightweight structural count was run against the current fetched `japan2026/itinerar.html` source (blob SHA `4dc3211ab2a03691b71fa966e3a019b2fbc55f5a`, 275,228 characters). These are lexical/source counts, not yet a validated normalized-data export:
+
+| Source structure | Count observed |
+|---|---:|
+| `DAYS` day records | 53 |
+| Timeline rows inside `DAYS` | 285 |
+| POI rows inside `DAYS` | 235 |
+| Global `TASKS` records | 26 |
+| `POI_URLS` dictionary entries matched by URL pattern | 232 |
+| `DAY_TASKS` day-key blocks | 28 |
+| `DAY_NOTES` day-key blocks | 53 |
+| `CONTACTS` records | 8 |
+
+Notes:
+- The README describes 231 verified Google Maps links, while a lexical count of `POI_URLS` entries matched 232. This must be reconciled in a parser-backed extraction report (e.g. possible non-POI or duplicate entry); do not silently force either count.
+- 235 day-level POI rows vs 232 global map URL entries is expected to be possible because POIs repeat across days and not every place necessarily has a map URL. It still needs a match/missing-link report.
+- 28 day-task blocks means not every day has a separate `DAY_TASKS` entry; the 53 day-note blocks indicate one day-note key per day in this source.
+- The 26 global task records include records with legacy completion markers and records with no due date. Completion and due-date semantics need explicit migration handling.
+- These counts are an initial inventory, not acceptance proof. The final extractor must parse JavaScript data safely, emit exact per-record counts and source locations, and produce a deterministic JSON output plus an exception report.
