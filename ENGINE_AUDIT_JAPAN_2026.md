@@ -910,3 +910,68 @@ Other differences include schedule row counts (e.g. day 2: 7 dashboard timeline 
 The first run's comparator step succeeded, but its artifact upload path contained a literal escaped newline, so only the extracted JSON was included in the uploaded artifact. The workflow path was corrected in commit `ae25b405777757caa7d8e229f4a7642e76675cf6`; a follow-up run with corrected artifact packaging has not yet been confirmed. Do not claim the guide-diff JSON artifact was downloaded or independently inspected until that rerun is confirmed.
 
 The comparator is an initial audit tool, not yet a release gate. It currently compares text-normalized title/subtitle/hotel/timeline content and note counts; it does not yet semantically reconcile dates, prices, booking details, transport tables, or editorially rewritten descriptions. The comparison report must be improved before interpreting all differences.
+
+
+## 37. Date-keyed guide comparison — verified report
+
+The comparator was corrected and CI run [#48800713821](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48800713821) completed successfully. The uploaded artifact contains all three files: extracted data, exception report and `japan-2026-guide-diff.json`.
+
+**Coverage**
+- Dashboard: 53 days.
+- Printable guide: 53 day cards.
+- Matched by day-of-month + month: 53.
+- Missing guide cards: 0.
+- Extra guide cards: 0.
+
+**Content inventory totals**
+| Field | Dashboard | Guide | Net difference |
+|---|---:|---:|---:|
+| Timeline entries | 285 | 249 | 36 fewer in guide |
+| Daily notes | 305 | 225 | 80 fewer in guide |
+
+The order-preserving comparison reports 42 dashboard-only timeline candidates and 6 guide-only timeline candidates; 83 dashboard-only note candidates and 3 guide-only note candidates. It also pairs many entries as near/reworded (155 timeline pairs, 202 note pairs). These are *review candidates*, not confirmed omissions: the guide deliberately editorializes, condenses and adds descriptive context. The net totals are more robust than the row-level alignment, but do not tell us which omitted details matter.
+
+Examples of useful operational details present in dashboard but not found in guide text:
+- Day 14: teamLab Biovortex ticket confirmation and entry window; luggage-forwarding instruction for Hotel Sambancho; coin-locker note.
+- Day 29: half-board dinner/check-in deadline at the Unzen accommodation.
+- Day 42: Kousuke meeting time/place and monjayaki timing.
+- Day 44–45: optional Roppongi Art Night overnight plan, late Halloween start and next-day early flight warning.
+- Day 46: exact flight connection details and home-office start note.
+These examples should be reviewed for whether the printable guide is expected to retain operational reminders or intentionally remain a curated editorial guide.
+
+Hotel display differences are limited and mostly editorial:
+- Day 1: dashboard says `On plane`, guide says `In-flight`.
+- Days 14, 27, 29, 38–40, 43–45: guide appends meal-plan wording (breakfast/half-board) absent from the dashboard's collapsed hotel label.
+- Days 52–53: transit/home display labels differ.
+No accommodation booking was inferred from these display labels.
+
+## 38. Five practical reference tables — trace against dashboard model
+
+The primary guide contains five tables (all static HTML; no hyperlinks are embedded in the guide's table links):
+1. **Flights:** 8 flight legs. Flight numbers and legs are represented in dashboard day timelines across days 1–2, 36, 46, 49 and 52. The guide splits the two day-46 legs into separate table rows; dashboard has both flight legs in one day's timeline. The table adds structured departure/arrival time, airline and flight number fields not modeled as first-class transport records in the dashboard.
+2. **Rental cars:** 4 rental blocks (Kumamoto, Mishima/Izu, Miyakojima, Okinawa). Dashboard day tags and timeline entries show the relevant car-use periods; the guide table consolidates them into booking blocks with pickup/return times, rental company and notes. Those booking details are not consistently represented as structured dashboard data.
+3. **Ferries/buses:** 3 rows (Yawatahama–Beppu, Yufuin–Kumamoto, Kumamoto–Shimabara). The first and third have corresponding explicit global tasks; the guide adds timetable/operator or booking detail. These should become transport segments, with task status linked rather than duplicating the route as free text.
+4. **Meetings:** 8 people/appointments. The names and dates correspond to the 8 dashboard `CONTACTS` records, but the guide presents a richer table with location/status/Keigo columns. The dashboard contact objects currently use `name`, `when`, `day`, `note`.
+5. **Useful links:** 5 named links. These are a separate reference list and should become stable `links` records rather than be forced into POI URLs or daily timeline entries.
+
+This confirms the proposed schema needs explicit transport segments, contact appointment fields and a general links collection. The printable guide must not be populated only from daily timeline text if the aim is to preserve all booking-level transport details.
+
+## 39. Map URL key classification — current findings
+
+Of the 18 `POI_URLS` keys not used by daily POIs:
+- 11 match an accommodation name used in daily hotel labels (including CANDEO Hotels Fukuyama, APA Nagasaki Dejima, Welina Hotel Dotonbori, Hotel The Cube Naha, Smile Hotel Miyakojima, Container House Villa, Hotel Grateful Takachiho, Hotel Sambancho, JISCO Hotel, and two others).
+- 7 are general/optional place or area links: Mt. Fuji World Heritage Centre, Kawazu Loop Bridge, Shimokitazawa, Kichijoji, Inokashira Park, Tokyo, Kawazu Seven Waterfalls, Fuji Five Lakes and Tsukishima. (The initial key list actually has nine non-accommodation names; retain all nine pending final usage trace.)
+The distinction is provisional: matching a hotel display name establishes a likely accommodation-map use, not proof of a direct renderer reference. Keep all 18 links as standalone records until the source UI/reference usage is traced.
+
+## 40. Current CI state and remaining audit work
+
+The latest successful workflow is [#48800713821](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48800713821). It ran the literal extractor, the existing 9 parser unit tests, date-keyed dashboard/guide comparison and uploaded all reports.
+
+Still required before schema approval:
+1. Human classification of dashboard-only timeline/note candidates into operationally essential, optional, editorially condensed and obsolete.
+2. Exact source-usage trace for the 18 map links and a final reconciliation of README's stated 231 map links vs 232 extracted keys.
+3. Record-level source locators and expanded JavaScript escape tests in the extractor.
+4. A semantic reconciliation of the guide's transport, accommodation and contact tables against the dashboard records.
+5. Review of the schema's open design decisions.
+
+No engine implementation or Seoul `trip.json` migration has started.
