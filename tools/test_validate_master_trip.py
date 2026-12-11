@@ -10,6 +10,8 @@ from tools.validate_master_trip import ROOT, SCHEMA_PATH, validate_semantics
 
 def sample():
     return {
+        "schema_version": "1.0",
+        "engine_version": "1.0.0",
         "trip": {"id":"test-trip","title":"Test","start_date":"2027-01-01","end_date":"2027-01-02","timezone":"Asia/Tokyo"},
         "presentation":{"clocks":[],"tags":[{"id":"bike","label":"Bike"}]},
         "phases":[{"id":"phase-a","label":"First","day_ids":["day-1","day-2"]}],
