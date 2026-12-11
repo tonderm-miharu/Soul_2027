@@ -1,6 +1,6 @@
 # Master Schema 1.0 — decision recommendations for review
 
-**Status:** Recommendations only; no decisions are approved and no implementation is authorized.  
+**Status:** Consolidated decision record; defaults are incorporated into `docs/MASTER_SCHEMA_PROPOSAL.md` as the Master Schema 1.0 design candidate.  
 **Basis:** Japan 2026 source audit and Seoul 2027 pilot migration map.
 
 | Open decision | Recommended default | Why this best fits both references |
