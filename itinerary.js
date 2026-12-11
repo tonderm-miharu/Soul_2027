@@ -402,6 +402,7 @@ async function updateClimate(manual = false) {
     const locations = [...new Map(missing.map(d => [d.coords.join(','), d.coords])).values()];
     const next = {...climates};
     let successful = 0;
+    let failed = 0;
     for (const coords of locations) {
         try {
             // The archive API requires a timezone for each coordinate in multi-location
@@ -446,10 +447,12 @@ async function updateClimate(manual = false) {
             });
             successful++;
         } catch (error) {
+            failed++;
             console.warn('Climate data failed for coordinates', coords, error);
         }
     }
     save('climate', next);
+    if (failed) weatherLoadError = true;
     if (!successful) throw new Error('No climate locations could be loaded');
 }
 async function updateForecast(manual = false) {
