@@ -119,6 +119,13 @@ class RendererTests(unittest.TestCase):
         self.assertIn("trip:'+cfg.trip_id+':weather:v1", rendered)
         self.assertIn("Forecast unavailable", rendered)
 
+    def test_dashboard_print_expands_then_restores_each_day_state(self):
+        self.assertIn('id="print-itinerary"', self.dashboard)
+        self.assertIn("window.addEventListener('beforeprint',preparePrint)", self.dashboard)
+        self.assertIn("window.addEventListener('afterprint',restoreAfterPrint)", self.dashboard)
+        self.assertIn("printSnapshot.forEach", self.dashboard)
+        self.assertIn("window.print()", self.dashboard)
+
     def test_user_text_is_html_escaped(self):
         hostile = self.dashboard.replace("Sample trip", "&lt;script&gt;")
         self.assertNotIn("<script>&lt;script&gt;</script>", hostile)
