@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Read-only extractor for literal Japan 2026 dashboard data."""
+import argparse, hashlib, json, re
+from pathlib import Path
+
+NAMES = ("TASKS", "POI_URLS", "DAYS", "LOCATIONS", "HOTEL_INFO", "DAY_TASKS", "DAY_NOTES", "CONTACTS")
+TOKEN = re.compile(r"""(?P<ws>\s+)|(?P<line>//[^\n]*)|(?P<block>/\*[\s\S]*?\*/)|(?P<string>'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(?P<number>-?(?:\d+\.\d+|\d+)(?:[eE][+-]?\d+)?)|(?P<ident>[A-Za-z_$][\w$]*)|(?P<punct>[{}\[\]:,])""")
+
+class ExtractError(Exception): pass
+
+def js_string(raw):
+    if raw[0] == '"': return json.loads(raw)
+    body = raw[1:-1].replace(r"\'", "'").replace(r"\/", "/")
+    return json.loads('"' + body.replace('"', r'\"') + '"')
+
+def lex(src):
+    pos = 0
+    while pos < len(src):
+        m = TOKEN.match(src, pos)
+        if not m: raise ExtractError("Unsupported syntax at offset %d: %r" % (pos, src[pos:pos+40]))
+        pos = m.end()
+        if m.lastgroup not in ("ws", "line", "block"): yield m.lastgroup, m.group()
+
+class Parser:
+    def __init__(self, src): self.t, self.i = list(lex(src)), 0
+    def peek(self): return self.t[self.i] if self.i < len(self.t) else (None, None)
+    def pop(self):
+        x = self.peek()
+        if x[0] is None: raise ExtractError("Unexpected end")
+        self.i += 1
+        return x
+    def expect(self, value):
+        _, raw = self.pop()
+        if raw != value: raise ExtractError("Expected %r, got %r" % (value, raw))
+    def value(self):
+        kind, raw = self.peek()
+        if raw == "{":
+            self.pop(); out = {}
+            while self.peek()[1] != "}":
+                kt, key = self.pop()
+                if kt == "string": key = js_string(key)
+                elif kt != "ident": raise ExtractError("Invalid object key")
+                self.expect(":")
+                if key in out: raise ExtractError("Duplicate key: " + key)
+                out[key] = self.value()
+                if self.peek()[1] == ",": self.pop()
+                elif self.peek()[1] != "}": raise ExtractError("Expected comma or }")
+            self.expect("}"); return out
+        if raw == "[":
+            self.pop(); out = []
+            while self.peek()[1] != "]":
+                out.append(self.value())
+                if self.peek()[1] == ",": self.pop()
+                elif self.peek()[1] != "]": raise ExtractError("Expected comma or ]")
+            self.expect("]"); return out
+        if kind == "string": self.pop(); return js_string(raw)
+        if kind == "number":
+            self.pop()
+            return float(raw) if any(c in raw for c in ".eE") else int(raw)
+        if kind == "ident":
+            self.pop()
+            if raw == "true": return True
+            if raw == "false": return False
+            if raw == "null": return None
+            raise ExtractError("Refusing non-literal expression: " + raw)
+        raise ExtractError("Unexpected token: " + str(raw))
+
+def extract(html, name):
+    hits = list(re.finditer(r"\bconst\s+" + re.escape(name) + r"\s*=\s*", html))
+    if len(hits) != 1: raise ExtractError("%s: expected one declaration, found %d" % (name, len(hits)))
+    start = hits[0].end()
+    i, stack, quote, esc, line, block = start, [], None, False, False, False
+    while i < len(html):
+        c = html[i]; n = html[i+1] if i+1 < len(html) else ""
+        if line:
+            if c == "\n": line = False
+        elif block:
+            if c == "*" and n == "/": block = False; i += 1
+        elif quote:
+            if esc: esc = False
+            elif c == "\\": esc = True
+            elif c == quote: quote = None
+        elif c in ("'", '"'): quote = c
+        elif c == "/" and n == "/": line = True; i += 1
+        elif c == "/" and n == "*": block = True; i += 1
+        elif c in "[{": stack.append("]" if c == "[" else "}")
+        elif c in "]}":
+            if not stack or stack.pop() != c: raise ExtractError(name + ": unbalanced delimiters")
+            if not stack: return Parser(html[start:i+1]).value()
+        i += 1
+    raise ExtractError(name + ": unterminated literal")
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("source", type=Path)
+    ap.add_argument("--out", type=Path, default=Path("migration/japan-2026"))
+    ap.add_argument("--expected-sha", default="4dc3211ab2a03691b71fa966e3a019b2fbc55f5a")
+    a = ap.parse_args()
+    raw = a.source.read_bytes(); html = raw.decode("utf-8"); sha = hashlib.sha1(raw).hexdigest()
+    data, errors = {}, []
+    if a.expected_sha and sha != a.expected_sha:
+        errors.append({"severity":"high","code":"SOURCE_SHA_MISMATCH","expected":a.expected_sha,"actual":sha})
+    for name in NAMES:
+        try: data[name] = extract(html, name)
+        except Exception as e: errors.append({"severity":"high","code":"EXTRACTION_FAILED","constant":name,"message":str(e)})
+    if "DAYS" in data:
+        ds = data["DAYS"]; nums = [x.get("day") for x in ds]; dates = [x.get("date") for x in ds]
+        checks = [("count_53",len(ds)==53,len(ds)),("unique_day_numbers",len(nums)==len(set(nums)),nums),
+                  ("day_numbers_1_to_53",sorted(nums)==list(range(1,54)),sorted(nums)),
+                  ("first_date",dates[:1]==["18.9.2026"],dates[:1]),("last_date",dates[-1:]==["9.11.2026"],dates[-1:])]
+        for label, ok, actual in checks:
+            if not ok: errors.append({"severity":"high","code":"VALIDATION_FAILED","check":label,"actual":actual})
+    for name, expected in (("TASKS",26),("CONTACTS",8)):
+        if name in data and len(data[name]) != expected:
+            errors.append({"severity":"medium","code":"COUNT_MISMATCH","constant":name,"expected":expected,"actual":len(data[name])})
+    if "DAYS" in data:
+        valid = {x.get("day") for x in data["DAYS"]}
+        for key in ("DAY_TASKS","HOTEL_INFO"):
+            if key in data:
+                orphan = sorted(set(data[key]) - valid)
+                if orphan: errors.append({"severity":"high","code":"ORPHAN_KEYS","constant":key,"keys":orphan})
+    report = {"source":{"filename":a.source.name,"sha1":sha,"expected_sha1":a.expected_sha},
+              "counts":{k:len(v) for k,v in data.items()},"data":data,"exceptions":errors}
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out/"japan-2026-extracted.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (a.out/"japan-2026-exceptions.json").write_text(json.dumps(errors,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps({"sha1":sha,"counts":report["counts"],"exceptions":len(errors)},ensure_ascii=False,indent=2))
+    if any(x["severity"]=="high" for x in errors): raise SystemExit(2)
+
+if __name__ == "__main__": main()
