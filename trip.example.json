@@ -1,0 +1,73 @@
+{
+  "title": "A weekend in the mountains",
+  "short_name": "Mountains",
+  "subtitle": "Sample trip · replace with your own itinerary",
+  "accent": "#a3263f",
+  "id": "sample-mountains",
+  "weather": false,
+  "clocks": [
+    {"label": "Mountains", "time_zone": "Europe/Vienna"},
+    {"label": "Home", "time_zone": "Europe/Prague"}
+  ],
+  "tasks": [
+    {"id": "train", "date": "2027-05-12", "text": "Check the train tickets", "priority": "high"},
+    {"id": "map", "text": "Download an offline map"}
+  ],
+  "transport": [{"date": "2027-05-14", "route": "City → mountain valley", "time": "Arrive at 16:20", "type": "Train"}],
+  "contacts": [{"name": "Tourist information", "detail": "Information desk by the main square (fictional)"}],
+  "highlights": ["Walking", "Scenic views", "Local food"],
+  "chapters": [
+    {
+      "title": "Arrival in the valley",
+      "label": "Valley",
+      "intro": "An easy start to the trip with a walk along the river.",
+      "days": [
+        {
+          "date": "2027-05-14",
+          "title": "Travel and an evening walk",
+          "location": "Mountain valley",
+          "subtitle": "Walk from the station to the town centre",
+          "hotel": {"name": "Sample guesthouse", "price": "65 EUR", "payment": "on-site", "meals": "Breakfast"},
+          "schedule": [
+            {"time": "16:20", "text": "Arrive by train", "type": "transport"},
+            {"time": "18:00", "text": "Walk along the river", "type": "sight"}
+          ],
+          "tasks": [{"id": "water", "text": "Buy water for tomorrow"}],
+          "notes": ["Check the timetable before leaving."]
+        }
+      ]
+    },
+    {
+      "title": "Ridge and return",
+      "label": "Ridge",
+      "days": [
+        {
+          "date": "2027-05-15",
+          "title": "Trip to the viewpoint",
+          "tags": ["bike"],
+          "hotel": "Sample guesthouse",
+          "places": [{"name": "Ridge viewpoint", "url": "https://mapy.com/"}],
+          "schedule": [
+            {"time": "09:00", "text": "Set off from the guesthouse"},
+            {"time": "12:30", "text": "Lunch along the way"}
+          ],
+          "notes": ["Pack water and a waterproof jacket."],
+          "links": [{"label": "Find the route on Mapy.com", "url": "https://mapy.com/"}]
+        },
+        {
+          "date": "2027-05-16",
+          "title": "A slow morning and the journey home",
+          "tags": ["car"],
+          "schedule": [{"time": "Morning", "text": "Breakfast and departure"}]
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "title": "Rainy-day plan",
+      "paragraphs": ["If it rains, skip the ridge and explore the town centre and local cafés."]
+    }
+  ],
+  "links": [{"label": "Look up transport connections", "url": "https://idos.cz/"}]
+}

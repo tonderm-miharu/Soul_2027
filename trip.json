@@ -1,0 +1,253 @@
+{
+  "title": "Seoul 2027",
+  "short_name": "Seoul",
+  "subtitle": "One week in Seoul · from Vienna · May 2027 (sample itinerary)",
+  "accent": "#1f4e8c",
+  "id": "seoul-2027",
+  "weather": true,
+  "clocks": [
+    {"label": "Seoul", "time_zone": "Asia/Seoul"},
+    {"label": "Vienna", "time_zone": "Europe/Vienna"}
+  ],
+  "highlights": ["Royal palaces", "Street food markets", "Han River by bike", "DMZ day trip", "Jjimjilbang spa"],
+  "tasks": [
+    {"id": "flights", "date": "2027-01-31", "text": "Book return flights Vienna ⇄ Seoul Incheon (direct or via a hub)", "priority": "high"},
+    {"id": "entry", "date": "2027-03-31", "text": "Check entry rules for your passport (K-ETA requirement / exemption)", "priority": "high"},
+    {"id": "hotel", "date": "2027-02-28", "text": "Book a hotel near Myeongdong or Euljiro (good subway access)", "priority": "high"},
+    {"id": "secret-garden", "date": "2027-04-20", "text": "Reserve the Changdeokgung Secret Garden tour (tickets open in advance, sell out)", "priority": "high"},
+    {"id": "dmz", "date": "2027-04-30", "text": "Book a DMZ tour (passport needed on the day)", "priority": "high"},
+    {"id": "esim", "text": "Buy an eSIM or rent a pocket Wi-Fi"},
+    {"id": "maps", "text": "Install Naver Map or KakaoMap — Google Maps has limited navigation in Korea"},
+    {"id": "adapter", "text": "Plug adapter: Korea uses type C/F, 220 V — EU plugs fit"}
+  ],
+  "transport": [
+    {"date": "2027-05-14", "route": "Vienna (VIE) → Seoul Incheon (ICN)", "time": "Evening departure, overnight flight", "type": "Flight"},
+    {"date": "2027-05-15", "route": "Incheon Airport → Seoul Station", "time": "AREX Express, approx. 45 min", "type": "Train", "url": "https://www.arex.or.kr/"},
+    {"date": "2027-05-19", "route": "Seoul → DMZ (Imjingak / Paju)", "time": "Tour bus, full day", "type": "Bus"},
+    {"date": "2027-05-22", "route": "Seoul Incheon (ICN) → Vienna (VIE)", "time": "Daytime flight, same-day arrival", "type": "Flight"}
+  ],
+  "contacts": [
+    {"name": "Korea Travel Hotline 1330", "detail": "24/7 tourist information and interpretation (dial 1330, +82-2-1330 from abroad)", "url": "https://english.visitkorea.or.kr/"},
+    {"name": "Emergency", "detail": "Police 112 · Fire & ambulance 119"},
+    {"name": "Sample hotel", "detail": "Fictional — replace with your own booking"}
+  ],
+  "chapters": [
+    {
+      "title": "Getting there",
+      "label": "Arrival",
+      "intro": "Overnight flight from Vienna, an easy first evening in central Seoul.",
+      "days": [
+        {
+          "date": "2027-05-14",
+          "title": "Flight from Vienna",
+          "location": "Vienna → Seoul",
+          "subtitle": "Overnight flight, Seoul is 7 hours ahead in May",
+          "tags": ["flight"],
+          "coords": [48.1103, 16.5697],
+          "schedule": [
+            {"time": "Afternoon", "text": "Travel to Vienna International Airport", "type": "transport"},
+            {"time": "Evening", "text": "Departure to Seoul Incheon", "type": "transport", "note": "Check the exact time on your ticket"}
+          ],
+          "tasks": [{"id": "d1-cash", "text": "Pack passport, card that works abroad and some KRW cash"}],
+          "notes": ["Sleep on the plane — you land in the afternoon local time."]
+        },
+        {
+          "date": "2027-05-15",
+          "title": "Arrival and Namsan Tower",
+          "location": "Myeongdong · Namsan",
+          "subtitle": "AREX to the city, evening views over Seoul",
+          "tags": ["flight"],
+          "coords": [37.5636, 126.9827],
+          "hotel": {"name": "Sample hotel Myeongdong", "price": "approx. 150 000 KRW / night", "payment": "on-site", "meals": "Breakfast", "note": "Fictional — replace with your booking"},
+          "schedule": [
+            {"time": "Afternoon", "text": "Land at Incheon, buy a T-money card at a convenience store", "type": "transport"},
+            {"time": "+45 min", "text": "AREX Express to Seoul Station, metro to Myeongdong", "type": "transport"},
+            {"time": "18:00", "text": "Street food stalls in Myeongdong", "type": "food"},
+            {"time": "20:00", "text": "Namsan cable car up to N Seoul Tower for the night view", "type": "sight"}
+          ],
+          "places": [
+            {"name": "Incheon International Airport", "coords": [37.4602, 126.4407]},
+            {"name": "Myeongdong street food", "coords": [37.5636, 126.9827]},
+            {"name": "N Seoul Tower", "coords": [37.5512, 126.9882]}
+          ],
+          "notes": ["Stay awake until evening to beat the jet lag."]
+        }
+      ]
+    },
+    {
+      "title": "Old Seoul",
+      "label": "Palaces",
+      "intro": "Joseon-era palaces, hanok alleys and the city's best traditional market.",
+      "days": [
+        {
+          "date": "2027-05-16",
+          "title": "Gyeongbokgung and Bukchon",
+          "location": "Jongno",
+          "subtitle": "The main royal palace and the hanok village",
+          "coords": [37.5796, 126.9770],
+          "hotel": "Sample hotel Myeongdong",
+          "schedule": [
+            {"time": "09:30", "text": "Gyeongbokgung Palace, rent a hanbok for free entry", "type": "sight"},
+            {"time": "10:00", "text": "Royal guard changing ceremony at Gwanghwamun", "type": "sight"},
+            {"time": "12:30", "text": "Lunch: samgyetang near Tosokchon", "type": "food"},
+            {"time": "14:30", "text": "Walk through Bukchon Hanok Village", "type": "sight", "note": "Residential area — keep quiet, visitor hours apply"},
+            {"time": "17:00", "text": "Insadong tea houses and Ssamziegil", "type": "sight"},
+            {"time": "19:00", "text": "Dinner in the lanes of Ikseon-dong", "type": "food"}
+          ],
+          "places": [
+            {"name": "Gyeongbokgung Palace", "coords": [37.5796, 126.9770]},
+            {"name": "Bukchon Hanok Village", "coords": [37.5826, 126.9831]},
+            {"name": "Insadong", "coords": [37.5740, 126.9850]},
+            {"name": "Ikseon-dong", "coords": [37.5743, 126.9897]}
+          ],
+          "notes": ["Gyeongbokgung is closed on Tuesdays."]
+        },
+        {
+          "date": "2027-05-17",
+          "title": "Markets and Dongdaemun",
+          "location": "Jongno · Dongdaemun",
+          "subtitle": "Gwangjang Market, Cheonggyecheon stream and DDP at night",
+          "coords": [37.5701, 126.9996],
+          "hotel": "Sample hotel Myeongdong",
+          "schedule": [
+            {"time": "10:00", "text": "Jongmyo Shrine (UNESCO)", "type": "sight", "note": "Weekdays mostly by guided tour — check the schedule"},
+            {"time": "12:00", "text": "Gwangjang Market: bindaetteok, mayak gimbap, yukhoe", "type": "food"},
+            {"time": "15:00", "text": "Walk along Cheonggyecheon stream", "type": "sight"},
+            {"time": "18:00", "text": "Dongdaemun Design Plaza (DDP) and the LED rose garden", "type": "sight"},
+            {"time": "20:00", "text": "Dinner: dakhanmari alley near Dongdaemun", "type": "food"}
+          ],
+          "places": [
+            {"name": "Jongmyo Shrine", "coords": [37.5744, 126.9940]},
+            {"name": "Gwangjang Market", "coords": [37.5701, 126.9996]},
+            {"name": "Cheonggyecheon", "coords": [37.5690, 126.9780]},
+            {"name": "Dongdaemun Design Plaza", "coords": [37.5665, 127.0092]}
+          ]
+        },
+        {
+          "date": "2027-05-18",
+          "title": "Secret Garden and Hongdae",
+          "location": "Changdeokgung · Hongdae",
+          "subtitle": "Palace garden in the morning, student district in the evening",
+          "coords": [37.5794, 126.9910],
+          "hotel": "Sample hotel Myeongdong",
+          "schedule": [
+            {"time": "10:00", "text": "Changdeokgung Palace and the Secret Garden (Huwon) tour", "type": "sight", "note": "Changdeokgung is closed on Mondays"},
+            {"time": "13:00", "text": "Lunch: naengmyeon cold noodles", "type": "food"},
+            {"time": "15:30", "text": "Gyeongui Line Forest Park and Yeonnam-dong cafés", "type": "sight"},
+            {"time": "19:00", "text": "Hongdae street performances and Korean fried chicken", "type": "food"}
+          ],
+          "places": [
+            {"name": "Changdeokgung Palace", "coords": [37.5794, 126.9910]},
+            {"name": "Gyeongui Line Forest Park", "coords": [37.5590, 126.9260]},
+            {"name": "Hongdae", "coords": [37.5563, 126.9220]}
+          ],
+          "links": [{"label": "Royal palaces — official information", "url": "https://english.visitkorea.or.kr/"}]
+        }
+      ]
+    },
+    {
+      "title": "Beyond the centre",
+      "label": "Explore",
+      "intro": "The border with North Korea, glossy Gangnam and the Han River.",
+      "days": [
+        {
+          "date": "2027-05-19",
+          "title": "DMZ day trip",
+          "location": "Paju · DMZ",
+          "subtitle": "Guided tour to the demilitarized zone",
+          "tags": ["meet"],
+          "coords": [37.8893, 126.7406],
+          "hotel": "Sample hotel Myeongdong",
+          "schedule": [
+            {"time": "07:30", "text": "Meet the tour group in central Seoul", "type": "transport"},
+            {"time": "09:00", "text": "Imjingak Park and the Bridge of Freedom", "type": "sight"},
+            {"time": "11:00", "text": "Third Infiltration Tunnel and Dora Observatory", "type": "sight"},
+            {"time": "16:00", "text": "Return to Seoul", "type": "transport"},
+            {"time": "19:00", "text": "Korean BBQ (samgyeopsal) in Euljiro", "type": "food"}
+          ],
+          "places": [{"name": "Imjingak Park", "coords": [37.8893, 126.7406]}],
+          "notes": ["Bring your passport — it is checked at the military checkpoint.", "Programme may change at short notice for security reasons."]
+        },
+        {
+          "date": "2027-05-20",
+          "title": "Gangnam and the Han River",
+          "location": "Gangnam · Jamsil · Banpo",
+          "subtitle": "Library, temple, skyscraper and a bike ride at sunset",
+          "tags": ["bike"],
+          "coords": [37.5100, 127.0600],
+          "hotel": "Sample hotel Myeongdong",
+          "schedule": [
+            {"time": "10:00", "text": "Bongeunsa Buddhist temple", "type": "sight"},
+            {"time": "11:30", "text": "Starfield Library at COEX Mall", "type": "sight"},
+            {"time": "14:00", "text": "Lotte World Tower — Seoul Sky observation deck", "type": "sight"},
+            {"time": "17:30", "text": "Rent a Ttareungyi public bike and ride along the Han River", "type": "sight"},
+            {"time": "20:00", "text": "Moonlight Rainbow Fountain at Banpo Bridge", "type": "sight", "note": "Seasonal show — check times"},
+            {"time": "21:00", "text": "Convenience-store ramyeon picnic in Hangang Park", "type": "food"}
+          ],
+          "places": [
+            {"name": "Bongeunsa Temple", "coords": [37.5145, 127.0573]},
+            {"name": "Starfield Library", "coords": [37.5100, 127.0600]},
+            {"name": "Lotte World Tower", "coords": [37.5126, 127.1025]},
+            {"name": "Banpo Bridge", "coords": [37.5113, 126.9960]}
+          ]
+        },
+        {
+          "date": "2027-05-21",
+          "title": "Bukhansan hike and jjimjilbang",
+          "location": "Bukhansan · Yongsan",
+          "subtitle": "Mountain views in the morning, Korean spa in the evening",
+          "tags": ["onsen"],
+          "coords": [37.6587, 126.9779],
+          "hotel": "Sample hotel Myeongdong",
+          "schedule": [
+            {"time": "08:00", "text": "Hike in Bukhansan National Park (Baegundae trail, 4–5 h)", "type": "sight", "note": "Or an easier walk along the Seoul City Wall"},
+            {"time": "14:00", "text": "Lunch: pajeon and makgeolli after the hike", "type": "food"},
+            {"time": "16:00", "text": "Last shopping in Namdaemun Market", "type": "sight"},
+            {"time": "18:00", "text": "Jjimjilbang: hot baths, sauna rooms and sikhye", "type": "sight"},
+            {"time": "20:30", "text": "Farewell dinner: hanu beef or Korean BBQ", "type": "food"}
+          ],
+          "places": [
+            {"name": "Bukhansan National Park", "coords": [37.6587, 126.9779]},
+            {"name": "Namdaemun Market", "coords": [37.5592, 126.9773]}
+          ],
+          "tasks": [{"id": "d8-checkin", "text": "Online check-in for the flight home"}]
+        }
+      ]
+    },
+    {
+      "title": "Back home",
+      "label": "Return",
+      "days": [
+        {
+          "date": "2027-05-22",
+          "title": "Flight back to Vienna",
+          "location": "Seoul → Vienna",
+          "subtitle": "Daytime flight, arrival the same evening",
+          "tags": ["flight"],
+          "coords": [37.4602, 126.4407],
+          "schedule": [
+            {"time": "Morning", "text": "Check out, AREX to Incheon Airport", "type": "transport"},
+            {"time": "Midday", "text": "Departure to Vienna", "type": "transport", "note": "Check the exact time on your ticket"},
+            {"time": "Evening", "text": "Arrive in Vienna", "type": "transport"}
+          ],
+          "notes": ["Claim the VAT refund at the airport kiosks before security if you shopped tax-free."]
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "title": "Getting around",
+      "paragraphs": ["A T-money card covers the subway, buses and even taxis and convenience stores. Top it up with cash at any station.", "The subway is fast, clean and signposted in English. Use Naver Map or KakaoMap for walking and transit directions."]
+    },
+    {
+      "title": "Eating out",
+      "paragraphs": ["Many restaurants serve dishes for a minimum of two people (BBQ, dakhanmari). Tipping is not expected.", "Side dishes (banchan) are free and refilled on request."]
+    }
+  ],
+  "links": [
+    {"label": "VisitKorea — official tourism site", "url": "https://english.visitkorea.or.kr/"},
+    {"label": "Incheon Airport", "url": "https://www.airport.kr/ap/en/index.do"},
+    {"label": "Naver Map", "url": "https://map.naver.com/"}
+  ]
+}

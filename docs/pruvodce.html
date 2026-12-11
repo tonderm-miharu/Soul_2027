@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1f4e8c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Seoul">
+    <title>Seoul 2027</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon-192.png?v=7b8e03974e55" sizes="192x192" type="image/png">
+    <link rel="apple-touch-icon" href="./icon-180.png?v=7b8e03974e55" sizes="180x180">
+    <style>
+    :root {
+    --accent: #a3263f;
+    --ink: #242124;
+    --paper: #fffdf9;
+    --wash: #f1ede6;
+    --line: #ddd4c9;
+    --muted: #625855;
+    --dark: #242124;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --gutter: clamp(16px, 4.5vw, 52px);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(5rem + env(safe-area-inset-top, 0px)); }
+body { margin: 0; color: var(--ink); background: var(--wash); font: 1rem/1.55 var(--sans); overflow-wrap: anywhere; }
+main { max-width: 980px; margin: 24px auto 0; background: var(--paper); }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.1; }
+h2 { font-size: clamp(2rem, 4.6vw, 3.6rem); font-weight: normal; }
+a { color: inherit; text-underline-offset: .19em; }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.skip { position: absolute; top: -6rem; left: 16px; }
+.skip:focus { top: 12px; z-index: 3; background: white; padding: 10px; }
+.toolbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(4px + env(safe-area-inset-top, 0px)) max(16px, var(--gutter), env(safe-area-inset-right, 0px)) 4px max(16px, var(--gutter), env(safe-area-inset-left, 0px)); background: var(--dark); color: #fff; }
+.toolbar a, .toolbar button { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 9px; color: inherit; }
+.toolbar .wordmark { min-width: 0; font-weight: 750; text-decoration: none; display: block; line-height: 36px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toolbar-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.toolbar button { background: transparent; border: 1px solid #ffffff60; border-radius: 6px; cursor: pointer; font: inherit; }
+.cover { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; min-height: min(68vh, 610px); padding: clamp(44px, 8vw, 94px) var(--gutter); border: 3px solid var(--accent); text-align: center; }
+.cover-corner { position: absolute; width: clamp(22px, 6vw, 65px); height: clamp(22px, 6vw, 65px); border: 1px solid var(--accent); }
+.tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; }
+.tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; }
+.bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; }
+.br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; }
+.cover-mark { border-radius: 14px; margin-bottom: 7px; }
+.eyebrow { font-size: .76rem; letter-spacing: .17em; text-transform: uppercase; font-weight: 750; }
+.cover h1 { font-size: clamp(2.65rem, 9vw, 6rem); font-weight: normal; color: var(--accent); max-width: 100%; }
+.cover-subtitle { font-family: var(--serif); font-size: clamp(1.1rem, 2.8vw, 1.55rem); color: var(--muted); }
+.cover-rule { width: 76px; border-top: 2px solid var(--accent); margin: 6px 0; }
+.cover-meta span { display: block; }
+.cover-meta strong { display: block; font-size: .9em; margin-top: 5px; }
+.highlights { display: flex; flex-wrap: wrap; justify-content: center; list-style: none; gap: 8px; padding: 0; }
+.highlights li { padding: 3px 10px; border: 1px solid var(--line); border-radius: 20px; font-size: .82em; }
+.toc-page { color: #fff; background: var(--dark); }
+.toc-page, .supplement { padding: clamp(28px, 5vw, 52px) var(--gutter); }
+.toc-page h2, .supplement h2 { margin: 6px 0 16px; }
+.toc-list, .toc-days { list-style: none; padding: 0; }
+.toc-list > li { border-top: 1px solid #ffffff40; }
+.toc-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 6px 0; }
+.toc-list > li > a { font-weight: 650; }
+.toc-list small { color: #e1d8d1; }
+.toc-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; padding: 0 0 8px 14px; }
+.toc-days a { justify-content: start; }
+.chapter-header { color: var(--chapter-ink, #fff); background: var(--chapter); padding: clamp(25px, 5vw, 48px) var(--gutter); }
+.chapter-header h2 { margin: 8px 0; }
+.chapter-content { padding: clamp(20px, 4vw, 36px) var(--gutter); }
+.chapter-intro { color: var(--muted); max-width: 65ch; margin-bottom: 20px; }
+.day-card { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 18px; }
+.day-card:last-child { margin-bottom: 0; }
+.day-header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; padding: 15px 18px; background: var(--dark); color: white; border-radius: 7px 7px 0 0; }
+.day-date { min-width: 5rem; border-right: 1px solid #ffffff50; padding-right: 12px; text-align: center; }
+.day-date strong { display: block; font: normal 1.75rem/1.1 var(--serif); }
+.day-date small, .day-subtitle { color: #e1d8d1; }
+.day-header h3 { font-size: clamp(1.35rem, 3.5vw, 2rem); font-weight: normal; }
+.day-subtitle { margin-top: 4px; font-size: .93em; }
+.day-body { padding: 16px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 18px; }
+.day-body h4 { margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); color: var(--accent); font-size: .79rem; letter-spacing: .1em; text-transform: uppercase; }
+.timeline, .link-list { list-style: none; padding: 0; }
+.timeline li { display: grid; grid-template-columns: minmax(5.25em, auto) minmax(0, 1fr); gap: 8px; padding: 4px 0; }
+.timeline .time { font-size: .85em; font-variant-numeric: tabular-nums; color: var(--muted); }
+.notes { padding-left: 1.15em; }
+.link-list a { display: inline-flex; align-items: center; min-height: 44px; }
+.supplement { border-top: 1px solid var(--line); }
+.feature { max-width: 65ch; margin: 20px 0; border-left: 3px solid var(--accent); padding-left: 16px; }
+.feature h3 { font-size: 1.55rem; margin-bottom: 8px; }
+.feature p + p { margin-top: .8em; }
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; max-width: 980px; margin: 0 auto; padding: 16px var(--gutter) calc(16px + env(safe-area-inset-bottom, 0px)); color: var(--muted); }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; }
+@media screen {
+    body {
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+    }
+    .toolbar {
+        margin-left: calc(0px - env(safe-area-inset-left, 0px));
+        margin-right: calc(0px - env(safe-area-inset-right, 0px));
+    }
+}
+@media screen and (max-width: 640px) {
+    main { margin-top: 0; }
+    .toc-days, .day-body { grid-template-columns: minmax(0, 1fr); }
+    .day-header { padding: 12px; gap: 10px; }
+    .day-date { min-width: 0; padding-right: 8px; }
+    .day-body { padding: 14px 12px; }
+}
+@page { size: A4; margin: 13mm; }
+@media print {
+    html { scroll-padding-top: 0; }
+    body { font-size: 10pt; background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    main { max-width: none; margin: 0; }
+    .toolbar, .skip, .footer { display: none; }
+    .cover { min-height: 250mm; break-after: page; }
+    .cover h1 { font-size: 46pt; }
+    .toc-page, .chapter-header { padding: 7mm; }
+    .supplement { padding: 4mm 7mm; }
+    .supplement h2 { font-size: 18pt; margin: 0 0 2mm; }
+    .feature { margin: 3mm 0 0; }
+    .feature h3 { font-size: 13pt; margin-bottom: 1.5mm; }
+    .toc-page { break-after: page; }
+    .toc-list a, .link-list a { min-height: 0; }
+    .toc-days { display: block; padding-bottom: 2mm; }
+    .chapter + .chapter { break-before: page; }
+    .chapter-header, .day-header, .toc-list a, .timeline li, .link-list li, .supplement, .feature { break-inside: avoid; }
+    .chapter-header, .day-header, h2, h3, h4 { break-after: avoid; }
+    .chapter-content { padding: 5mm 0; }
+    .day-card { break-inside: avoid; }
+    .day-body { display: block; padding: 3mm 4mm; }
+    .day-body section + section { margin-top: 3mm; }
+    .day-body p, .day-body li, .feature p { orphans: 2; widows: 2; }
+}
+
+:root { --accent: #1f4e8c; }
+    </style>
+</head>
+<body>
+    <a class="skip" href="#obsah">Skip to contents</a>
+    <nav class="toolbar" aria-label="Quick links">
+        <a class="wordmark" href="#nahoru">Seoul</a>
+        <div class="toolbar-actions">
+            <a href="#obsah">Contents</a>
+            <button type="button" id="print">Print / PDF</button>
+        </div>
+    </nav>
+    <main id="nahoru">
+        <header class="cover">
+            <span aria-hidden="true" class="cover-corner tl"></span><span aria-hidden="true" class="cover-corner tr"></span>
+            <span aria-hidden="true" class="cover-corner bl"></span><span aria-hidden="true" class="cover-corner br"></span>
+            <img class="cover-mark" src="data:image/png;base64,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" width="64" height="64" alt="">
+            <p class="eyebrow">Travel guide</p>
+            <h1>Seoul 2027</h1>
+            <p class="cover-subtitle">One week in Seoul · from Vienna · May 2027 (sample itinerary)</p>
+            <div class="cover-rule" aria-hidden="true"></div>
+            <p class="cover-meta"><span>14 May – 22 May 2027</span><strong>Days planned: 9</strong></p>
+            <ul class="highlights"><li>Royal palaces</li><li>Street food markets</li><li>Han River by bike</li><li>DMZ day trip</li><li>Jjimjilbang spa</li></ul>
+        </header>
+        <nav class="toc-page" id="obsah" aria-labelledby="toc-title">
+            <p class="eyebrow">Quick navigation</p>
+            <h2 id="toc-title">Contents</h2>
+            <ol class="toc-list"><li><a href="#kapitola-1"><span>Getting there</span><small>14 May – 15 May 2027</small></a><ul class="toc-days"><li><a href="#den-1"><small>14 May</small> Flight from Vienna</a></li><li><a href="#den-2"><small>15 May</small> Arrival and Namsan Tower</a></li></ul></li><li><a href="#kapitola-2"><span>Old Seoul</span><small>16 May – 18 May 2027</small></a><ul class="toc-days"><li><a href="#den-3"><small>16 May</small> Gyeongbokgung and Bukchon</a></li><li><a href="#den-4"><small>17 May</small> Markets and Dongdaemun</a></li><li><a href="#den-5"><small>18 May</small> Secret Garden and Hongdae</a></li></ul></li><li><a href="#kapitola-3"><span>Beyond the centre</span><small>19 May – 21 May 2027</small></a><ul class="toc-days"><li><a href="#den-6"><small>19 May</small> DMZ day trip</a></li><li><a href="#den-7"><small>20 May</small> Gangnam and the Han River</a></li><li><a href="#den-8"><small>21 May</small> Bukhansan hike and jjimjilbang</a></li></ul></li><li><a href="#kapitola-4"><span>Back home</span><small>22 May 2027</small></a><ul class="toc-days"><li><a href="#den-9"><small>22 May</small> Flight back to Vienna</a></li></ul></li><li><a href="#tipy">Travel tips</a></li><li><a href="#odkazy">Useful links</a></li></ol>
+        </nav>
+        <section class="chapter" id="kapitola-1">
+        <header class="chapter-header" style="--chapter:#f59e0b;--chapter-ink:#000">
+            <p class="eyebrow">Stage 01</p><h2>Getting there</h2><p>14 May – 15 May 2027</p>
+        </header>
+        <div class="chapter-content"><p class="chapter-intro">Overnight flight from Vienna, an easy first evening in central Seoul.</p><article class="day-card" id="den-1">
+        <header class="day-header">
+            <time class="day-date" datetime="2027-05-14"><strong>14 May</strong><small>Friday</small></time>
+            <div><h3>Flight from Vienna</h3><p class="day-subtitle">Overnight flight, Seoul is 7 hours ahead in May</p></div>
+        </header><div class="day-body"><section><h4>Schedule</h4><ol class="timeline"><li><span class="time">Afternoon</span><span>Travel to Vienna International Airport</span></li><li><span class="time">Evening</span><span>Departure to Seoul Incheon</span></li></ol></section><section><h4>Notes</h4><ul class="notes"><li>Sleep on the plane — you land in the afternoon local time.</li></ul></section></div>
+    </article><article class="day-card" id="den-2">
+        <header class="day-header">
+            <time class="day-date" datetime="2027-05-15"><strong>15 May</strong><small>Saturday</small></time>
+            <div><h3>Arrival and Namsan Tower</h3><p class="day-subtitle">AREX to the city, evening views over Seoul</p></div>
+        </header><div class="day-body"><section><h4>Schedule</h4><ol class="timeline"><li><span class="time">Afternoon</span><span>Land at Incheon, buy a T-money card at a convenience store</span></li><li><span class="time">+45 min</span><span>AREX Express to Seoul Station, metro to Myeongdong</span></li><li><span class="time">18:00</span><span>Street food stalls in Myeongdong</span></li><li><span class="time">20:00</span><span>Namsan cable car up to N Seoul Tower for the night view</span></li></ol></section><section><h4>Accommodation</h4><p>Sample hotel Myeongdong</p></section><section><h4>Notes</h4><ul class="notes"><li>Stay awake until evening to beat the jet lag.</li></ul></section></div>
+    </article></div>
+    </section>
+<section class="chapter" id="kapitola-2">
+        <header class="chapter-header" style="--chapter:#8b5cf6;--chapter-ink:#000">
+            <p class="eyebrow">Stage 02</p><h2>Old Seoul</h2><p>16 May – 18 May 2027</p>
+        </header>
+        <div class="chapter-content"><p class="chapter-intro">Joseon-era palaces, hanok alleys and the city&#x27;s best traditional market.</p><article class="day-card" id="den-3">
+        <header class="day-header">
+            <time class="day-date" datetime="2027-05-16"><strong>16 May</strong><small>Sunday</small></time>
+            <div><h3>Gyeongbokgung and Bukchon</h3><p class="day-subtitle">The main royal palace and the hanok village</p></div>
+        </header><div class="day-body"><section><h4>Schedule</h4><ol class="timeline"><li><span class="time">09:30</span><span>Gyeongbokgung Palace, rent a hanbok for free entry</span></li><li><span class="time">10:00</span><span>Royal guard changing ceremony at Gwanghwamun</span></li><li><span class="time">12:30</span><span>Lunch: samgyetang near Tosokchon</span></li><li><span class="time">14:30</span><span>Walk through Bukchon Hanok Village</span></li><li><span class="time">17:00</span><span>Insadong tea houses and Ssamziegil</span></li><li><span class="time">19:00</span><span>Dinner in the lanes of Ikseon-dong</span></li></ol></section><section><h4>Accommodation</h4><p>Sample hotel Myeongdong</p></section><section><h4>Notes</h4><ul class="notes"><li>Gyeongbokgung is closed on Tuesdays.</li></ul></section></div>
+    </article><article class="day-card" id="den-4">
+        <header class="day-header">
+            <time class="day-date" datetime="2027-05-17"><strong>17 May</strong><small>Monday</small></time>
+            <div><h3>Markets and Dongdaemun</h3><p class="day-subtitle">Gwangjang Market, Cheonggyecheon stream and DDP at night</p></div>
+        </header><div class="day-body"><section><h4>Schedule</h4><ol class="timeline"><li><span class="time">10:00</span><span>Jongmyo Shrine (UNESCO)</span></li><li><span class="time">12:00</span><span>Gwangjang Market: bindaetteok, mayak gimbap, yukhoe</span></li><li><span class="time">15:00</span><span>Walk along Cheonggyecheon stream</span></li><li><span class="time">18:00</span><span>Dongdaemun Design Plaza (DDP) and the LED rose garden</span></li><li><span class="time">20:00</span><span>Dinner: dakhanmari alley near Dongdaemun</span></li></ol></section><section><h4>Accommodation</h4><p>Sample hotel Myeongdong</p></section></div>
+    </article><article class="day-card" id="den-5">
+        <header class="day-header">
+            <time class="day-date" datetime="2027-05-18"><strong>18 May</strong><small>Tuesday</small></time>
+            <div><h3>Secret Garden and Hongdae</h3><p class="day-subtitle">Palace garden in the morning, student district in the evening</p></div>
+        </header><div class="day-body"><section><h4>Schedule</h4><ol class="timeline"><li><span class="time">10:00</span><span>Changdeokgung Palace and the Secret Garden (Huwon) tour</span></li><li><span class="time">13:00</span><span>Lunch: naengmyeon cold noodles</span></li><li><span class="time">15:30</span><span>Gyeongui Line Forest Park and Yeonnam-dong cafés</span></li><li><span class="time">19:00</span><span>Hongdae street performances and Korean fried chicken</span></li></ol></section><section><h4>Accommodation</h4><p>Sample hotel Myeongdong</p></section><section><h4>Links</h4><ul class="link-list"><li><a href="https://english.visitkorea.or.kr/">Royal palaces — official information</a></li></ul></section></div>
+    </article></div>
+    </section>
+<section class="chapter" id="kapitola-3">
+        <header class="chapter-header" style="--chapter:#06b6d4;--chapter-ink:#000">
+            <p class="eyebrow">Stage 03</p><h2>Beyond the centre</h2><p>19 May – 21 May 2027</p>
+        </header>
+        <div class="chapter-content"><p class="chapter-intro">The border with North Korea, glossy Gangnam and the Han River.</p><article class="day-card" id="den-6">
+        <header class="day-header">
+            <time class="day-date" datetime="2027-05-19"><strong>19 May</strong><small>Wednesday</small></time>
+            <div><h3>DMZ day trip</h3><p class="day-subtitle">Guided tour to the demilitarized zone</p></div>
+        </header><div class="day-body"><section><h4>Schedule</h4><ol class="timeline"><li><span class="time">07:30</span><span>Meet the tour group in central Seoul</span></li><li><span class="time">09:00</span><span>Imjingak Park and the Bridge of Freedom</span></li><li><span class="time">11:00</span><span>Third Infiltration Tunnel and Dora Observatory</span></li><li><span class="time">16:00</span><span>Return to Seoul</span></li><li><span class="time">19:00</span><span>Korean BBQ (samgyeopsal) in Euljiro</span></li></ol></section><section><h4>Accommodation</h4><p>Sample hotel Myeongdong</p></section><section><h4>Notes</h4><ul class="notes"><li>Bring your passport — it is checked at the military checkpoint.</li><li>Programme may change at short notice for security reasons.</li></ul></section></div>
+    </article><article class="day-card" id="den-7">
+        <header class="day-header">
+            <time class="day-date" datetime="2027-05-20"><strong>20 May</strong><small>Thursday</small></time>
+            <div><h3>Gangnam and the Han River</h3><p class="day-subtitle">Library, temple, skyscraper and a bike ride at sunset</p></div>
+        </header><div class="day-body"><section><h4>Schedule</h4><ol class="timeline"><li><span class="time">10:00</span><span>Bongeunsa Buddhist temple</span></li><li><span class="time">11:30</span><span>Starfield Library at COEX Mall</span></li><li><span class="time">14:00</span><span>Lotte World Tower — Seoul Sky observation deck</span></li><li><span class="time">17:30</span><span>Rent a Ttareungyi public bike and ride along the Han River</span></li><li><span class="time">20:00</span><span>Moonlight Rainbow Fountain at Banpo Bridge</span></li><li><span class="time">21:00</span><span>Convenience-store ramyeon picnic in Hangang Park</span></li></ol></section><section><h4>Accommodation</h4><p>Sample hotel Myeongdong</p></section></div>
+    </article><article class="day-card" id="den-8">
+        <header class="day-header">
+            <time class="day-date" datetime="2027-05-21"><strong>21 May</strong><small>Friday</small></time>
+            <div><h3>Bukhansan hike and jjimjilbang</h3><p class="day-subtitle">Mountain views in the morning, Korean spa in the evening</p></div>
+        </header><div class="day-body"><section><h4>Schedule</h4><ol class="timeline"><li><span class="time">08:00</span><span>Hike in Bukhansan National Park (Baegundae trail, 4–5 h)</span></li><li><span class="time">14:00</span><span>Lunch: pajeon and makgeolli after the hike</span></li><li><span class="time">16:00</span><span>Last shopping in Namdaemun Market</span></li><li><span class="time">18:00</span><span>Jjimjilbang: hot baths, sauna rooms and sikhye</span></li><li><span class="time">20:30</span><span>Farewell dinner: hanu beef or Korean BBQ</span></li></ol></section><section><h4>Accommodation</h4><p>Sample hotel Myeongdong</p></section></div>
+    </article></div>
+    </section>
+<section class="chapter" id="kapitola-4">
+        <header class="chapter-header" style="--chapter:#ec4899;--chapter-ink:#000">
+            <p class="eyebrow">Stage 04</p><h2>Back home</h2><p>22 May 2027</p>
+        </header>
+        <div class="chapter-content"><article class="day-card" id="den-9">
+        <header class="day-header">
+            <time class="day-date" datetime="2027-05-22"><strong>22 May</strong><small>Saturday</small></time>
+            <div><h3>Flight back to Vienna</h3><p class="day-subtitle">Daytime flight, arrival the same evening</p></div>
+        </header><div class="day-body"><section><h4>Schedule</h4><ol class="timeline"><li><span class="time">Morning</span><span>Check out, AREX to Incheon Airport</span></li><li><span class="time">Midday</span><span>Departure to Vienna</span></li><li><span class="time">Evening</span><span>Arrive in Vienna</span></li></ol></section><section><h4>Notes</h4><ul class="notes"><li>Claim the VAT refund at the airport kiosks before security if you shopped tax-free.</li></ul></section></div>
+    </article></div>
+    </section>
+        <section class="supplement" id="tipy"><h2>Travel tips</h2><article class="feature"><h3>Getting around</h3><p>A T-money card covers the subway, buses and even taxis and convenience stores. Top it up with cash at any station.</p><p>The subway is fast, clean and signposted in English. Use Naver Map or KakaoMap for walking and transit directions.</p></article><article class="feature"><h3>Eating out</h3><p>Many restaurants serve dishes for a minimum of two people (BBQ, dakhanmari). Tipping is not expected.</p><p>Side dishes (banchan) are free and refilled on request.</p></article></section>
+        <section class="supplement" id="odkazy"><h2>Useful links</h2><ul class="link-list"><li><a href="https://english.visitkorea.or.kr/">VisitKorea — official tourism site</a></li><li><a href="https://www.airport.kr/ap/en/index.do">Incheon Airport</a></li><li><a href="https://map.naver.com/">Naver Map</a></li></ul></section>
+    </main>
+    <footer class="footer"><a href="#nahoru">Back to top ↑</a><small id="offline-status" aria-live="polite"></small></footer>
+    <script>
+    document.querySelector('#print').addEventListener('click', () => window.print());
+    if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+        const status = document.querySelector('#offline-status');
+        const workerURL = new URL('./sw.js', location.href).href;
+        const reportReady = () => {
+            if (navigator.serviceWorker.controller?.scriptURL === workerURL) {
+                status.textContent = 'Ready to use offline.';
+            }
+        };
+        navigator.serviceWorker.addEventListener('controllerchange', reportReady);
+        navigator.serviceWorker.register('./sw.js').then(reportReady).catch(error => {
+            status.textContent = 'Offline setup failed. Reload the page while online to try again.';
+            console.warn('Service worker:', error);
+        });
+    }
+    </script>
+</body>
+</html>
