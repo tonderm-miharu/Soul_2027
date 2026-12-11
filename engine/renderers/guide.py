@@ -1,4 +1,4 @@
-"""Initial data-driven A4 editorial guide renderer."""
+"""Data-driven A4 editorial guide renderer."""
 from __future__ import annotations
 
 import html
@@ -9,11 +9,38 @@ def _e(value: Any) -> str:
     return html.escape("" if value is None else str(value), quote=True)
 
 
+def _render_blocks(blocks: list[dict[str, Any]]) -> str:
+    rendered = []
+    for block in blocks:
+        kind = block.get("type", "paragraph")
+        text = _e(block.get("text", ""))
+        if kind == "heading":
+            level = min(4, max(2, int(block.get("level", 2))))
+            rendered.append(f'<h{level}>{text}</h{level}>')
+        elif kind == "quote":
+            rendered.append(f'<blockquote><p>{text}</p><cite>{_e(block.get("attribution", ""))}</cite></blockquote>')
+        elif kind == "list":
+            rendered.append('<ul>' + "".join(f'<li>{_e(item)}</li>' for item in block.get("items", [])) + '</ul>')
+        elif kind == "callout":
+            rendered.append(
+                f'<aside class="callout callout-{_e(block.get("kind", "info"))}">'
+                f'<strong>{_e(block.get("title", ""))}</strong><p>{text}</p></aside>'
+            )
+        elif kind == "table":
+            rows = block.get("rows", [])
+            rendered.append('<table>' + "".join(
+                '<tr>' + "".join(f'<td>{_e(cell)}</td>' for cell in row) + '</tr>'
+                for row in rows
+            ) + '</table>')
+        else:
+            rendered.append(f'<p>{text}</p>')
+    return "".join(rendered)
+
+
 def render_guide(context: dict[str, Any]) -> str:
     trip = context["trip"]
-    guide = context
-    regions = guide.get("regions", [])
-    days = guide.get("days", [])
+    regions = context.get("regions", [])
+    days = context.get("days", [])
     by_id = {day["id"]: day for day in days}
     chapters = []
     for region in regions:
@@ -37,23 +64,61 @@ def render_guide(context: dict[str, Any]) -> str:
                 f'<h3>{_e(day.get("title", ""))}</h3><ul>{timeline}{notes}</ul></div></article>'
             )
         chapters.append(
-            f'<section class="chapter"><p class="eyebrow">REGION</p><h2>{_e(region.get("title", region.get("id", "")))}</h2>'
+            f'<section class="chapter" id="{_e(region.get("id"))}"><p class="eyebrow">REGION</p>'
+            f'<h2>{_e(region.get("title", region.get("id", "")))}</h2>'
             f'{("<p>"+_e(region.get("intro", ""))+"</p>") if region.get("intro") else ""}'
-            f'{"".join(cards)}</section>'
+            f'{_render_blocks(region.get("callouts", []))}{"".join(cards)}</section>'
         )
-    cover = guide.get("cover", {})
+
+    cover = context.get("cover", {})
     title = _e(cover.get("title", trip.get("title", "Travel guide")))
     local_title = _e(cover.get("title_local", ""))
     subtitle = _e(cover.get("subtitle", trip.get("subtitle", "")))
-    overview = guide.get("overview", {})
+    overview = context.get("overview", {})
     highlights = overview.get("highlights", [])
+    statistics = overview.get("statistics", [])
+    stats_html = "".join(
+        f'<div class="stat"><strong>{_e(item.get("value", ""))}</strong><span>{_e(item.get("label", ""))}</span></div>'
+        for item in statistics
+    )
+    features = "".join(
+        f'<section class="feature" id="{_e(item.get("id"))}"><p class="eyebrow">{_e(item.get("category", "FEATURE"))}</p>'
+        f'<h2>{_e(item.get("title", ""))}</h2><p class="lead">{_e(item.get("lead", ""))}</p>'
+        f'<p class="subtitle">{_e(item.get("subtitle", ""))}</p>{_render_blocks(item.get("blocks", []))}</section>'
+        for item in context.get("features", [])
+    )
+    toc_sections = context.get("toc", {}).get("sections", [])
+    toc = ""
+    if toc_sections:
+        toc = '<section class="chapter toc" id="contents"><p class="eyebrow">CONTENTS</p><h2>Contents</h2><ol>' + "".join(
+            f'<li><a href="#{_e(item.get("target_id", ""))}">{_e(item.get("label", ""))}</a>'
+            f'<span>{_e(item.get("page", ""))}</span></li>'
+            for item in toc_sections
+        ) + '</ol></section>'
+    hotel_sections = "".join(
+        f'<section class="chapter" id="{_e(item.get("id"))}"><p class="eyebrow">STAY</p>'
+        f'<h2>{_e(item.get("title", ""))}</h2>{_render_blocks(item.get("blocks", []))}</section>'
+        for item in context.get("hotel_spotlights", [])
+    )
+    reference_sections = "".join(
+        f'<section class="chapter" id="{_e(item.get("id"))}"><p class="eyebrow">REFERENCE</p>'
+        f'<h2>{_e(item.get("title", ""))}</h2><p>{_e(item.get("intro", ""))}</p>'
+        f'{_render_blocks(item.get("blocks", []))}</section>'
+        for item in context.get("reference_sections", [])
+    )
+    back = context.get("back_cover", {})
+    back_cover = ""
+    if back.get("quote") or back.get("closing_mark"):
+        back_cover = (
+            f'<section class="back-cover"><blockquote>{_e(back.get("quote", ""))}</blockquote>'
+            f'<p>{_e(back.get("attribution", ""))}</p><strong>{_e(back.get("closing_mark", ""))}</strong></section>'
+        )
+    intro = _e(overview.get("intro", ""))
     return f"""<!doctype html><html lang="{_e(trip.get("language", "en"))}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · Travel guide</title><style>
 @page{{size:A4;margin:10mm}}*{{box-sizing:border-box}}body{{margin:0;color:#242424;background:#eee;font:9pt/1.55 Inter,Arial,sans-serif}}
 main{{max-width:210mm;margin:auto;background:#fff;padding:18mm 17mm}}.cover{{min-height:255mm;display:flex;flex-direction:column;justify-content:center;page-break-after:always;border-bottom:2px solid #222}}
-.jp{{font:24pt Georgia,serif;letter-spacing:.15em;color:#777}}h1{{font:36pt Georgia,serif;line-height:1.1;margin:16mm 0 5mm}}.subtitle{{font-size:12pt;color:#777}}.eyebrow{{font-size:7pt;letter-spacing:.2em;color:#8a6d4b}}.chapter{{page-break-before:always}}h2{{font:25pt Georgia,serif;margin:0 0 12mm}}.day{{display:grid;grid-template-columns:14mm 1fr;gap:5mm;padding:5mm 0;border-top:1px solid #ddd;break-inside:avoid}}.day-no{{font:20pt Georgia,serif;color:#9b7652}}.date{{font-size:7pt;letter-spacing:.1em;color:#777;text-transform:uppercase;margin:0}}h3{{font-size:12pt;margin:1mm 0 2mm}}ul{{margin:2mm 0;padding-left:5mm}}li{{margin:1mm 0}}.highlights{{display:flex;gap:8mm;flex-wrap:wrap;margin-top:12mm;color:#6b5b4b}}footer{{margin-top:15mm;font-size:7pt;color:#888}}
+.jp{{font:24pt Georgia,serif;letter-spacing:.15em;color:#777}}h1{{font:36pt Georgia,serif;line-height:1.1;margin:16mm 0 5mm}}.subtitle{{font-size:12pt;color:#777}}.eyebrow{{font-size:7pt;letter-spacing:.2em;color:#8a6d4b}}.chapter,.feature{{page-break-before:always}}h2{{font:25pt Georgia,serif;margin:0 0 12mm}}.day{{display:grid;grid-template-columns:14mm 1fr;gap:5mm;padding:5mm 0;border-top:1px solid #ddd;break-inside:avoid}}.day-no{{font:20pt Georgia,serif;color:#9b7652}}.date{{font-size:7pt;letter-spacing:.1em;color:#777;text-transform:uppercase;margin:0}}h3{{font-size:12pt;margin:1mm 0 2mm}}ul{{margin:2mm 0;padding-left:5mm}}li{{margin:1mm 0}}.highlights{{display:flex;gap:8mm;flex-wrap:wrap;margin-top:12mm;color:#6b5b4b}}.stat{{display:inline-grid;margin:5mm 8mm 0 0}}.stat strong{{font:20pt Georgia,serif}}.stat span{{font-size:7pt;color:#777}}.lead{{font-size:13pt}}.callout{{padding:5mm;border-left:3px solid #9b7652;background:#f5f1eb;margin:5mm 0}}blockquote{{font:italic 15pt Georgia,serif;color:#65533f}}cite{{font-size:8pt}}table{{border-collapse:collapse;width:100%}}td{{border:1px solid #ddd;padding:2mm}}.toc li{{display:flex;justify-content:space-between;border-bottom:1px dotted #bbb;padding:3mm 0}}.toc a{{color:inherit;text-decoration:none}}.back-cover{{min-height:220mm;display:flex;flex-direction:column;justify-content:center;text-align:center;page-break-before:always}}footer{{margin-top:15mm;font-size:7pt;color:#888}}
 @media screen{{main{{box-shadow:0 3px 25px #0002;margin:20px auto}}}}@media print{{body{{background:white}}main{{padding:0;max-width:none}}}}
-</style></head><body><main><section class="cover"><div class="jp">{local_title}</div><h1>{title}</h1><div class="subtitle">{subtitle}</div><div class="highlights">{"".join(f"<span>{_e(item)}</span>" for item in highlights)}</div><footer>{_e(trip.get("start_date",""))} — {_e(trip.get("end_date",""))}</footer></section>{"".join(chapters)}</main></body></html>"""
-
-
+</style></head><body><main><section class="cover"><div class="jp">{local_title}</div><h1>{title}</h1><div class="subtitle">{subtitle}</div><p>{intro}</p><div class="highlights">{"".join(f"<span>{_e(item)}</span>" for item in highlights)}</div><div>{stats_html}</div><footer>{_e(cover.get("date_label", f'{trip.get("start_date","")} — {trip.get("end_date","")}'))}</footer></section>{toc}{features}{"".join(chapters)}{hotel_sections}{reference_sections}{back_cover}</main></body></html>"""
