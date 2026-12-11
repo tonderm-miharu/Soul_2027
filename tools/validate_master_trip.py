@@ -42,6 +42,18 @@ def valid_timezone(value: str, where: str) -> None:
         fail(f"{where}: unknown IANA timezone {value!r}")
 
 
+def unique_nested_ids(rows: list[dict], where: str) -> set[str]:
+    found: set[str] = set()
+    for index, row in enumerate(rows):
+        identifier = row.get("id")
+        if not isinstance(identifier, str) or not identifier:
+            fail(f"{where}[{index}].id: missing stable ID")
+        if identifier in found:
+            fail(f"{where}: duplicate ID {identifier!r}")
+        found.add(identifier)
+    return found
+
+
 def validate_semantics(data: dict) -> None:
     ids_by_collection = {
         name: unique_ids(data.get(name, []), name)
@@ -57,6 +69,16 @@ def validate_semantics(data: dict) -> None:
     task_ids = ids_by_collection["tasks"]
     transport_ids = ids_by_collection["transport_segments"]
     known_ids = set().union(*ids_by_collection.values())
+
+    presentation = data.get("presentation", {})
+    tags = presentation.get("tags", [])
+    tag_ids = unique_nested_ids(tags, "presentation.tags")
+    guide = data.get("guide", {})
+    guide_regions = guide.get("regions", [])
+    guide_region_ids = unique_nested_ids(guide_regions, "guide.regions")
+    feature_ids = unique_nested_ids(guide.get("features", []), "guide.features")
+    spotlight_ids = unique_nested_ids(guide.get("hotel_spotlights", []), "guide.hotel_spotlights")
+    reference_ids = unique_nested_ids(guide.get("reference_sections", []), "guide.reference_sections")
 
     trip = data["trip"]
     start = date.fromisoformat(trip["start_date"])
@@ -77,6 +99,10 @@ def validate_semantics(data: dict) -> None:
             fail(f"{where}.number: duplicate day number {day['number']}")
         seen_numbers.add(day["number"])
         day_by_id[day["id"]] = day
+        for nested_key in ("timeline", "stops", "notes"):
+            unique_nested_ids(day.get(nested_key, []), f"{where}.{nested_key}")
+        if day.get("region_id") and day["region_id"] not in guide_region_ids:
+            fail(f"{where}.region_id: unknown guide region {day['region_id']!r}")
         if day["phase_id"] not in phase_ids:
             fail(f"{where}.phase_id: unknown phase {day['phase_id']!r}")
         for key in ("location_id", "weather_location_id"):
@@ -103,6 +129,8 @@ def validate_semantics(data: dict) -> None:
 
     phase_day_ids: set[str] = set()
     for phase in phases:
+        if phase.get("region_id") and phase["region_id"] not in guide_region_ids:
+            fail(f"phases[{phase['id']}].region_id: unknown guide region {phase['region_id']!r}")
         for day_id in phase["day_ids"]:
             if day_id not in day_ids:
                 fail(f"phases[{phase['id']}].day_ids: unknown day {day_id!r}")
@@ -159,22 +187,38 @@ def validate_semantics(data: dict) -> None:
             if related not in known_ids:
                 fail(f"links[{link['id']}]: unknown related entity {related!r}")
 
-    tag_ids = {tag["id"] for tag in data.get("presentation", {}).get("tags", [])}
     for day in days:
         for tag_id in day.get("tag_ids", []):
             if tag_id not in tag_ids:
                 fail(f"days[{day['id']}].tag_ids: unregistered tag {tag_id!r}")
 
-    guide = data.get("guide", {})
-    for region in guide.get("regions", []):
+    for region in guide_regions:
         if region.get("phase_id") and region["phase_id"] not in phase_ids:
             fail(f"guide.regions[{region['id']}].phase_id: unknown phase")
         for day_id in region.get("day_ids", []):
             if day_id not in day_ids:
                 fail(f"guide.regions[{region['id']}].day_ids: unknown day")
+    for feature in guide.get("features", []):
+        for day_id in feature.get("related_day_ids", []):
+            if day_id not in day_ids:
+                fail(f"guide.features[{feature['id']}].related_day_ids: unknown day {day_id!r}")
+        for location_id in feature.get("related_location_ids", []):
+            if location_id not in location_ids:
+                fail(f"guide.features[{feature['id']}].related_location_ids: unknown location {location_id!r}")
+
     for spotlight in guide.get("hotel_spotlights", []):
         if spotlight.get("accommodation_id") and spotlight["accommodation_id"] not in accommodation_ids:
             fail(f"guide.hotel_spotlights[{spotlight['id']}]: unknown accommodation")
+
+    for section in guide.get("reference_sections", []):
+        for segment_id in section.get("transport_segment_ids", []):
+            if segment_id not in transport_ids:
+                fail(f"guide.reference_sections[{section['id']}].transport_segment_ids: unknown transport segment {segment_id!r}")
+
+    for default in data.get("weather", {}).get("fallback", {}).get("defaults", []):
+        region_id = default["region_id"]
+        if region_id not in guide_region_ids:
+            fail(f"weather.fallback.defaults: unknown guide region {region_id!r}")
 
 
 def validate_file(path: Path) -> None:
