@@ -848,8 +848,44 @@ The five POI names without map URLs and eighteen unused map URL keys are now exp
 
 ### POI/map-link source trace
 
-The five daily POI names without an explicit `POI_URLS` entry all occur in the Tokyo Roppongi Art Night day (day 41). The dashboard renderer explicitly falls back to a Google Maps search URL when a POI key is missing:
+The five daily POI names without an explicit `POI_URLS` entry all occur in the Tokyo Roppongi Art Night day (day 44). The dashboard renderer explicitly falls back to a Google Maps search URL when a POI key is missing:
 `POI_URLS[poi.name] || https://www.google.com/maps/search/?api=1&query=...`.
 Therefore these five entries are not broken links in the current dashboard; they are deliberate or at least safely handled omissions. Preserve the fallback behavior in the new engine and do not invent five hand-maintained URLs as part of extraction.
 
 The 18 unused map URL keys include hotel names, optional locations/areas and other destinations that are not in the 53 daily POI arrays. Their exact intended use is not established by this comparison alone. Retain them as standalone named map links during migration until their relationships to hotel/reference/guide sections are checked; do not discard them as dead data.
+
+
+## 35. Source verification correction and guide/schema completion
+
+**Correction to section 33/34:** the Roppongi Art Night POIs are on **day 44 (31 October 2026)**, not day 41. The earlier section 34 reference to day 41 was an incorrect inference from a raw HTML string position. The extracted JSON was inspected directly and identifies day 44 as `Tokyo – Halloween + Art Night`. The five names without explicit map URL keys are exactly:
+- Roppongi Hills
+- Tokyo Midtown
+- National Art Center Tokyo
+- Mori Art Museum
+- 21_21 DESIGN SIGHT
+
+The current dashboard renderer uses a Google Maps search fallback for these entries, so no missing-link defect is present.
+
+The extracted exception report is **not empty**: it contains one medium-severity warning, `DUPLICATE_PHASE_IDS`, because `transit` is reused by phase record 1 (day 1) and phase record 9 (days 52–53). The earlier user-facing summary saying “0 exceptions” was inaccurate; the extraction succeeded because the workflow fails only on high-severity exceptions. Keep this warning visible until the canonical phase IDs are normalized.
+
+Primary guide source inspection:
+- `japan-travel-guide.html` blob SHA: `bdd22b32b25a2f8c1115f724106f1273976ca514`.
+- Static editorial HTML, English document, no inline JavaScript, no anchor elements, remote Google Fonts import.
+- Inventory: 1 cover, 1 TOC, 1 overview, 4 feature articles, 7 regional chapters, 53 day cards, 249 timeline rows, 225 note rows, 4 culture boxes, 4 feature boxes, 6 hotel spotlights, 1 practical reference page, 5 tables, 1 back cover.
+- The guide's four feature articles are Onsen, Shimanami Kaido, Sakamoto Ryoma and Aogashima.
+- The seven region chapters are Osaka, Kyoto, Lake Biwa, Shimanami, Kyushu, Tokyo and Okinawa.
+- Day cards repeat structured date/title/subtitle/hotel/price/schedule/notes information, but are statically authored and not linked to the dashboard's data.
+- The TOC includes manual page references; the overview contains manually authored summary metrics, including an approximate cycling-distance figure. These should not be silently treated as computed facts.
+- Editorial prose, quotations, regional introductions, cultural callouts and hotel spotlights are authored content. They must be preserved as editorial blocks rather than synthesized from itinerary records.
+- Practical transport reference tables are a mixture of structured rows and editorial notes; transport rows should be reconciled with dashboard data before normalization.
+
+A schema proposal was added at `docs/MASTER_SCHEMA_PROPOSAL.md`. It defines a single normalized source model, stable IDs, provenance, day/timeline/POI/tag/task/stay/transport/weather entities, and a separate authored guide model. It also documents migration rules, validation gates and open decisions. It is explicitly a proposal and does not approve implementation.
+
+The schema proposal is based on the verified Japan sources, but the following work remains before a final schema can be approved:
+1. Field-level reconciliation of all 53 dashboard day records against the 53 guide day cards (dates, titles, hotels, price, schedule and notes), including a machine-readable difference report.
+2. Trace the 18 map URL keys not referenced by daily POIs to their exact guide/reference usage; preserve them meanwhile.
+3. Reconcile all five guide transport tables with dashboard transport/timeline records and classify which reference tables are editorial-only.
+4. Add record-level source locators to the extractor output (constant name, array/object path and source line/offset) and harden JavaScript string escape handling with tests against actual source literals.
+5. Review and approve the open schema decisions in `docs/MASTER_SCHEMA_PROPOSAL.md`.
+
+No changes were made to the Japan reference files or Seoul `trip.json`; no engine implementation has started.
