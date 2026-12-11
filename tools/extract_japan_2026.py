@@ -5,7 +5,7 @@ import argparse, hashlib, json, re
 from pathlib import Path
 
 NAMES = ("TASKS", "POI_URLS", "DAYS", "LOCATIONS", "HOTEL_INFO", "DAY_TASKS", "DAY_NOTES", "CONTACTS", "phases", "WEATHER_ICONS", "WEATHER_DEFAULTS")
-TOKEN = re.compile(r"""(?P<ws>\s+)|(?P<line>//[^\n]*)|(?P<block>/\*[\s\S]*?\*/)|(?P<string>'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(?P<number>-?(?:\d+\.\d+|\d+)(?:[eE][+-]?\d+)?)|(?P<ident>[A-Za-z_$][\w$]*)|(?P<punct>[{}\[\]:,.])""")
+TOKEN = re.compile(r"""(?P<ws>\s+)|(?P<line>//[^\n]*)|(?P<block>/\*[\s\S]*?\*/)|(?P<string>'(?:\\(?:\r\n|\r|\n|.)|[^'\\])*'|"(?:\\(?:\r\n|\r|\n|.)|[^"\\])*")|(?P<number>-?(?:\d+\.\d+|\d+)(?:[eE][+-]?\d+)?)|(?P<ident>[A-Za-z_$][\w$]*)|(?P<punct>[{}\[\]:,.])""")
 
 class ExtractError(Exception): pass
 
