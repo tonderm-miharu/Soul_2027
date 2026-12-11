@@ -774,3 +774,14 @@ Important status distinction:
 - Before treating the tool as reliable, run it against the pinned source and a small set of synthetic fixtures (escaped quotes, Unicode, comments, trailing commas, nested objects, and deliberate non-literal expressions). Any parser failure must stop the extraction rather than yield partial data as if complete.
 
 The next step is to make the pinned source available in a controlled local/CI workspace, run the extractor and its fixtures, inspect every reported exception, and only then freeze the canonical schema.
+
+
+## 32. CI execution path and extractor correction
+
+Added `.github/workflows/japan-extraction.yml`. It checks out the Seoul pilot and the Japan source, compiles the Python extractor, runs it against the Japan dashboard, and uploads the two JSON reports as a workflow artifact. The workflow is read-only with respect to the Japan repository; it only reads that checkout.
+
+A source review caught and corrected a defect in the Git-blob SHA calculation: the separator must be a single NUL byte (`b"\\0"` in Python source), not the two-character sequence backslash-zero. The corrected expression is now committed.
+
+Execution status remains unverified. The available GitHub workflow-run lookup returned no run for the extractor commits, so I cannot report a successful CI run or parser output. The workflow file and script are committed, but no claim is made that the workflow executed. Before using its output, confirm a successful Actions run and inspect the artifact; if Actions are disabled or unavailable, run the documented command in a local Python 3 environment with the exact Japan source file.
+
+A further limitation to address before schema freeze: the current script extracts only the eight listed constants and its date checks intentionally target the confirmed 53-day canonical version (18 September–9 November 2026). It does not yet include source line/offset provenance per individual record, phase definitions, weather defaults, guide editorial blocks, or a full relationship audit. Those remain explicit outstanding tasks.
