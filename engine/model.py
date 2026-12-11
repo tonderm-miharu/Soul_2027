@@ -128,6 +128,7 @@ def guide_context(model: dict[str, Any]) -> dict[str, Any]:
         "reference_sections": guide.get("reference_sections", []),
         "back_cover": guide.get("back_cover", {}),
         "days": model["days"],
+        "phases": model["phases"],
         "locations": model["locations"],
         "accommodations": model["accommodations"],
         "stays": model["stays"],
