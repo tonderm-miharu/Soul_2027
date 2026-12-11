@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/extract_japan_2026.py'
       - 'tools/test_extract_japan_2026.py'
+      - 'tools/compare_japan_guide.py'
       - '.github/workflows/japan-extraction.yml'
   workflow_dispatch:
 permissions:
