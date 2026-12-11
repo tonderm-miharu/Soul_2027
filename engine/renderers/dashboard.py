@@ -321,7 +321,7 @@ document.querySelectorAll('[data-day-target]').forEach(link=>link.addEventListen
  const id=link.dataset.dayTarget;document.getElementById('calendar-dialog')?.close();
  const card=document.getElementById('day-'+id);if(card){{card.hidden=false;card.scrollIntoView({{behavior:'smooth',block:'start'}});const toggle=card.querySelector('.day-toggle');if(toggle?.getAttribute('aria-expanded')!=='true')toggle?.click();}}
 }}));
-const todayKey=new Date().toLocaleDateString('en-CA');
+const nowLocal=new Date();const todayKey=nowLocal.getFullYear()+'-'+String(nowLocal.getMonth()+1).padStart(2,'0')+'-'+String(nowLocal.getDate()).padStart(2,'0');
 document.querySelectorAll('.calendar-cell[data-date]').forEach(cell=>{{if(cell.dataset.date===todayKey)cell.classList.add('today');}});
 document.querySelectorAll('.day-toggle').forEach(btn=>btn.addEventListener('click',()=>{{const panel=btn.nextElementSibling;const open=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!open));panel.hidden=open;}}));
 function apply(){{const q=search.value.trim().toLowerCase();const tag=document.querySelector('.filter.active')?.dataset.tag||'all';cards.forEach(card=>{{const matchText=card.dataset.search.includes(q);const matchTag=tag==='all'||card.dataset.tags.split(' ').includes(tag);card.hidden=!(matchText&&matchTag);}});}}
