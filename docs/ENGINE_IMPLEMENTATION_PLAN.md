@@ -151,7 +151,7 @@ No claim of pixel-identical output is permitted until screenshot comparisons hav
 - [x] Target engine architecture and release gates documented.
 - [x] Schema and semantic validator implemented.
 - [x] CI contract tests added.
-- [ ] Versioned local engine skeleton created.
+- [x] Versioned local engine skeleton created (validation and deterministic data-staging checkpoint).
 - [ ] Japan reference renderer rebuilt and compared.
 - [ ] Seoul migration adapter and candidate build.
 
@@ -169,3 +169,23 @@ Implemented:
 CI run [#48808336656](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48808336656) completed successfully. It confirms the current example passes structural and semantic validation and the unit tests pass. This does not yet validate the existing legacy Seoul `trip.json`, which intentionally remains in its pre-migration shape.
 
 Next: harden schema edge cases, then create the local engine skeleton and deterministic staging build before writing the Seoul migration adapter.
+
+
+### Phase A/B progress — 2026-12-11
+
+Additional validation hardening:
+- Nested IDs are checked for uniqueness within each day's timeline, stops and notes.
+- Presentation tag IDs and guide region/feature/hotel spotlight/reference section IDs are checked for duplicates.
+- Cross-reference checks now include day and phase guide-region links, guide feature day/location references, reference-section transport references and seasonal weather fallback region references.
+- Five regression tests cover nested duplicate IDs, duplicate tags and invalid guide/weather references.
+
+Local engine skeleton:
+- `engine/ENGINE_VERSION` pins the project-local engine at `1.0.0`.
+- `engine/validate.py` is a local copy of the canonical validator; the runtime build does not import from `tools/`.
+- `engine/build.py` validates the canonical input, checks the pinned engine version and creates deterministic `trip.canonical.json` and `build-manifest.json` in a staging directory.
+- Staging output is kept outside `docs/`; invalid input is rejected before the previous staging build is replaced.
+- Dashboard and editorial guide renderers are explicitly marked pending. This checkpoint is a data-validation/staging build, not a rendered trip site.
+
+CI run [#48809056855](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48809056855) completed successfully. It compiled the local engine, ran the semantic and staging tests, validated the example trip and completed a staging-build smoke test.
+
+Next: implement the canonical read-only build model and renderer interfaces, then rebuild the Japan reference dashboard and guide against the model. Seoul migration remains deferred until those renderers and their release gates are ready.
