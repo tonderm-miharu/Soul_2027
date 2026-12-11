@@ -147,9 +147,25 @@ No claim of pixel-identical output is permitted until screenshot comparisons hav
 
 - [x] Master Schema 1.0 approved.
 - [x] Canonical JSON Schema file added.
+- [x] Canonical example trip added and validated in CI.
 - [x] Target engine architecture and release gates documented.
-- [ ] Schema and semantic validator implemented.
-- [ ] CI contract tests added.
+- [x] Schema and semantic validator implemented.
+- [x] CI contract tests added.
 - [ ] Versioned local engine skeleton created.
 - [ ] Japan reference renderer rebuilt and compared.
 - [ ] Seoul migration adapter and candidate build.
+
+
+### Phase A progress — 2026-12-11
+
+Implemented:
+- `schema/master-trip.schema.json` — Draft 2020-12 JSON Schema contract.
+- `schema/master-trip.example.json` — minimal representative canonical trip.
+- `tools/validate_master_trip.py` — structural JSON Schema validation plus semantic checks for chronological dates, sequential day numbering, phase membership, key entity references, IANA timezone identifiers, stay ranges and related records.
+- `tools/test_validate_master_trip.py` — positive fixture and negative semantic tests.
+- `requirements-dev.txt` — validation dependency.
+- `.github/workflows/master-schema-validation.yml` — CI compilation, unit tests, example validation and schema JSON parse.
+
+CI run [#48808336656](https://github.com/tonderm-miharu/Soul_2027/actions/runs/48808336656) completed successfully. It confirms the current example passes structural and semantic validation and the unit tests pass. This does not yet validate the existing legacy Seoul `trip.json`, which intentionally remains in its pre-migration shape.
+
+Next: harden schema edge cases, then create the local engine skeleton and deterministic staging build before writing the Seoul migration adapter.
