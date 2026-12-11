@@ -40,7 +40,9 @@ class BuildModelTests(unittest.TestCase):
         model = build_model(self.fixture)
         context = guide_context(model)
         self.assertEqual(context["cover"], self.fixture["guide"]["cover"])
-\n    def test_dashboard_and_guide_contexts_share_same_day_objects(self):
+
+
+    def test_dashboard_and_guide_contexts_share_same_day_objects(self):
         model = build_model(self.fixture)
         dashboard = dashboard_context(model)
         guide = guide_context(model)
