@@ -31,6 +31,9 @@ class RendererTests(unittest.TestCase):
         self.assertIn("Journey Overview", self.guide)
         self.assertIn("overview-phase", self.guide)
         self.assertIn("Noto Serif JP", self.guide)
+        self.assertIn(".overview-page{{page-break-after:always;break-after:page", self.guide)
+        self.assertIn(".overview-stats{{display:grid;grid-template-columns:repeat(4", self.guide)
+        self.assertIn(".overview-phase{{display:grid", self.guide)
         self.assertIn("Arrive in the valley", self.guide)
 
 
