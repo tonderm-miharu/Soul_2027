@@ -203,10 +203,21 @@ def render_guide(context: dict[str, Any]) -> str:
             name = (day.get("location") or {}).get("name", "")
             if name and name not in places:
                 places.append(name)
+        first_date_text = str(phase_days[0].get("date", ""))
+        last_date_text = str(phase_days[-1].get("date", ""))
+        try:
+            first_date = date.fromisoformat(first_date_text)
+            last_date = date.fromisoformat(last_date_text)
+            if first_date.year == last_date.year and first_date.month == last_date.month:
+                phase_date_label = f"{first_date.strftime('%b')} {first_date.day}–{last_date.day}"
+            else:
+                phase_date_label = f"{first_date.strftime('%b %d')} – {last_date.strftime('%b %d')}"
+        except ValueError:
+            phase_date_label = f"{first_date_text} – {last_date_text}"
         phase_rows.append(
             f'<div class="overview-phase"><div class="phase-dot" style="background:{_e(phase.get("color", "#c41e3a"))}"></div>'
             f'<div class="phase-info"><div class="name">{_e(phase.get("label", phase.get("id", "")))}</div>'
-            f'<div class="dates">{_e(phase_days[0].get("date", ""))} – {_e(phase_days[-1].get("date", ""))}</div></div>'
+            f'<div class="dates">{_e(phase_date_label)}</div></div>'
             f'<div class="phase-places">{_e(" · ".join(places))}</div></div>'
         )
     overview_page = (
