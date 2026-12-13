@@ -391,10 +391,16 @@ def render_dashboard(context: dict[str, Any]) -> str:
     news_config = context.get("news", {}) or {}
     news_title = _e(news_config.get("title", "Trip News"))
     news_url = _safe_http_url(news_config.get("source_url"))
+    news_feed_url = _safe_http_url(news_config.get("feed_url"))
+    news_api_url = _safe_http_url(news_config.get("api_url", "https://api.rss2json.com/v1/api.json"))
+    if news_api_url and urlsplit(news_api_url).scheme != "https":
+        news_api_url = ""
+    news_enabled = bool(news_config.get("enabled") and news_feed_url and news_api_url)
+    news_placeholder = "Loading headlines…" if news_enabled else "News is optional and is not configured for this trip."
     news_sidebar = (
         f'<section class="sidebar-news" id="sidebarNews"><div class="sidebar-news-header">'
-        f'<span aria-hidden="true">▤</span>{news_title}<span class="sidebar-news-badge"></span></div>'
-        f'<div class="news-list"><div class="news-offline">News is optional and is not configured for this trip.</div></div>'
+        f'<span aria-hidden="true">▤</span>{news_title}<span class="sidebar-news-badge" id="news-badge"></span></div>'
+        f'<div class="news-list" id="news-list"><div class="news-offline">{news_placeholder}</div></div>'
         + (f'<a href="{_e(news_url)}" target="_blank" rel="noopener noreferrer" class="news-more">Open news source ↗</a>' if news_url else "")
         + '</section>'
     )
@@ -500,7 +506,13 @@ def render_dashboard(context: dict[str, Any]) -> str:
     payload = _json_script({
         "trip_id": trip.get("id", "trip"), "start_date": trip.get("start_date", ""),
         "tasks": [t.get("id") for t in tasks],
-        "weather": weather, "weather_days": weather_days
+        "weather": weather, "weather_days": weather_days,
+        "news": {
+            "enabled": news_enabled, "feed_url": news_feed_url,
+            "api_url": news_api_url,
+            "cache_hours": max(1, min(168, int(news_config.get("cache_hours", 6) or 6))),
+            "max_items": max(1, min(12, int(news_config.get("max_items", 5) or 5))),
+        }
     })
     title = _e(trip.get("title", "Trip itinerary"))
     dates = _e(f'{trip.get("start_date", "")} — {trip.get("end_date", "")}')
@@ -536,6 +548,11 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .search-wrapper {{ display: flex; flex: 0 0 140px !important; width: 140px !important; max-width: 140px !important; min-width: 140px !important; }}
   .nav-search {{ display: block; flex: 0 0 140px !important; width: 140px !important; max-width: 140px !important; min-width: 140px !important; box-sizing: border-box !important; }}
 }}
+.news-item {{ padding: 8px 0; border-bottom: 1px solid var(--border); display: grid; gap: 4px; }}
+.news-item a,.news-item span {{ color: var(--text); font-size: 11px; font-weight: 600; text-decoration: none; }}
+.news-item a:hover {{ color: var(--accent); }}
+.news-item small,.news-item p {{ color: var(--muted); font-size: 10px; line-height: 1.4; margin: 0; }}
+.news-offline {{ color: var(--muted); font-size: 11px; line-height: 1.5; }}
 .progress-strip {{ background: #0a0a0a; }}
 .progress-phases {{ display: flex !important; align-items: stretch; justify-content: center; gap: 5px; min-width: max-content; width: 100%; }}
 .progress-phases > .progress-phase {{ display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; flex: 1 1 0; width: auto; min-width: 90px; min-height: 38px; font-size: 10px !important; line-height: 1.25; white-space: normal; }}
@@ -654,7 +671,7 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 </main>
 <footer class="app-footer">Generated from canonical trip data · Engine {_e(context.get("engine_version", "1.0.0"))}</footer>
 
-<dialog id="news-dialog" aria-labelledby="news-title"><div class="dialog-head"><h2 id="news-title">{news_title}</h2><button class="dialog-close" type="button">Close</button></div><p class="news-offline">News is optional and is not configured for this trip.</p>{(f'<p><a href="{_e(news_url)}" target="_blank" rel="noopener noreferrer">Open news source ↗</a></p>') if news_url else ''}</dialog>
+<dialog id="news-dialog" aria-labelledby="news-title"><div class="dialog-head"><h2 id="news-title">{news_title}</h2><button class="dialog-close" type="button">Close</button></div><div class="news-list" id="news-modal-list"><p class="news-offline">{news_placeholder}</p></div>{(f'<p><a href="{_e(news_url)}" target="_blank" rel="noopener noreferrer">Open news source ↗</a></p>') if news_url else ''}</dialog>
 <dialog id="weather-dialog" aria-labelledby="weather-title"><div class="dialog-head"><h2 id="weather-title">Weather forecast</h2><button class="dialog-close" type="button">Close</button></div><div class="weather-toolbar"><p class="weather-status" id="weather-status">Seasonal outlook</p><button type="button" id="weather-refresh">Refresh forecast</button></div><div class="weather-grid" id="weather-grid"></div><small>Forecast by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · CC BY 4.0.</small></dialog>
 <dialog id="overview-dialog" aria-labelledby="overview-title"><div class="dialog-head"><h2 id="overview-title">Trip overview</h2><button class="dialog-close" type="button">Close</button></div>{overview_stats}<p class="sub">{dates}</p></dialog>
 <dialog id="calendar-dialog" aria-labelledby="calendar-title"><div class="dialog-head"><h2 id="calendar-title">Trip calendar</h2><button class="dialog-close" type="button">Close</button></div><div class="calendar-list">{calendar_items or '<p>No days available.</p>'}</div></dialog>
@@ -690,6 +707,57 @@ document.getElementById('print-itinerary')?.addEventListener('click',()=>window.
 document.getElementById('menu-print')?.addEventListener('click',()=>{{menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');window.print();}});
 menuBtn?.addEventListener('click',()=>{{const open=!menuDropdown?.classList.contains('open');menuDropdown?.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',String(open));}});
 document.addEventListener('click',event=>{{if(menuDropdown&&!menuDropdown.contains(event.target)&&event.target!==menuBtn&&!menuBtn?.contains(event.target)){{menuDropdown.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');}}}});
+const newsCfg=cfg.news||{{}};
+if(newsCfg.enabled&&newsCfg.feed_url&&newsCfg.api_url){{
+ const newsTargets=[document.getElementById('news-list'),document.getElementById('news-modal-list')].filter(Boolean);
+ const badge=document.getElementById('news-badge');
+ const cacheKey='trip:'+cfg.trip_id+':news:v1';
+ const cacheHours=Math.max(1,Number(newsCfg.cache_hours)||6);
+ const maxItems=Math.max(1,Math.min(12,Number(newsCfg.max_items)||5));
+ const cleanText=value=>String(value??'').replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim();
+ const safeLink=value=>{{try{{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:'';}}catch(e){{return '';}}}};
+ const renderNews=items=>{{
+  newsTargets.forEach(target=>{{
+   target.replaceChildren();
+   if(!items.length){{const p=document.createElement('p');p.className='news-offline';p.textContent='No recent headlines are available.';target.appendChild(p);return;}}
+   items.forEach(item=>{{
+    const article=document.createElement('article');article.className='news-item';
+    const link=safeLink(item.link);
+    const heading=link?document.createElement('a'):document.createElement('span');
+    heading.textContent=cleanText(item.title)||'Untitled headline';
+    if(link){{heading.href=link;heading.target='_blank';heading.rel='noopener noreferrer';}}
+    article.appendChild(heading);
+    const meta=document.createElement('small');meta.textContent=cleanText(item.pubDate||item.author||'');
+    if(meta.textContent)article.appendChild(meta);
+    const summary=cleanText(item.description||item.content||'');
+    if(summary){{const p=document.createElement('p');p.textContent=summary.slice(0,180);article.appendChild(p);}}
+    target.appendChild(article);
+   }});
+  }});
+  if(badge)badge.textContent=items.length?String(items.length):'';
+ }};
+ const readCache=()=>{{try{{const c=JSON.parse(localStorage.getItem(cacheKey)||'null');return c&&Array.isArray(c.items)?c:null;}}catch(e){{return null;}}}};
+ const loadNews=async()=>{{
+  const cached=readCache();
+  if(cached&&Date.now()-cached.saved_at<cacheHours*3600000)renderNews(cached.items);
+  try{{
+   const url=new URL(newsCfg.api_url);url.searchParams.set('rss_url',newsCfg.feed_url);
+   const response=await fetch(url.href,{{headers:{{'Accept':'application/json'}}}});
+   if(!response.ok)throw new Error('News provider returned '+response.status);
+   const data=await response.json();
+   if(data.status&&data.status!=='ok')throw new Error('News feed response was not successful');
+   const items=(Array.isArray(data.items)?data.items:[]).slice(0,maxItems).map(item=>({{
+    title:cleanText(item.title),link:safeLink(item.link),pubDate:cleanText(item.pubDate),description:cleanText(item.description||item.content)
+   }})).filter(item=>item.title);
+   renderNews(items);
+   try{{localStorage.setItem(cacheKey,JSON.stringify({{saved_at:Date.now(),items}}));}}catch(e){{}}
+  }}catch(error){{
+   if(cached)renderNews(cached.items);
+   else newsTargets.forEach(target=>{{target.innerHTML='<p class="news-offline">News feed is temporarily unavailable.</p>'; }});
+  }}
+ }};
+ loadNews();
+}}
 const weatherCfg=cfg.weather||{{}};
 if(weatherCfg.enabled){{
  const weatherGrid=document.getElementById('weather-grid');
