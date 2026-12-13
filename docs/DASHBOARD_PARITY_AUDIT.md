@@ -54,14 +54,14 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ## Priority order for the next implementation iterations
 
 ### P0 — structural and high-visibility dashboard parity
-- Verify the sticky-shell correction in CI and inspect screenshots.
-- Compare header composition at desktop, 768/901 px tablet, and 390 px mobile.
+- Sticky shell is implemented, Chromium-tested and screenshot-reviewed; retain as a verified baseline.
+- Header composition has been iteratively corrected at desktop/tablet/mobile; re-open only if later changes cause regression.
 - Refine day-card header hierarchy and metadata layout.
-- Refine sidebar/calendar composition and responsive visibility.
+- Complete-month calendar rendering is currently under CI; after verification, continue sidebar density and calendar visual comparison.
 
 ### P1 — day-card information parity
 - Accommodation badges and booking details, driven only by canonical fields.
-- Timeline visual treatment and category markers.
+- Timeline visual treatment and category markers are the next P1 item; compare `.tl-item` / `.tl-dot` behavior with the pinned reference and keep canonical type categories.
 - Weather inline/detail lifecycle and POI/map affordances.
 - Notes and per-day task visual hierarchy.
 
@@ -94,3 +94,11 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Browser test compares the calendar cell phase token to the corresponding day-card token and checks the pseudo-element marker.
 - Renderer commit `4ac2304c9491b4bffde3d451cb056d9ee73b8797`; test commit `9b86d0686096ed962af67ea049a7277afbf5fa50`.
 - CI #49164323095 passed; artifact 16697381154 visually reviewed at desktop, tablet and mobile sizes.
+
+
+### Complete-month calendar refinement — pending CI (2026-12-13)
+- Replaced blank placeholders for dates outside the trip with muted, non-interactive day numbers. Trip dates remain clickable and carry canonical phase markers; selected state remains synchronized across sidebar and dialog.
+- Reduced calendar cell height toward the Japan reference's compact month grid.
+- Renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser regression commit `d154f13865951a899653bf2e81b0744ca4544a13`.
+- Test asserts a complete June 2027 grid (30 dates), 21 non-trip dates before the June 22 start, and preserved active day target.
+- CI #49165057069 pending; inspect screenshots before marking visual parity verified.
