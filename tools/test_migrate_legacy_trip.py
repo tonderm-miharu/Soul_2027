@@ -33,6 +33,16 @@ class LegacyMigrationTests(unittest.TestCase):
         self.assertEqual(stay["booking_status"], "unknown")
         self.assertEqual(stay["payment_status"], "unknown")
 
+    def test_legacy_med_priority_is_normalized_to_medium(self):
+        source = copy.deepcopy(self.source)
+        source["tasks"].append({
+            "id": "medium-priority", "text": "Medium-priority sample task", "priority": "med"
+        })
+        raw = json.dumps(source, ensure_ascii=False).encode("utf-8")
+        canonical, _ = migrate(source, raw, Path("trip.json"))
+        task = next(item for item in canonical["tasks"] if item["id"] == "task-medium-priority")
+        self.assertEqual(task["priority"], "medium")
+
     def test_repeated_hotel_name_is_split_when_stay_dates_are_not_contiguous(self):
         source = copy.deepcopy(self.source)
         for chapter in source["chapters"]:
