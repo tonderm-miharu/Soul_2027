@@ -701,3 +701,9 @@ Remaining parity/release work:
 ### Weather fallback lifecycle regression — 2026-12-13
 - Added a generated browser-only fixture with explicit weather configuration and seasonal fallback to exercise inline, expanded-detail and dialog synchronization. No canonical fixture/pilot data changed.
 - Commit da98ed8f28159da370e6d07eba8e3496c06bcabd; CI #49167089090 pending.
+
+
+### Weather and POI browser regressions — 2026-12-13
+- Added browser test fixture for seasonal fallback weather; first attempt was correctly rejected by semantic validation because its region ID was not in guide.regions. Corrected to guide-arrival.
+- Added POI map-link and day-note assertions against the migrated Seoul sample; no source trip data was changed.
+- Test commit 319bf458937cfea3b77e45e82ad71a35b518de87; CI #49167259570 pending.
