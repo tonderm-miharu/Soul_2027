@@ -581,3 +581,10 @@ Remaining parity/release work:
 - The 390 px overflow report is clean: `document_width = viewport_width = 390`, with no offending elements.
 - The 901 px layout retains the sidebar/calendar and two-column itinerary without header overlap. The 768 px header non-overlap is separately covered by the browser assertion added for CI #165 and the screenshot from CI #180.
 - The earlier breakpoint suite CI #148 exercised 390, 400, 500, 600, 700, 768, 900, 901 and 1365 px, including menu/dialog/search interactions. These are Chromium checks, not iOS Safari validation.
+
+
+### Repository onboarding documentation — 2026-12-13
+
+- Added a repository README describing the Master Trip Engine layout, development setup, schema validation, staging build, legacy Seoul migration preview, tests and release gates.
+- Added a clear status notice at the top of JAK_ZACIT.md: it documents the retained legacy generator only; the README and implementation plan are the current Master Engine references.
+- The notice explicitly prevents accidental replacement of the published legacy output or source data before the migrated candidate is reviewed and approved.
