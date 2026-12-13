@@ -332,7 +332,8 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.goto(self.base_url + "/news/itinerary.html", wait_until="networkidle")
         empty_text = "No recent headlines are available."
         self.assertIn(empty_text, self.page.locator("#news-list").inner_text())
-        self.page.locator('[data-open-dialog="news-dialog"]').click()
+        self.page.locator("#menuBtn").click()
+        self.page.locator('#menuDropdown [data-open-dialog="news-dialog"]').click()
         self.assertIn(empty_text, self.page.locator("#news-modal-list").inner_text())
         self.page.screenshot(path=str(self.artifacts / "news-empty-state.png"), full_page=True)
 
@@ -344,7 +345,8 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.goto(self.base_url + "/news/itinerary.html", wait_until="networkidle")
         error_text = "News feed is temporarily unavailable."
         self.assertIn(error_text, self.page.locator("#news-list").inner_text())
-        self.page.locator('[data-open-dialog="news-dialog"]').click()
+        self.page.locator("#menuBtn").click()
+        self.page.locator('#menuDropdown [data-open-dialog="news-dialog"]').click()
         self.assertIn(error_text, self.page.locator("#news-modal-list").inner_text())
         self.page.screenshot(path=str(self.artifacts / "news-error-state.png"), full_page=True)
 
