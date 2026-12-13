@@ -190,3 +190,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Dialog Escape close and focus restoration to the invoking desktop button are tested.
 - Guide phase dates use compact month/day formatting. A4 cover, contents and overview pages visually compared to Japan 2026 reference; overview dates are now compact and legible. Page count and PDF generation are tested.
 - Known gap: dynamic TOC page numbers are not generated unless explicit page values are supplied in canonical TOC data. Do not guess page numbers; needs a reliable print-pagination solution.
+
+
+### Stale news cache fallback — verified
+- Browser test seeds a stale localStorage cache, simulates provider HTTP 503, and confirms cached headlines remain available in sidebar and dialog. Test commit e8118a153c1de8fa05b56eedc498dd782a9d1d30; CI #49170843738 passed.
+- News state coverage now includes success/cache, empty feed, provider error with no cache, and stale cache fallback.

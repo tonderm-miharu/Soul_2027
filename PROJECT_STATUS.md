@@ -491,3 +491,9 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Run a final consolidated parity review against Japan 2026 for desktop/tablet/mobile, dialogs, news, weather, timeline, POI, tasks, A4 guide and offline/PWA behavior.
 - Inspect any remaining P0/P1 gaps and confirm all source/test changes are represented in this file. Keep the distinction between automated, screenshot-reviewed and physical-device verified.
 - No production/published Seoul replacement until a complete candidate passes and user explicitly approves.
+
+
+### Stale news cache fallback — verified (2026-12-13)
+- Added a browser test that seeds a stale cached news response, forces the RSS provider to return HTTP 503, and verifies the cached headline is retained in both sidebar and dialog instead of replacing useful cached content with the temporary-unavailable message.
+- The first attempt failed because the test's initialization script did not seed localStorage in the browser page. The fixture was simplified to direct executable JavaScript and explicitly verifies the cache key exists after navigation.
+- Test commit e8118a153c1de8fa05b56eedc498dd782a9d1d30; CI #49170843738 passed all jobs. News behavior now has coverage for success/cache, empty feed, provider error without cache, and stale cache fallback.

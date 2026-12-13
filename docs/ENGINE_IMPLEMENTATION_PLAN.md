@@ -758,3 +758,7 @@ Remaining parity/release work:
 - News empty/error/cache behavior and dialog focus restoration are browser-tested; CI #49170376814 passed. Artifact 16699493247 reviewed.
 - Guide overview phase dates compacted; A4 cover, contents and overview reviewed against Japan 2026 reference. PDF generation/page count remains tested. TOC page numbers remain intentionally blank unless explicitly provided; dynamic print pagination is an open design gap.
 - Next: consolidated parity review across all dashboard/guide/PWA surfaces; no published Seoul change without approval.
+
+
+### News stale-cache fallback — 2026-12-13
+- Added test for stale cached headlines retained when RSS provider fails; direct init script now seeds localStorage before app code and test verifies cache presence. CI #49170843738 passed all jobs.
