@@ -605,3 +605,12 @@ Remaining parity/release work:
 - The migrated accommodation's source note is now shown inside the expanded accommodation detail section; notes containing a fictional-data warning use a warning color.
 - Added a Chromium regression that opens the sample hotel day and verifies the exact source caveat is visible, then waits for the detail collapse before taking the baseline screenshot.
 - CI run #192 (`49156413458`) passed the full schema, migration, renderer, browser, PWA and staging workflow after this change.
+
+
+### Repeated accommodation / separate booking periods — 2026-12-13
+
+- The migration adapter now groups stays by consecutive calendar dates rather than collapsing every occurrence of the same hotel name into one min/max date range.
+- A repeat visit to the same accommodation after a gap becomes a separate stay record, while the accommodation entity remains shared.
+- Added a synthetic regression that removes one hotel's day from the middle of the sample sequence and asserts two separate stay periods plus the unassigned gap day.
+- The richer hotel metadata merge and price parser remain covered by the original four migration tests.
+- CI runs #193–#195 are validating the new stay grouping; do not treat it as complete until the newest run passes.
