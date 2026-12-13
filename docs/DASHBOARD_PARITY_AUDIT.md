@@ -134,3 +134,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### Timeline expansion — verified (2026-12-13)
 - Validation #49166780319 passed all jobs. Artifact 16698118312 was visually inspected: expanded Schedule and Places content is fully visible without clipping. The browser test waits for full inner-content fit before screenshot capture.
 - Expansion/screenshot synchronization is verified. Multi-event category density and visual treatment remain a P1 refinement. Proceed next with weather lifecycle and POI/map affordances, keeping canonical weather disabled unless explicitly configured.
+
+
+### Weather fallback lifecycle regression — pending CI
+- Added a separate generated test fixture with explicit weather enablement, location coordinates and a May seasonal fallback. Chromium test checks inline day-card weather, expanded detail and the weather dialog's fallback values/label. Source master fixture and Seoul pilot remain unchanged.
+- Test commit da98ed8f28159da370e6d07eba8e3496c06bcabd; CI #49167089090 pending.
