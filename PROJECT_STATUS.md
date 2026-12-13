@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-13 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest repository HEAD at checkpoint:** `232f7a733d66f3162e5c4dcf3ae8829d906ba625` — records live-weather lifecycle verification and remaining P2 work. **Latest fully CI-verified application/test commit:** `2f6d234167265a10b50efc3e682c7ee936eeda5e`; validation [#49169077879](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169077879) passed all jobs, including mocked live-weather refresh. Pages deployment [#49169283593](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169283593) succeeded on current documentation HEAD. Artifact `16699770059` visually reviewed: live forecast values update inline, expanded detail and weather dialog.  
+**Latest repository HEAD at checkpoint:** `c0696e2af2b1c5a6ccdaa027a94c578ff1fc5420` — records verified stale-news cache fallback. **Latest fully CI-verified application/test commit:** `e8118a153c1de8fa05b56eedc498dd782a9d1d30`; validation [#49170843738](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170843738) passed all jobs. Pages deployment [#49170842987](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170842987) succeeded. Artifact `16698994326` visually reviewed, including stale RSS cache fallback.  
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
@@ -25,38 +25,38 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes older pending/next/latest statements in the historical notes below. Always verify current GitHub HEAD and Actions before relying on it.
 
-- **Current main HEAD:** `232f7a733d66f3162e5c4dcf3ae8829d906ba625` — documentation checkpoint; latest application/test commit is `2f6d234167265a10b50efc3e682c7ee936eeda5e`.
-- **Latest fully CI-verified code/test state:** CI [#49169077879](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169077879) passed all jobs. Includes the mocked live Open-Meteo response test verifying one request and synchronized values in inline weather, expanded detail and weather dialog, in addition to prior seasonal fallback, POI, timeline, overview, notes/tasks and responsive checks.
-- **Latest Pages build/deployment:** [#49169283593](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169283593), success. This is a deployment workflow result, not approval to replace/publish the Seoul candidate as the live product.
-- **Visual review:** artifact [16699770059](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169077879) downloaded and inspected. `weather-live-forecast.png` confirms two mocked forecast cards and matching live ranges/conditions in the dialog and inline/expanded detail. Artifact `16699366419` separately confirms the overview phase timeline, note-kind markers, fully expanded content and checked task treatment. Desktop screenshot review only; not iOS/Safari device parity.
-- **Overview phase timeline:** renderer commits `c6afaafe3e47700a5de3129b87abc691929fcaeb` and `2f25f3047a77564e18c46076e7e3a717678a8e72`; browser assertions check phase count, label, compact date range, location list and equality of overview/progress phase color tokens. CI #49168760877 passed; screenshot visually reviewed.
-- **Notes/tasks:** renderer commit `85c997491b8f315802c4424f40a1c1b687a7bd82`; test fixture/interaction follow-ups included `99ce39f5e083ba5175b35b2ed3358c39fda132c1`, `3f8fe3c61404139ce2438c3282231f30f04ec30d`, `49b8c619ee138b4fb48132ce4088030ae804a65a`, and screenshot synchronization commit `791d5a36b0de3cce20013fa008ce9725a85aa605`. Initial CI failures were test-fixture problems (missing required note IDs, then replacing canonical tasks); these were corrected. The latest run passed and the resulting screenshot confirms the expanded panel and checked state. Do not claim persistence across reload: only the visible checkbox interaction/checked styling is covered here.
-- **Earlier run cancellations:** intermediate validation runs were cancelled by newer pushes; the latest relevant application validation #49169077879 completed successfully. Treat cancelled runs as superseded, not as application failures.
-- **Project guardrails remain unchanged:** Master Schema 1.0 approved; Japan 2026 reference fixtures immutable; Seoul 2027 is a staging pilot/sample, not approved for publication; never overwrite published `docs/` or legacy `trip.json` without explicit owner approval.
+- **Current main HEAD:** `c0696e2af2b1c5a6ccdaa027a94c578ff1fc5420` — documentation-only checkpoint recording stale-news cache verification. **Latest application/test commit:** `e8118a153c1de8fa05b56eedc498dd782a9d1d30`.
+- **Latest fully CI-verified application/test state:** [CI #49170843738](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170843738) passed all jobs, including schema/semantic validation, migration, renderer tests, Chromium, PDF and staging checks. It verifies stale RSS cache fallback when the provider returns HTTP 503.
+- **Latest Pages build/deployment:** [#49170842987](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170842987) succeeded. This is a build/deployment result, not approval to replace/publish the Seoul candidate as the live product.
+- **Visual review:** artifact [16698994326](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170843738) downloaded and inspected. `news-stale-cache.png` confirms the previously cached headline remains visible in the news dialog when the provider fails. Earlier artifact [16699493247](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170376814) was inspected for mobile empty-feed and provider-error states; both messages are readable and explicit. Artifact [16699770059](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169077879) was inspected for mocked live-weather values across inline/detail/dialog. Desktop and mobile screenshots reviewed; no real iOS/Safari device verification.
+- **News state coverage:** successful feed + fresh cache, empty feed, provider failure without cache, and stale cache fallback are automated-tested. The latest stale-cache test seeds the browser's localStorage before app code, verifies the cache entry exists, forces HTTP 503, and asserts cached content in sidebar and dialog.
+- **Dialog focus:** Escape close and focus restoration to the invoking desktop button are tested in CI #49170376814. Backdrop dismissal and full keyboard traversal remain unverified.
+- **Print guide:** guide phase overview dates now use compact month/day formatting. A4 cover, contents and overview pages were visually compared against the immutable Japan reference. PDF generation/page count is tested. **Known gap:** dynamic TOC page numbers are not generated unless explicit page values exist in canonical TOC data; do not invent them. A robust print-pagination solution remains open.
+- **Earlier test corrections:** CI #49170641045 exposed a stale-cache fixture that did not actually execute its initialization script; fixed by using direct executable JavaScript and asserting the cache key exists. CI #49170843738 then passed. Earlier #49170095364 exposed hidden-input selection in a responsive test; corrected to test synchronization through the visible desktop search input. Latest CI #49170376814 passed.
+- **Guardrails unchanged:** Master Schema 1.0 approved; Japan 2026 reference fixtures immutable; Seoul 2027 is a staging pilot/sample, not approved for publication; never overwrite published `docs/` or legacy `trip.json` without explicit owner approval.
 
 ## Next actions — continue in this order
 
 ### P0 — remaining high-visibility parity
 1. Continue day-card header metadata refinement: compare date/location/title/subtitle, accommodation details, badges and tag presentation to the Japan reference. Use canonical fields only; unknown booking/provider/payment states must remain unknown.
-2. Finish desktop/tablet/mobile header comparison using the latest successful screenshots. Sticky shell, responsive clocks and All-filter label have prior automated coverage; only reopen those if a regression is found.
-3. Review sidebar/calendar visual density and selection/today states; complete-month grid and phase-color markers are implemented and tested, but compare the actual sidebar/dialog composition against the reference.
-4. Update this audit after each verified component. Keep structural test, screenshot review and device verification as separate evidence levels.
+2. Finish desktop/tablet/mobile header and sidebar/calendar comparison using latest successful artifacts. Sticky shell, responsive clocks, All-filter label, complete-month calendar and phase markers have automated coverage; only reopen if visual regression is found.
+3. Continue the consolidated visual parity audit across day cards and sidebar, distinguishing structural, automated, visual and device evidence.
 
 ### P1 — day-card information hierarchy
-5. Continue timeline category density/markers and visual comparison.
-6. Weather seasonal fallback and mocked live-response integration are now automated-tested and visually reviewed. Real provider uptime/network reliability and stale/error-cache behavior remain unverified.
-7. Refine POI/map affordances and missing-coordinate behavior; coordinate-based safe links are tested, broader provider choice/visual parity remains open.
-8. Compare note/task spacing and hierarchy to the reference. Typed note icons and checkbox checked appearance are now automated-tested and visually reviewed; cross-reload persistence is not verified.
+4. Continue timeline category density/markers and visual comparison.
+5. Refine POI/map affordances and missing-coordinate behavior; coordinate-based safe links are tested, broader provider choice/visual parity remains open.
+6. Compare notes/tasks spacing and hierarchy to the reference. Typed note icons and checkbox checked appearance are automated-tested and visually reviewed; cross-reload persistence is not verified.
+7. Weather seasonal fallback and mocked live-response integration are automated-tested and visually reviewed. Real provider uptime, actual network reliability and weather stale/error-cache behavior remain unverified.
 
 ### P2 — secondary surfaces and guide
-9. Test news empty-feed, provider-error and stale-cache fallback states; the successful feed and fresh-cache path are already tested. Review dialog focus restoration, backdrop dismissal and keyboard traversal.
-10. Complete A4 guide comparison: licensed local CJK fonts, typography, page composition, TOC references, page breaks and print preview.
-11. Complete a broader accessibility audit.
+8. Complete dialog backdrop dismissal, keyboard traversal and focus behavior across all dialogs. Escape close/focus restoration is tested; full accessibility coverage remains open.
+9. Complete A4 guide comparison for typography, page composition, TOC references, page breaks and print preview. Cover/contents/overview have been visually reviewed; dynamic TOC page numbers remain a known design gap.
+10. Complete broader accessibility review and verify the news/weather live integrations under actual device/network conditions.
 
 ### Release/device gates
-12. Verify iOS Safari Add to Home Screen, standalone launch, safe areas, update lifecycle and offline launch on a real device.
-13. Review Seoul migration report and confirm whether source data is approved real content or remains sample data.
-14. Obtain explicit owner approval before changing published `docs/`, replacing legacy `trip.json` or switching the live site.
+11. Verify iOS Safari Add to Home Screen, standalone launch, safe areas, update lifecycle and offline launch on a real device.
+12. Review Seoul migration report and confirm whether source data is approved real content or remains sample data.
+13. Obtain explicit owner approval before changing published `docs/`, replacing legacy `trip.json` or switching the live site.
 
 ## Objective and approved architecture
 
@@ -78,7 +78,7 @@ Suggested prompt for a new conversation:
 - **Day-card metadata grid:** verified. Renderer commit `fbb8444fa2195c4ea2b2c0835e80575d4a2b57a6`; mobile safeguard commit `ca06ae13f259f0b0d71872866785e68ddde921eb`; browser test correction `f1b5ec3f3ea063ee8feaef45ab69a635e87cc58d`. CI [#49163905134](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49163905134) passed, including Chromium and staging smoke test. Inspected artifact `16695439326`: desktop and tablet use the metadata grid; mobile retains compact flex cards and no visible accommodation column. The test originally failed because the first arrival day legitimately has no hotel; the assertion now targets the first hotel-bearing card.
 - **Calendar selected state:** verified. Renderer commit `cc15eb6455e0b31dfd51d52030192582652afab4`; browser test commit `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190`. CI [#49164030890](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164030890) passed all semantic, migration, renderer, Chromium, PDF and staging checks. Calendar selections now synchronize between sidebar and dialog, visibly mark the selected day, set `aria-current="location"`, and reveal/expand the corresponding day card. Also corrected the weekday CSS selector to match generated `.calendar-header` markup. Inspected artifact `16697013119`: desktop shows selected date styling, tablet header remains aligned, and mobile retains compact cards.
 - **Pages deployment:** [#49164038764](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164038764) succeeded. This is separate from application validation.
-- **Current validation status:** application code through `f27afd06` is green. Later commits update only the handoff/audit documentation; verify current HEAD and latest Actions before making further changes.
+- **Current validation status:** latest application/test commit `e8118a153c1de8fa05b56eedc498dd782a9d1d30` passed full CI #49170843738; current main HEAD `c0696e2af2b1c5a6ccdaa027a94c578ff1fc5420` is a documentation checkpoint. Verify current HEAD and latest Actions before further changes.
 
 
 ### Foundation and data pipeline
