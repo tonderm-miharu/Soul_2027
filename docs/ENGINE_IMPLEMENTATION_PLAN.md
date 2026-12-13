@@ -452,3 +452,10 @@ Release status: the migration adapter and candidate build are implemented; candi
 - The mobile filter controls were found to contain empty-looking SVGs despite valid SVG paths. Explicit SVG stroke attributes and a direct icon regression assertion have now been added; these two final changes are awaiting CI verification.
 
 Responsive browser tests are not a substitute for Safari/iOS testing. Installability, home-screen behavior, safe-area handling and offline launch on iOS remain unverified.
+
+
+### Mobile filter visibility verification — 2026-12-13
+
+- CI run #152 (`49152880302`) passed after explicitly showing all five tag-filter SVGs on compact layouts and verifying their SVG paths/strokes.
+- The previous blank mobile pills were not missing data: legacy responsive CSS hid four filter buttons, while action buttons retained hidden text. The renderer now restores the actual tag filters on mobile and hides the text-only action pills, which remain available in the menu.
+- One final small affordance remains under review: the `All` filter should retain a visible text label on compact screens rather than appearing as an empty active pill. A dedicated assertion has been added and is pending CI.
