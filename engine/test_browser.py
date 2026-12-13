@@ -175,6 +175,10 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(self.migration_report["phase_count"], 4)
         self.page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
         self.assertEqual(self.page.locator(".day-card").count(), 9)
+        first_day_card = self.page.locator(".day-card").first
+        phase_color = self.page.locator(".progress-phase").first.evaluate("el => getComputedStyle(el).getPropertyValue('--phase-color').trim()")
+        self.assertEqual(first_day_card.evaluate("el => el.style.getPropertyValue('--day-phase-color')"), phase_color)
+        self.assertEqual(first_day_card.locator(".day-num-box").evaluate("el => getComputedStyle(el).backgroundColor"), self.page.evaluate("(color) => { const el = document.createElement('div'); el.style.color = color; document.body.append(el); const value = getComputedStyle(el).color; el.remove(); return value; }", phase_color))
         self.assertIn("approx. 150 000 KRW / night", self.page.content())
         self.assertIn("Breakfast", self.page.content())
         labels = self.page.locator(".progress-phase .phase-label")
