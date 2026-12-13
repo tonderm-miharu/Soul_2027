@@ -613,4 +613,4 @@ Remaining parity/release work:
 - A repeat visit to the same accommodation after a gap becomes a separate stay record, while the accommodation entity remains shared.
 - Added a synthetic regression that removes one hotel's day from the middle of the sample sequence and asserts two separate stay periods plus the unassigned gap day.
 - The richer hotel metadata merge and price parser remain covered by the original four migration tests.
-- CI runs #193–#195 are validating the new stay grouping; do not treat it as complete until the newest run passes.
+- CI run #195 (`49156817791`) passed the full workflow. All five migration tests pass, including the new synthetic non-contiguous-stay case; renderer, Chromium integration, migration candidate build and schema checks are green.
