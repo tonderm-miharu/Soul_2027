@@ -6,6 +6,8 @@ on:
       - 'schema/**'
       - 'tools/validate_master_trip.py'
       - 'tools/test_validate_master_trip.py'
+      - 'tools/migrate_legacy_trip.py'
+      - 'trip.json'
       - 'engine/**'
       - 'requirements-dev.txt'
       - '.github/workflows/master-schema-validation.yml'
@@ -27,11 +29,15 @@ jobs:
       - name: Install Chromium for browser integration tests
         run: python -m playwright install --with-deps chromium
       - name: Compile validators, engine and tests
-        run: python -m py_compile tools/validate_master_trip.py tools/test_validate_master_trip.py engine/validate.py engine/model.py engine/build.py engine/test_build.py engine/test_model.py engine/renderers/dashboard.py engine/renderers/guide.py engine/test_renderers.py engine/test_browser.py
+        run: python -m py_compile tools/validate_master_trip.py tools/test_validate_master_trip.py tools/migrate_legacy_trip.py engine/validate.py engine/model.py engine/build.py engine/test_build.py engine/test_model.py engine/renderers/dashboard.py engine/renderers/guide.py engine/test_renderers.py engine/test_browser.py
       - name: Run semantic unit tests
         run: python -m unittest tools.test_validate_master_trip -v
       - name: Validate canonical example trip
         run: python tools/validate_master_trip.py schema/master-trip.example.json
+      - name: Migrate legacy Seoul trip and validate candidate build
+        run: |
+          python tools/migrate_legacy_trip.py trip.json --output "$RUNNER_TEMP/seoul-2027.canonical.json" --report "$RUNNER_TEMP/seoul-2027-migration-report.json"
+          python -m engine.build --trip "$RUNNER_TEMP/seoul-2027.canonical.json" --output "$RUNNER_TEMP/seoul-2027-candidate"
       - name: Run engine and renderer tests
         run: python -m unittest engine.test_build engine.test_model engine.test_renderers -v
       - name: Run Chromium integration tests
