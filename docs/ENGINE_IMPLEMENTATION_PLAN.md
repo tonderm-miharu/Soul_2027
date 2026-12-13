@@ -768,3 +768,9 @@ Remaining parity/release work:
 - Added editorial cover date formatting for fallback ranges while respecting explicit cover date labels; browser tests cover same-month ranges in canonical sample and Seoul pilot. CI #49171464460 passed; artifact 16700416645 visually reviewed.
 - Fixed guide accommodation price rendering: canonical money objects use `display_override` or amount + currency fallback instead of raw dictionary stringification. Browser test asserts the visible Seoul hotel price. Corrected a test-only strict locator assertion in 87c874b4ed70bc60b4d2f840eae7e7b8a195c415; CI #49171908329 passed. Artifact 16700132258 page 6 visually reviewed.
 - Remaining print work: complete A4 page-break comparison, typography review and reliable TOC pagination; no page numbers should be invented.
+
+
+### Latest continuation checkpoint — 2026-12-13
+- Current main HEAD `f873788fa47da9cca9a4c5b148d48b3e7b130ab5`; CI #49172341656 passed all validation, migration, renderer, Chromium, PDF and staging smoke steps. Pages build/deployment #49172340057 succeeded.
+- Commit f873788 adds browser coverage for rendered timeline category markers. Artifact 16700178718 was inspected at desktop/mobile screenshot level; real iOS Safari/device testing remains open.
+- Resume from `PROJECT_STATUS.md` Next actions. Highest priority remains day-card metadata and remaining dashboard visual parity; keep all evidence levels distinct.

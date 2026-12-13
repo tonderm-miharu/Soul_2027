@@ -201,3 +201,9 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Cover fallback dates use editorial month/day formatting and respect an explicit canonical cover date label. CI #49171464460 passed; artifact 16700416645 cover inspected.
 - Guide day cards now format canonical money objects using `display_override`, or amount + currency fallback. They no longer stringify a Python dictionary into the PDF. CI #49171908329 passed; artifact 16700132258 page 6 inspected: title width restored and price label legible.
 - Full A4 page-break/TOC pagination parity remains open; dynamic page numbers must not be invented.
+
+
+### Latest verification — 2026-12-13
+- Current main HEAD `f873788fa47da9cca9a4c5b148d48b3e7b130ab5`; full CI #49172341656 passed, including Chromium integration and screenshot/PDF generation.
+- Browser regression coverage now exercises the rendered timeline category markers. Latest artifact 16700178718 reviewed at desktop and mobile; this does not establish real-device Safari parity.
+- Latest Pages workflow #49172340057 succeeded. Seoul remains a staging pilot; no publication approval is implied.

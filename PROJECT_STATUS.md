@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-13 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest verified application/test commit:** `87c874b4ed70bc60b4d2f840eae7e7b8a195c415`; full validation [#49171908329](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49171908329) passed. Pages deployment [#49171906786](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49171906786) succeeded. The current documentation checkpoint was refreshed after this code/test commit. Always verify current `main` HEAD and latest Actions when resuming.  
+**Latest verified application/test commit:** `f873788fa47da9cca9a4c5b148d48b3e7b130ab5`; full validation [#49172341656](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172341656) passed all jobs, including Chromium, PDF and staging checks. Pages deployment [#49172340057](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172340057) succeeded. The current documentation checkpoint was refreshed after this code/test commit. Always verify current `main` HEAD and latest Actions when resuming.  
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
@@ -23,18 +23,20 @@ Suggested prompt for a new conversation:
 
 ## Authoritative current checkpoint — 2026-12-13
 
-> This section is authoritative and supersedes older pending/next/latest statements in the historical notes below. Always verify current GitHub HEAD and Actions before relying on it.
+> This section is authoritative and supersedes older pending/next/latest statements in the historical notes below. Always verify current `main` HEAD and latest Actions when resuming.
 
-- **Latest application/test commit:** `87c874b4ed70bc60b4d2f840eae7e7b8a195c415`. Full validation [CI #49171908329](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49171908329) passed all jobs, including schema/semantic validation, migration, renderer tests, Chromium, PDF and staging checks.
-- **Latest Pages build/deployment:** [#49171906786](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49171906786) succeeded. This is a build/deployment result, not approval to replace/publish the Seoul candidate as the live product.
-- **Guide cover dates:** renderer commit `982e9cda74ba0bbd51a1b8d00f43ba405d3de7bc` formats fallback date ranges as editorial month/day labels (e.g. `June 22–30, 2027`) while respecting explicit `cover.date_label`. Browser test verifies both the canonical sample and Seoul candidate. CI #49171464460 passed; cover screenshot in artifact 16700416645 inspected.
-- **Guide accommodation prices:** renderer commit `19a1fd87ac43bf619a058ab54d10186da08a1f01` formats canonical money objects using `display_override`, or amount + currency fallback, rather than serializing the object into the PDF. Browser test asserts the Seoul hotel displays `approx. 150 000 KRW / night` and that no raw money object appears. A test assertion initially failed due to Playwright strict-mode matching multiple region pages; corrected in commit `87c874b4ed70bc60b4d2f840eae7e7b8a195c415`. CI #49171908329 passed.
-- **Visual review:** artifact [16700132258](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49171908329) downloaded and inspected. A4 page 6 now shows the full title “Arrival and Namsan Tower” on one line and the readable override price in red; no raw dictionary text. Cover from artifact [16700416645](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49171464460) shows `June 22–30, 2027` instead of ISO dates. This confirms these specific PDF fixes, not complete page-break parity.
-- **News state coverage:** successful feed + fresh cache, empty feed, provider failure without cache, and stale cache fallback are automated-tested. The latest stale-cache test seeds browser localStorage before app code, verifies the cache entry exists, forces HTTP 503, and asserts cached content in sidebar and dialog. CI #49170843738 passed; artifact 16698994326 visually reviewed.
-- **Dialogs:** Escape close and focus restoration to the invoking desktop button are tested in CI #49170376814. Backdrop dismissal and full keyboard traversal remain unverified.
-- **Weather:** seasonal fallback and mocked live Open-Meteo response update inline day cards, expanded details and dialog; CI #49169077879 passed and artifact 16699770059 was inspected. Real provider uptime, actual network reliability and weather stale/error-cache behavior remain unverified.
-- **TOC/page layout gap:** dynamic TOC page numbers are not generated unless explicit page values exist in canonical TOC data. Do not invent them. A robust print-pagination solution and full A4 page-break comparison remain open.
-- **Guardrails unchanged:** Master Schema 1.0 approved; Japan 2026 reference fixtures immutable; Seoul 2027 is a staging pilot/sample, not approved for publication; never overwrite published `docs/` or legacy `trip.json` without explicit owner approval.
+- **Current main HEAD:** `f873788fa47da9cca9a4c5b148d48b3e7b130ab5` — `Exercise rendered timeline category markers in browser fixture`.
+- **Latest full validation:** [CI #49172341656](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172341656), all steps passed: schema/semantic validation, legacy migration, canonical and candidate validation, engine/renderer tests, Chromium integration, browser screenshots/A4 PDF and staging smoke test.
+- **Latest Pages build/deployment:** [#49172340057](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172340057), success. This is a build/deployment result, not approval to replace/publish the Seoul candidate as the live product.
+- **Visual artifact:** [16700178718](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172341656) downloaded and inspected. Desktop and mobile Seoul candidate screenshots were reviewed. The desktop retains phase strip, header/filter controls, clocks, calendar/news sidebar and day cards; mobile retains compact phase/header controls and readable stacked day cards. The artifact includes sample dashboard, reference screenshots, tablet screenshots, guide PDFs and state screenshots. This is automated-browser screenshot review, not real iOS Safari/device verification.
+- **Latest delta since prior verified application checkpoint:** commit `f873788fa47da9cca9a4c5b148d48b3e7b130ab5` adds a browser regression assertion exercising the rendered timeline category markers. It passed the full Chromium workflow. The preceding documentation checkpoint commit `6e8c231dd0f0147bc15c1e6ea18d105b35f427d5` records previously verified A4 cover/money rendering fixes and dashboard audit state.
+- **A4 cover dates:** renderer commit `982e9cda74ba0bbd51a1b8d00f43ba405d3de7bc` formats fallback date ranges as editorial month/day labels (e.g. `June 22–30, 2027`) while respecting explicit `cover.date_label`. Browser test verifies canonical sample and Seoul candidate. CI #49171464460 passed; cover screenshot in artifact 16700416645 inspected.
+- **Guide accommodation prices:** renderer commit `19a1fd87ac43bf619a058ab54d10186da08a1f01` formats canonical money objects using `display_override`, or amount + currency fallback, rather than serializing the object into the PDF. Browser test asserts the Seoul hotel displays `approx. 150 000 KRW / night` and no raw money object appears. Assertion correction commit `87c874b4ed70bc60b4d2f840eae7e7b8a195c415`; CI #49171908329 passed.
+- **News state coverage:** successful feed + fresh cache, empty feed, provider failure without cache, and stale cache fallback are automated-tested. CI #49170843738 passed; state screenshots were visually reviewed.
+- **Dialogs:** Escape close and focus restoration to the invoking desktop button are tested. Backdrop dismissal and full keyboard traversal remain unverified.
+- **Weather:** seasonal fallback and mocked live Open-Meteo response update inline day cards, expanded details and dialog; CI #49169077879 passed. Real provider uptime/network reliability and stale/error-cache behavior remain unverified.
+- **Dashboard:** phase overview, day-card metadata, selected calendar state, POI/map links, weather, notes/tasks, timeline, clocks and responsive breakpoints have varying automated coverage. Refer to `docs/DASHBOARD_PARITY_AUDIT.md` for component-by-component status; do not interpret a passed CI run as complete visual parity.
+- **Release guardrails:** Master Schema 1.0 approved; Japan 2026 reference fixtures immutable; Seoul 2027 remains a staging pilot/sample, not approved for publication. Never overwrite published `docs/` or legacy `trip.json` without explicit owner approval.
 
 ## Next actions — continue in this order
 
@@ -44,10 +46,10 @@ Suggested prompt for a new conversation:
 3. Continue the consolidated visual parity audit across day cards and sidebar, distinguishing structural, automated, visual and device evidence.
 
 ### P1 — day-card information hierarchy
-4. Continue timeline category density/markers and visual comparison.
+4. Continue timeline category density/markers and visual comparison. Category marker regression now has browser coverage; finer visual parity remains open.
 5. Refine POI/map affordances and missing-coordinate behavior; coordinate-based safe links are tested, broader provider choice/visual parity remains open.
 6. Compare notes/tasks spacing and hierarchy to the reference. Typed note icons and checkbox checked appearance are automated-tested and visually reviewed; cross-reload persistence is not verified.
-7. Weather seasonal fallback and mocked live-response integration are automated-tested and visually reviewed. Real provider uptime, actual network reliability and weather stale/error-cache behavior remain unverified.
+7. Weather seasonal fallback and mocked live-response integration are automated-tested and visually reviewed. Real provider uptime, actual network reliability and stale/error-cache behavior remain unverified.
 
 ### P2 — secondary surfaces and guide
 8. Complete dialog backdrop dismissal, keyboard traversal and focus behavior across all dialogs. Escape close/focus restoration is tested; full accessibility coverage remains open.
