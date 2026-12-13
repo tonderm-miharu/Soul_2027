@@ -264,3 +264,13 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Renderer commit: `ca06ae13f259f0b0d71872866785e68ddde921eb`.
 - Test commit / current application HEAD: `be2ecc64985cb1de71e3a9d2fbf811ac2fe4cec1`.
 - This supersedes the earlier pending day-card validation commit; verify the newest workflow before visual approval.
+
+
+## Day-card regression test correction — 2026-12-13
+
+- Validation [#49162220945](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49162220945) failed in Chromium only because the new test assumed the first itinerary card always had accommodation markup.
+- The Seoul pilot's first day is an arrival/flight day and legitimately has no hotel. The renderer correctly omits `.hotel-name` for that day; this is not a product defect.
+- Inspected failed-run screenshots: desktop day cards show the intended date / day-information / hotel-metadata / action hierarchy; mobile remains compact, with accommodation metadata hidden and no apparent overflow.
+- Corrected the test to select the first card that actually contains a hotel name, while retaining the grid and width assertions against the first card. The test verifies that at least one hotel-bearing card exists before checking its title attribute.
+- Test correction commit: `f1b5ec3f3ea063ee8feaef45ab69a635e87cc58d`.
+- New validation must pass before the day-card refinement is marked verified. No production behavior was changed by this correction.
