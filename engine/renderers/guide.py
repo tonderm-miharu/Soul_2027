@@ -31,6 +31,23 @@ def _cover_date_label(start: Any, end: Any) -> str:
     return f"{first.strftime('%B')} {first.day}, {first.year} – {last.strftime('%B')} {last.day}, {last.year}"
 
 
+def _money_label(value: Any) -> str:
+    if isinstance(value, dict):
+        override = value.get("display_override")
+        if override:
+            return str(override)
+        amount = value.get("amount")
+        currency = value.get("currency")
+        if amount is not None and currency:
+            try:
+                amount_label = f"{float(amount):g}"
+            except (TypeError, ValueError):
+                amount_label = str(amount)
+            return f"{amount_label} {currency}"
+        return ""
+    return "" if value is None else str(value)
+
+
 def _render_blocks(blocks: list[dict[str, Any]]) -> str:
     rendered = []
     for block in blocks:
@@ -92,9 +109,12 @@ def _render_day(day: dict[str, Any]) -> str:
     notes = "".join(note_parts)
     subtitle = day.get("subtitle", "")
     hotel_name = accommodation.get("name", "")
-    price = stay.get("price_label") or accommodation.get("price_label") or ""
-    if not price and stay.get("price") is not None:
-        price = str(stay.get("price"))
+    price = (
+        _money_label(stay.get("price_label"))
+        or _money_label(accommodation.get("price_label"))
+        or _money_label(stay.get("price"))
+        or _money_label(accommodation.get("price"))
+    )
     return (
         '<div class="day-card">'
         '<div class="day-header">'

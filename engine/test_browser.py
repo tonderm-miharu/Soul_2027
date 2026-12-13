@@ -566,6 +566,11 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(self.page.locator(".cover-kanji").inner_text(), "서울")
         self.assertEqual(self.page.locator(".overview-phase .dates").first.inner_text(), "Jun 22–23")
         self.assertNotIn("2027-06-22 – 2027-06-23", self.page.locator(".overview-page").inner_text())
+        self.assertEqual(
+            self.page.locator(".day-card .day-hotel .price").first.inner_text(),
+            "approx. 150 000 KRW / night",
+        )
+        self.assertNotIn("'amount':", self.page.locator(".region-page").inner_text())
         pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(pdf.startswith(b"%PDF"))
         self.assertGreater(pdf.count(b"/Type /Page"), 5)
