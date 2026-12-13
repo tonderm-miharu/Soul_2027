@@ -1,5 +1,6 @@
 """Chromium integration tests for generated itinerary and guide outputs."""
 import os
+import shutil
 import tempfile
 import threading
 import unittest
@@ -16,6 +17,9 @@ class BrowserIntegrationTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.output = Path(cls.temp.name) / "site"
         build(ROOT / "schema" / "master-trip.example.json", cls.output)
+        reference_dir = ROOT / "engine" / "tests" / "reference" / "japan2026"
+        shutil.copyfile(reference_dir / "itinerar.html", cls.output / "japan-reference.html")
+        shutil.copyfile(reference_dir / "japan-travel-guide.html", cls.output / "japan-guide-reference.html")
         handler = partial(SimpleHTTPRequestHandler, directory=str(cls.output))
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
@@ -88,6 +92,19 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertGreater(len(pdf), 10000)
         self.assertGreaterEqual(pdf.count(b"/Type /Page"), 3)
         (self.artifacts / "guide-a4.pdf").write_bytes(pdf)
+
+    def test_japan_reference_screenshots_for_visual_comparison(self):
+        self.page.route("https://api.open-meteo.com/**", lambda route: route.abort())
+        self.page.route("https://**", lambda route: route.continue_() if "fonts.googleapis.com" in route.request.url or "fonts.gstatic.com" in route.request.url else route.abort())
+        self.page.goto(self.base_url + "/japan-reference.html", wait_until="domcontentloaded")
+        self.page.wait_for_timeout(1200)
+        self.page.screenshot(path=str(self.artifacts / "japan-reference-dashboard-desktop.png"), full_page=False)
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.page.screenshot(path=str(self.artifacts / "japan-reference-dashboard-mobile.png"), full_page=False)
+        self.page.goto(self.base_url + "/japan-guide-reference.html", wait_until="domcontentloaded")
+        reference_pdf = self.page.pdf(format="A4", print_background=True)
+        self.assertTrue(reference_pdf.startswith(b"%PDF"))
+        (self.artifacts / "japan-reference-guide-a4.pdf").write_bytes(reference_pdf)
 
     def test_service_worker_precache_and_offline_navigation(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
