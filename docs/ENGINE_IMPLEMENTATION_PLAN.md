@@ -718,3 +718,10 @@ Remaining parity/release work:
 ### Weather/POI screenshot review — 2026-12-13
 - CI #49167552855 passed weather fallback and POI map assertions. Weather fallback screenshot reviewed successfully.
 - POI/notes screenshot was collapsed despite DOM content assertions. Updated test to ensure day card is expanded and inner content fits before capture; commit 4ee33c099a5422e2aeaabf751d5547effe3784e9 pending CI and screenshot review.
+
+
+### GitHub Actions notification burst — 2026-12-13
+- Multiple failed email notifications came from genuine failed Chromium runs, each triggered by a separate rapid push to `engine/**`. The specific test failure was an ambiguous weather-dialog locator matching both desktop view and menu buttons; changed to `.view-btn[data-open-dialog="weather-dialog"]`.
+- Validation #49167653485 passed all jobs on `ec8fa30ebd69e128950e687aed183c0aa4247f03`.
+- Added `concurrency.group` scoped to `github.ref` and `cancel-in-progress: true` to the workflow in commit `57331e3df274e66001c6f093b515731744212007`; verify its workflow run.
+- Going forward, batch implementation/test edits into one commit per coherent work unit to avoid triggering repeated CI runs. Do not turn off validation as a way to suppress mail.
