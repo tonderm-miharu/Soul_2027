@@ -159,5 +159,42 @@ class RendererTests(unittest.TestCase):
         self.assertNotIn("<script>&lt;script&gt;</script>", hostile)
 
 
+    def test_dashboard_renders_stop_map_actions_and_rejects_unsafe_urls(self):
+        data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        data["locations"][1]["map_query"] = "Ridge viewpoint, Austria"
+        data["locations"][1]["description"] = "A panoramic lookout."
+        data["days"][1]["stops"][0].update({
+            "category": "Viewpoint", "status": "optional",
+            "note": "Visit if the weather is clear.",
+            "url": "javascript:alert(1)"
+        })
+        data["tasks"] = [{
+            "id": "unsafe-task", "text": "Unsafe reference", "status": "open",
+            "url": "javascript:alert(1)"
+        }]
+        data["links"] = [{
+            "id": "unsafe-link", "label": "Unsafe link",
+            "url": "javascript:alert(1)"
+        }]
+        data["contacts"] = [{
+            "id": "contact-safe", "name": "Local host",
+            "email": "host@example.com", "phone": "+431234"
+        }, {
+            "id": "contact-unsafe", "name": "Unsafe contact",
+            "url": "javascript:alert(1)"
+        }]
+        rendered = render_dashboard(dashboard_context(build_model(data)))
+        self.assertIn("Ridge viewpoint", rendered)
+        self.assertIn("A panoramic lookout.", rendered)
+        self.assertIn("Visit if the weather is clear.", rendered)
+        self.assertIn("Viewpoint", rendered)
+        self.assertIn("Map ↗", rendered)
+        self.assertIn('href="https://www.google.com/maps/search/?api=1&amp;query=Ridge+viewpoint%2C+Austria"', rendered)
+        self.assertIn('href="mailto:host@example.com"', rendered)
+        self.assertIn('href="tel:+431234"', rendered)
+        self.assertNotIn('href="javascript:', rendered)
+        self.assertNotIn("alert(1)", rendered)
+
+
 if __name__ == "__main__":
     unittest.main()
