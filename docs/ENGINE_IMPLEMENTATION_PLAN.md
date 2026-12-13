@@ -530,3 +530,11 @@ Remaining parity/release work:
 - CI run #166 (`49153943473`) passed the extended offline/PWA regression: the root sample trip remains cached after visiting the nested `/seoul/` app, the Seoul service worker gets a path-scoped cache, and the Seoul dashboard reloads while offline.
 - The generated worker scopes cleanup to cache keys containing its own registration scope; unrelated trip caches are retained.
 - These checks are Chromium automation only. iOS Safari installation/offline behavior is still an explicit release gate and has not been tested.
+
+
+### Keyboard accessibility and CJK fallback checkpoint — 2026-12-13
+
+- CI run #167 (`49154112237`) passed keyboard activation of day-card controls using both Space and Enter, plus dialog accessible-name assertions.
+- The guide's preferred Japanese serif stack now includes Korean and CJK system fallback families (`Noto Serif KR`, `Noto Serif CJK JP`, `Noto Serif CJK KR`) before generic serif fallback. This improves fallback selection but does not replace the still-open task of bundling a licensed local CJK font.
+- CI run #168 (`49154140652`) passed after the font-stack change.
+- Keyboard and dialog smoke checks are incremental accessibility coverage, not a complete WCAG/axe audit or iOS VoiceOver assessment.
