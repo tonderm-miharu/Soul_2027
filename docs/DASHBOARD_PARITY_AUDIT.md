@@ -144,3 +144,9 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### Weather fallback and POI map-link tests — pending CI
 - Weather browser fixture now uses a real canonical guide-region ID (`guide-arrival`) after semantic validation rejected an invented region ID. It exercises seasonal fallback values in inline card, expanded details and weather dialog.
 - Migrated Seoul browser test now asserts three POIs, safe Google Maps link behavior, and visible day notes. Commit 319bf458937cfea3b77e45e82ad71a35b518de87; CI #49167259570 pending.
+
+
+### Weather fallback and POI/map affordances — automated-tested, visual review pending
+- CI #49167415722 passed seasonal fallback rendering in inline day-card weather, expanded detail and weather dialog. Test uses explicit fixture data only; the canonical master and Seoul trip data are not altered.
+- POI map links now prefer explicit map URL, map query or address, then precise coordinates, then name. Links include accessible labels and retain `target=_blank` with `noopener noreferrer`. Migrated Seoul browser assertions cover three POIs and the first map link.
+- Latest test commit a8e50f247522c9a0421b208d2333d2f11fad9d94 captures weather fallback and expanded POI/notes screenshots for visual review; CI pending.

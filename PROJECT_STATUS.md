@@ -25,7 +25,7 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes any older "pending", "next", or "latest" status statements in the historical notes below. When entries conflict, use this section and verify GitHub Actions.
 
-- Latest application/test commit: `319bf458937cfea3b77e45e82ad71a35b518de87` (weather fallback browser regression plus POI map-link and day-note assertions in migrated Seoul). Timeline full-expansion wait passed in CI #49166780319.
+- Latest application/test commit: `a8e50f247522c9a0421b208d2333d2f11fad9d94` (captures separate weather fallback and expanded POI/notes screenshots). Previous test/code commit passed CI #49167415722.
 - Renderer change: `c673156fc169c28e16d5ae86d8161b5d379c9d69`.
 - Latest fully CI-verified application/test commit: `ba6356ca4dde3b6aa15afc0a03ba920e4f951a37`; full validation [#49166780319](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49166780319) passed, including semantic, migration, renderer, Chromium, PDF and staging checks. Artifact `16698118312` was inspected: expanded timeline now displays the schedule and places columns fully, without clipping. Timeline expansion/screenshot synchronization is automated-tested and visually reviewed at desktop; the mobile dashboard screenshot was also inspected.
 - Complete-month calendar implementation: renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser test commit `d154f13865951a899653bf2e81b0744ca4544a13`. Calendar now renders every date in each trip month, including muted, non-clickable dates outside the itinerary. Active trip days remain clickable and retain canonical phase-color markers and synchronized selected state. Test verifies June 2027 contains all 30 dates, including 21 inactive dates before the June 22 pilot start.
@@ -397,3 +397,10 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - First weather fixture attempt failed before tests because the test used a non-existent `guide.regions[].id` value (`central-europe`). Semantic validation correctly rejected the fixture; no product defect. Updated the test fixture to use the canonical guide region ID `guide-arrival` and kept location coordinates explicit.
 - Added migrated Seoul POI assertions: three stops on the arrival day, first map link uses Google Maps search, opens a new tab with `noopener`, and the day note is present. No source trip data changed.
 - Latest test commit `319bf458937cfea3b77e45e82ad71a35b518de87`; CI #49167259570 in progress. Inspect failures before treating weather/POI as verified.
+
+
+### Weather fallback and POI/map behavior — automated-tested (2026-12-13)
+- CI #49167415722 passed. Browser test exercised a generated fixture with explicit seasonal fallback: inline high temperature, expanded day weather range/badge, and weather dialog card values/label all passed. The first run failed only because a test locator matched both desktop and mobile Weather buttons; changed it to the desktop `.view-btn` selector.
+- Migrated Seoul POI test passed: three places are present; the first link opens Google Maps in a new tab with `noopener`; note text is visible.
+- POI renderer improvement: when no explicit map URL, map query or address is configured, coordinates are preferred over ambiguous place names. POI link now has an explicit accessible `aria-label`. Renderer commit `9997e0ffa0761e70c70a10b820fc46d5cd53a451`; browser assertion commit `c7e3f1b708823f72511fcc5c16a8d41fc491bc48`; CI #49167415722 passed after test locator correction.
+- Latest screenshot capture commit `a8e50f247522c9a0421b208d2333d2f11fad9d94` adds `weather-seasonal-fallback.png` and `seoul-expanded-poi-notes.png`; pending CI and visual review.

@@ -707,3 +707,9 @@ Remaining parity/release work:
 - Added browser test fixture for seasonal fallback weather; first attempt was correctly rejected by semantic validation because its region ID was not in guide.regions. Corrected to guide-arrival.
 - Added POI map-link and day-note assertions against the migrated Seoul sample; no source trip data was changed.
 - Test commit 319bf458937cfea3b77e45e82ad71a35b518de87; CI #49167259570 pending.
+
+
+### Weather fallback and POI/map affordances — 2026-12-13
+- CI #49167415722 passed seasonal fallback tests for inline, expanded and dialog views. Test fixture is isolated and does not change canonical trip or Seoul source data.
+- POI map links prefer exact coordinates when no explicit map URL/query/address is supplied and expose an explicit aria-label. Browser assertions cover safe new-tab behavior and day notes.
+- Added dedicated weather and expanded POI/notes screenshots in test commit a8e50f247522c9a0421b208d2333d2f11fad9d94; pending CI/visual review.

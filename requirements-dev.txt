@@ -1,2 +1,0 @@
-jsonschema>=4.21,<5
-playwright>=1.50,<2
