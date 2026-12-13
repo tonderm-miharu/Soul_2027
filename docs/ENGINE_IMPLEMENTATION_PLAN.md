@@ -614,3 +614,10 @@ Remaining parity/release work:
 - Added a synthetic regression that removes one hotel's day from the middle of the sample sequence and asserts two separate stay periods plus the unassigned gap day.
 - The richer hotel metadata merge and price parser remain covered by the original four migration tests.
 - CI run #195 (`49156817791`) passed the full workflow. All five migration tests pass, including the new synthetic non-contiguous-stay case; renderer, Chromium integration, migration candidate build and schema checks are green.
+
+
+### Legacy task priority normalization — 2026-12-13
+
+- The legacy setup guide documents the value `med` for medium-priority tasks, while the canonical schema uses `medium`.
+- The migration adapter now normalizes this documented alias instead of silently dropping it.
+- Added a dedicated migration test for the `med` → `medium` conversion. CI validation is pending.
