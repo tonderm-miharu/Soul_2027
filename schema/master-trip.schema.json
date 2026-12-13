@@ -98,6 +98,9 @@
     },
     "provenance": {
       "$ref": "#/$defs/provenance"
+    },
+    "news": {
+      "$ref": "#/$defs/news"
     }
   },
   "$defs": {
@@ -1507,6 +1510,52 @@
         }
       },
       "additionalProperties": true
+    },
+    "news": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "title": {
+          "type": "string",
+          "default": "Trip News"
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "rss2json"
+          ],
+          "default": "rss2json"
+        },
+        "feed_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "api_url": {
+          "type": "string",
+          "format": "uri",
+          "default": "https://api.rss2json.com/v1/api.json"
+        },
+        "cache_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 168,
+          "default": 6
+        },
+        "max_items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "default": 5
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
