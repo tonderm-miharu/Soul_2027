@@ -352,6 +352,32 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertIn(error_text, self.page.locator("#news-modal-list").inner_text())
         self.page.screenshot(path=str(self.artifacts / "news-error-state.png"), full_page=True)
 
+    def test_news_stale_cache_is_used_when_provider_fails(self):
+        requests = []
+        self.page.add_init_script("""() => {
+          localStorage.setItem("trip:sample-trip:news:v1", JSON.stringify({
+            saved_at: Date.now() - 7 * 60 * 60 * 1000,
+            items: [{
+              title: "Cached transit advisory",
+              link: "https://example.com/cached",
+              pubDate: "2027-06-22",
+              description: "Previously fetched service update"
+            }]
+          }));
+        }""")
+        def handle(route):
+            requests.append(route.request.url)
+            route.fulfill(status=503, content_type="application/json", body='{"status":"error"}')
+        self.page.route("https://api.rss2json.com/**", handle)
+        self.page.goto(self.base_url + "/news/itinerary.html", wait_until="networkidle")
+        self.assertEqual(len(requests), 1)
+        self.assertIn("Cached transit advisory", self.page.locator("#news-list").inner_text())
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.page.locator("#menuBtn").click()
+        self.page.locator('#menuDropdown [data-open-dialog="news-dialog"]').click()
+        self.assertIn("Cached transit advisory", self.page.locator("#news-modal-list").inner_text())
+        self.page.screenshot(path=str(self.artifacts / "news-stale-cache.png"), full_page=True)
+
     def test_optional_news_feed_loads_and_uses_local_cache(self):
         requests = []
         response = {
