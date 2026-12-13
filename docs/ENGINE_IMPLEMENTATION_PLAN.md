@@ -687,3 +687,7 @@ Remaining parity/release work:
 
 ### Timeline regression assertion correction — 2026-12-13
 - Chromium run #49166129009 failed on an incorrect hard-coded event title only. Canonical fixture title is `Arrive and check in`; browser test now expects that exact value. Corrected test commit `283f96e42016876591c485d613207ecd35bf7cd1`; rerun pending.
+
+
+### Timeline screenshot clipping — 2026-12-13
+- Successful CI #49166391072 was not sufficient for visual sign-off: artifact 16698250913 showed the expanded day card's inner content clipped. Test now waits for full inner-content fit before capture; commit ba6356ca4dde3b6aa15afc0a03ba920e4f951a37; CI #49166780319 pending.
