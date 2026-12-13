@@ -128,6 +128,22 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-desktop.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-mobile.png"), full_page=True)
+        self.page.locator("#menuBtn").click()
+        self.assertEqual(self.page.locator("#menuBtn").get_attribute("aria-expanded"), "true")
+        self.assertTrue(self.page.locator("#menuDropdown").evaluate("(el) => el.classList.contains('open')"))
+        self.page.locator('#menuDropdown [data-open-dialog="contacts-dialog"]').click()
+        self.assertTrue(self.page.locator("#contacts-dialog").evaluate("(el) => el.open"))
+        self.page.keyboard.press("Escape")
+        self.page.locator("#searchHeader").fill("DMZ")
+        self.assertEqual(self.page.locator("#search").input_value(), "DMZ")
+        self.page.locator("#searchHeader").fill("")
+        for width in (400, 500, 600, 700, 768, 900, 901, 1365):
+            self.page.set_viewport_size({"width": width, "height": 900})
+            actual_width = self.page.evaluate("document.documentElement.scrollWidth")
+            self.assertLessEqual(actual_width, width, msg=f"Horizontal overflow at {width}px: {actual_width}px")
+            if width in (768, 901):
+                self.page.screenshot(path=str(self.artifacts / f"seoul-dashboard-{width}.png"), full_page=True)
+        self.page.set_viewport_size({"width": 390, "height": 844})
         overflow = self.page.evaluate("""() => Array.from(document.querySelectorAll('body *')).map(el => {
           const r = el.getBoundingClientRect();
           const s = getComputedStyle(el);
