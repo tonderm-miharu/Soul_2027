@@ -533,7 +533,12 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 <style>
 /* Engine-specific corrections layered over the pinned reference design tokens. */
 .progress-strip {{ background: #0a0a0a; }}
-.progress-phases {{ display: flex; align-items: stretch; justify-content: center; gap: 5px; min-width: max-content; width: 100%; }}
+.progress-phases {{ display: flex !important; align-items: stretch; justify-content: center; gap: 5px; min-width: max-content; width: 100%; }}
+.progress-phases > .progress-phase {{ display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; flex: 1 1 0; width: auto; min-width: 90px; min-height: 38px; font-size: 10px !important; line-height: 1.25; white-space: normal; }}
+.progress-phases > .progress-phase > .phase-label,
+.progress-phases > .progress-phase > .phase-days {{ display: block !important; position: static !important; visibility: visible !important; opacity: 1 !important; height: auto !important; max-height: none !important; overflow: visible; }}
+.progress-phases > .progress-phase > .phase-label {{ color: var(--phase-color, var(--accent)) !important; font-size: 10px !important; font-weight: 700; white-space: nowrap; }}
+.progress-phases > .progress-phase > .phase-days {{ color: var(--text-muted) !important; font-size: 9px !important; flex: none !important; white-space: nowrap; }}
 .progress-phase {{ flex: 1 1 0; width: auto; min-width: 90px; min-height: 38px; }}
 .progress-phase .phase-label {{ display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }}
 .progress-phase .phase-days {{ display: block; flex: none; white-space: nowrap; line-height: 1.25; }}
