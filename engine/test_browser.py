@@ -54,11 +54,11 @@ class BrowserIntegrationTests(unittest.TestCase):
             {"id": "weather-warning", "kind": "warning", "text": "Check local conditions before setting out"},
             {"id": "weather-tip", "kind": "tip", "text": "Carry a light layer"},
         ]
-        weather_data["tasks"] = [{
+        weather_data.setdefault("tasks", []).append({
             "id": "weather-check", "text": "Review the forecast before departure",
             "status": "open", "priority": "medium", "day_id": "day-01",
-        }]
-        weather_data["days"][0]["task_ids"] = ["weather-check"]
+        })
+        weather_data["days"][0]["task_ids"] = list(weather_data["days"][0].get("task_ids", [])) + ["weather-check"]
         weather_path = Path(cls.temp.name) / "weather-trip.json"
         weather_path.write_text(json.dumps(weather_data, ensure_ascii=False), encoding="utf-8")
         cls.weather_output = cls.output / "weather"
