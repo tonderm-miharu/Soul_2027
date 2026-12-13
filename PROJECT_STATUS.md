@@ -226,3 +226,14 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 ### Validation baseline
 - Last fully successful validation before the tablet change: [#49159583355](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49159583355), commit `3f87128fd21661b241d775e5b3d4e3bc18485228`.
 - The current HEAD is newer than that green baseline; do not describe the current HEAD as fully green until #49159825572 (or a newer run on the current HEAD) completes successfully.
+
+
+## Tablet header regression diagnosis and correction — 2026-12-13
+
+- Validation [#49159825572](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49159825572) failed only in Chromium test `test_mobile_layout_and_a4_guide_pdf`; all semantic, migration, renderer, and other browser checks passed.
+- Exact assertion: tablet timezone clock top coordinate differed from mobile-search top coordinate by 55 px (expected <12 px).
+- Downloaded and inspected failure artifact `16695551279`, especially `seoul-dashboard-768.png`. The screenshot showed search occupying its own row and clocks below it.
+- Root cause found in CSS cascade: an older, later-declared `@media (min-width: 601px) and (max-width: 900px)` block overrode the new tablet grid, explicitly setting `.tz-mobile { display:none }` and `.header-top` areas to put search on a full-width row. The first new tablet block therefore did not control the final layout.
+- Corrected the later/overriding tablet block to use the intended grid areas `"brand countdown" "clocks search"`, explicitly display clocks, and align search with clocks. The regression test remains unchanged; no assertion was weakened or removed.
+- Fix commit: `7ef397de70cc4fbada220514fa459215ac381f58`.
+- New validation for this fix is expected from the commit trigger and must be checked before claiming the tablet fix passes. Inspect the new 768 px screenshot and ensure there is no horizontal overflow.
