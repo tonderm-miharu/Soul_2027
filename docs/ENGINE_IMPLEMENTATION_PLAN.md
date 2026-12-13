@@ -663,4 +663,4 @@ Remaining parity/release work:
 ### Complete-month calendar refinement — 2026-12-13
 - Candidate sidebar calendar previously reserved blank grid cells for dates outside the itinerary, leaving a large empty-looking region when the trip began late in a month. It now renders all month day numbers; non-trip dates are muted and non-interactive, while trip dates remain linked and phase-colored.
 - Renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; Chromium test commit `d154f13865951a899653bf2e81b0744ca4544a13`.
-- Validation #49165057069 is pending. Review desktop/tablet/mobile screenshots after CI.
+- Validation #49165057069 passed; artifact 16697488537 was visually reviewed at desktop, tablet and mobile sizes. Pages deployment #49165122218 also succeeded.
