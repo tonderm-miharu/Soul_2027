@@ -146,6 +146,11 @@ class RendererTests(unittest.TestCase):
         self.assertIn("api.open-meteo.com/v1/forecast", rendered)
         self.assertIn("trip:'+cfg.trip_id+':weather:v1", rendered)
         self.assertIn("Forecast unavailable", rendered)
+        self.assertIn('id="weather-inline-day-01"', rendered)
+        self.assertIn('data-weather-day="day-01"', rendered)
+        self.assertIn('id="weather-detail-day-01"', rendered)
+        self.assertIn('class="weather-icon wi-partly"', rendered)
+        self.assertIn("seasonal average", rendered)
 
     def test_dashboard_print_expands_then_restores_each_day_state(self):
         self.assertIn('id="print-itinerary"', self.dashboard)
