@@ -657,4 +657,4 @@ Remaining parity/release work:
 ### Calendar phase-color parity refinement — 2026-12-13
 - Added canonical phase-color markers to sidebar and dialog calendar cells, using the same phase color as the associated day card. Added Chromium coverage for the data-token match and rendered marker.
 - Renderer commit `4ac2304c9491b4bffde3d451cb056d9ee73b8797`; browser test commit `9b86d0686096ed962af67ea049a7277afbf5fa50`.
-- Validation #49164323095 is pending; visual review is required before marking complete.
+- Validation #49164323095 passed; browser artifact 16697381154 was visually reviewed at desktop, tablet and mobile sizes.
