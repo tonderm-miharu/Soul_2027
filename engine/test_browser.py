@@ -570,7 +570,7 @@ class BrowserIntegrationTests(unittest.TestCase):
             self.page.locator(".day-card .day-hotel .price").first.inner_text(),
             "approx. 150 000 KRW / night",
         )
-        self.assertNotIn("'amount':", self.page.locator(".region-page").inner_text())
+        self.assertNotIn("'amount':", "\n".join(self.page.locator(".region-page").all_inner_texts()))
         pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(pdf.startswith(b"%PDF"))
         self.assertGreater(pdf.count(b"/Type /Page"), 5)
