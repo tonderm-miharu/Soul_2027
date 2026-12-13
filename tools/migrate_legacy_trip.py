@@ -113,7 +113,10 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
 
     tasks, day_task_ids = [], {day["date"]: [] for day in days_source}
     for task in source.get("tasks", []):
-        item = {"id": "task-" + slug(task["id"]), "text": task["text"], "status": "open"}
+        item = {
+            "id": "task-" + slug(task["id"]), "text": task["text"],
+            "status": "done" if task.get("done") is True or task.get("priority") == "done" else "open",
+        }
         if task.get("date"):
             item["due_date"] = task["date"]
         if task.get("priority") in {"low", "medium", "high", "urgent"}:
@@ -121,8 +124,14 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
         tasks.append(item)
     for day in days_source:
         for i, task in enumerate(day.get("tasks", []), 1):
+            if isinstance(task, str):
+                task = {"text": task}
             tid = "task-" + slug(task.get("id") or f"{day_ids[day['date']]}-{i}")
-            tasks.append({"id": tid, "text": task["text"], "status": "open", "day_id": day_ids[day["date"]]})
+            tasks.append({
+                "id": tid, "text": task["text"],
+                "status": "done" if task.get("done") is True or task.get("priority") == "done" else "open",
+                "day_id": day_ids[day["date"]],
+            })
             day_task_ids[day["date"]].append(tid)
 
     canonical_days = []
@@ -158,12 +167,6 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
             text = str(note)
             kind = "warning" if any(word in text.casefold() for word in ("closed", "overlap", "passport", "security", "quiet", "check")) else "info"
             notes.append({"id": f"{did}-note-{i:02d}", "text": text, "kind": kind, "visibility": "both"})
-        for i, link in enumerate(day.get("links", []), 1):
-            notes.append({
-                "id": f"{did}-link-{i:02d}",
-                "text": f"{link.get('label', 'Link')}: {link.get('url', '')}",
-                "kind": "info", "visibility": "both",
-            })
         record = {
             "id": did, "number": number, "date": day["date"], "title": day["title"],
             "subtitle": day.get("subtitle", ""), "phase_id": phase_for_day[day["date"]],
@@ -187,7 +190,7 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
             "id": f"transport-{i:02d}", "mode": mode,
             "from_location_id": add_location(parts[0] if parts else "Origin"),
             "to_location_id": add_location(parts[1] if len(parts) > 1 else (parts[0] if parts else "Destination")),
-            "notes": str(item.get("time", "")),
+            "notes": " · ".join(part for part in (str(item.get("date", "")), str(item.get("time", ""))) if part),
         }
         if item.get("url"):
             record["url"] = item["url"]
@@ -204,6 +207,15 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
 
     links = [{"id": f"link-{i:02d}", "label": item["label"], "url": item["url"], "category": "Travel information"}
              for i, item in enumerate(source.get("links", []), 1)]
+    for day in days_source:
+        for i, item in enumerate(day.get("links", []), 1):
+            links.append({
+                "id": f"{day_ids[day['date']]}-link-{i:02d}",
+                "label": item.get("label", "Day reference"),
+                "url": item.get("url", ""),
+                "category": "Day reference",
+                "related_entity_ids": [day_ids[day["date"]]],
+            })
     features = [{
         "id": "feature-" + slug(item.get("title", f"feature-{i}")),
         "category": "TRAVEL NOTES", "title": item.get("title", ""),
