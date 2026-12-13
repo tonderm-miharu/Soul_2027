@@ -162,6 +162,8 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertIn("Palaces", labels.all_text_contents())
         self.assertTrue(labels.first.is_visible())
         day_blocks = self.page.locator(".progress-phase .day-block")
+        self.assertEqual(self.page.locator(".progress-strip > .progress-phases > .progress-phase").count(), 4)
+        self.assertEqual(self.page.locator(".progress-strip > .progress-phases > .progress-phases").count(), 0)
         self.assertEqual(day_blocks.count(), 9)
         self.assertTrue(day_blocks.first.is_visible())
         self.assertEqual(day_blocks.first.evaluate("el => getComputedStyle(el.parentElement).flexDirection"), "row")
