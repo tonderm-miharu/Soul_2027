@@ -57,7 +57,7 @@
         .cover-corner.br { bottom: 20px; right: 20px; border-left: none; border-top: none; }
 
         .cover-kanji {
-            font-family: 'Noto Serif JP', serif;
+            font-family: 'Noto Serif JP', 'Noto Serif KR', 'Noto Serif CJK JP', 'Noto Serif CJK KR', serif;
             font-size: 72pt;
             font-weight: 600;
             color: var(--aka);
@@ -92,7 +92,7 @@
         }
 
         .cover-days {
-            font-family: 'Noto Serif JP', serif;
+            font-family: 'Noto Serif JP', 'Noto Serif KR', 'Noto Serif CJK JP', 'Noto Serif CJK KR', serif;
             font-size: 16pt;
             color: var(--aka);
             letter-spacing: 6px;
@@ -129,7 +129,7 @@
         }
 
         .cover-hanko span {
-            font-family: 'Noto Serif JP', serif;
+            font-family: 'Noto Serif JP', 'Noto Serif KR', 'Noto Serif CJK JP', 'Noto Serif CJK KR', serif;
             font-size: 28pt;
             color: var(--aka);
         }
@@ -151,7 +151,7 @@
         }
 
         .toc-header .kanji {
-            font-family: 'Noto Serif JP', serif;
+            font-family: 'Noto Serif JP', 'Noto Serif KR', 'Noto Serif CJK JP', 'Noto Serif CJK KR', serif;
             font-size: 14pt;
             color: var(--aka);
             letter-spacing: 8px;
@@ -226,7 +226,7 @@
         }
 
         .section-header .kanji {
-            font-family: 'Noto Serif JP', serif;
+            font-family: 'Noto Serif JP', 'Noto Serif KR', 'Noto Serif CJK JP', 'Noto Serif CJK KR', serif;
             font-size: 12pt;
             color: var(--aka);
             letter-spacing: 6px;
@@ -254,7 +254,7 @@
         }
 
         .stat-box .value {
-            font-family: 'Noto Serif JP', serif;
+            font-family: 'Noto Serif JP', 'Noto Serif KR', 'Noto Serif CJK JP', 'Noto Serif CJK KR', serif;
             font-size: 36pt;
             font-weight: 600;
             color: var(--aka);
@@ -463,7 +463,7 @@
         }
 
         .region-kanji {
-            font-family: 'Noto Serif JP', serif;
+            font-family: 'Noto Serif JP', 'Noto Serif KR', 'Noto Serif CJK JP', 'Noto Serif CJK KR', serif;
             font-size: 48pt;
             font-weight: 600;
             opacity: 0.9;
@@ -674,7 +674,7 @@
 
         .culture-box h4::before {
             content: '文化';
-            font-family: 'Noto Serif JP', serif;
+            font-family: 'Noto Serif JP', 'Noto Serif KR', 'Noto Serif CJK JP', 'Noto Serif CJK KR', serif;
             font-size: 10pt;
             color: #a5b4fc;
         }
@@ -756,7 +756,7 @@
 
         .back-cover .logo {
             margin-top: 60px;
-            font-family: 'Noto Serif JP', serif;
+            font-family: 'Noto Serif JP', 'Noto Serif KR', 'Noto Serif CJK JP', 'Noto Serif CJK KR', serif;
             font-size: 28pt;
             color: var(--aka);
         }
