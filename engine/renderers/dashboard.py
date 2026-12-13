@@ -591,30 +591,19 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .progress-phase .day-block {{ flex: 0 0 14px; width: 14px; min-width: 14px; height: 14px; font-size: 8px; }}
   .progress-strip {{ margin-bottom: 12px; }}
 }}
-.progress-phases {{ display: flex !important; align-items: stretch; justify-content: center; gap: 5px; min-width: max-content; width: 100%; }}
-.progress-phases > .progress-phase {{ display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; flex: 1 1 0; width: auto; min-width: 90px; min-height: 38px; font-size: 10px !important; line-height: 1.25; white-space: normal; }}
-.progress-phases > .progress-phase > .phase-label,
-.progress-phases > .progress-phase > .phase-days {{ display: block !important; position: static !important; visibility: visible !important; opacity: 1 !important; height: auto !important; max-height: none !important; overflow: visible; }}
-.progress-phases > .progress-phase > .phase-label {{ color: var(--phase-color, var(--accent)) !important; font-size: 10px !important; font-weight: 700; white-space: nowrap; }}
-.progress-phases > .progress-phase > .phase-days {{ color: var(--text-muted) !important; font-size: 9px !important; flex: none !important; white-space: nowrap; }}
-.progress-phase {{ flex: 1 1 0; width: auto; min-width: 90px; min-height: 38px; }}
-.progress-phase .phase-label {{ display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }}
-.progress-phase .phase-days {{ display: block; flex: none; white-space: nowrap; line-height: 1.25; }}
+.progress-phases {{ display: flex !important; align-items: flex-end; justify-content: flex-start; gap: 6px; min-width: 100%; width: max-content; }}
+.progress-phase {{ display: flex !important; flex-direction: column; align-items: stretch; justify-content: flex-start; flex: 1 1 0; min-width: 42px; gap: 2px; padding: 2px 3px; border: 0; border-top: 3px solid var(--phase-color, var(--accent)); border-radius: 0; background: transparent; color: var(--text-dim); text-align: left; }}
+.progress-phase .phase-label {{ display: block !important; color: var(--phase-color, var(--accent)) !important; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; line-height: 1.2; white-space: nowrap; overflow: visible; }}
+.progress-phase .phase-days {{ display: flex !important; align-items: center; gap: 2px; flex: 1 1 auto !important; min-width: 0; white-space: normal; }}
+.progress-phase .day-block {{ appearance: none; -webkit-appearance: none; display: flex; flex: 1 1 14px; align-items: center; justify-content: center; min-width: 14px; height: 22px; padding: 0 2px; border: 0; border-radius: 3px; background: var(--border); color: var(--text-muted); font: 600 9px Inter, system-ui, sans-serif; cursor: pointer; }}
+.progress-phase .day-block:hover {{ filter: brightness(1.2); transform: translateY(-1px); }}
+.progress-phase .day-block:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 1px; }}
 @media (max-width: 900px) {{
   .progress-strip {{ justify-content: flex-start; }}
   .progress-phases {{ justify-content: flex-start; width: max-content; min-width: max-content; }}
-  .progress-phase {{ flex: 0 0 auto; min-width: 82px; }}
-  .progress-phase .phase-label {{ font-size: 9px; }}
-  .progress-phase .phase-days {{ font-size: 9px; }}
+  .progress-phase {{ flex: 0 0 auto; min-width: 42px; }}
+  .progress-phase .day-block {{ flex: 0 0 14px; width: 14px; min-width: 14px; height: 14px; font-size: 8px; }}
 }}
-.progress-phase {{
-  appearance: none; -webkit-appearance: none; display: flex; flex-direction: column;
-  align-items: stretch; justify-content: center; gap: 3px; min-width: 90px;
-  padding: 6px 9px; border: 1px solid var(--border); border-top: 3px solid var(--phase-color, var(--accent));
-  border-radius: 7px; background: var(--bg-card); color: var(--text-dim); text-align: left;
-}}
-.progress-phase .phase-label {{ display: block; color: var(--phase-color, var(--accent)); font-size: 10px; font-weight: 700; }}
-.progress-phase .phase-days {{ display: block; color: var(--text-muted); font-size: 10px; }}
 @media (min-width: 601px) and (max-width: 900px) {{
   .header-inner {{ display: block; padding: 12px 18px; }}
   .header-top {{
