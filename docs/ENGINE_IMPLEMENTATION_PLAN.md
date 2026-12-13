@@ -512,3 +512,12 @@ Remaining parity/release work:
 - CI run #163 (`49153689580`) passed the optional RSS news implementation, including a deterministic Chromium integration test for loading headlines, safe article links, sidebar/dialog rendering and fresh-cache reuse.
 - The news feed is optional and disabled by default; provider failures do not block build or offline rendering.
 - Added a further browser regression for service-worker cache isolation across the root sample trip and the `/seoul/` candidate scope. It checks that activating the more-specific Seoul worker does not delete the root project's cache and that both dashboards can reload offline. This new regression is awaiting CI.
+
+
+### PWA cache-scope isolation checkpoint — 2026-12-13
+
+- CI run #166 (`49153943473`) passed the expanded service-worker integration test.
+- Chromium registered and activated the root sample trip worker and the more-specific `/seoul/` candidate worker on the same origin.
+- The test verified that activating the Seoul worker retained the root trip's cache, proving scope-specific cache cleanup does not delete the other project's cache.
+- Both the root sample dashboard and Seoul candidate successfully reloaded while the browser context was offline. The root Inter font remained available from cache.
+- This is Chromium evidence only. iOS Safari Add to Home Screen, standalone launch, safe-area layout, update prompting and offline font fallback still require device testing.
