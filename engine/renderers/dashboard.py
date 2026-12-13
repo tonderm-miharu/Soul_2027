@@ -530,10 +530,36 @@ def render_dashboard(context: dict[str, Any]) -> str:
     link_items = "".join(link_rows)
     task_status_counts = {status: sum(1 for task in tasks if task.get("status", "open") == status) for status in ("open", "in_progress", "done", "cancelled")}
     unique_locations = {((day.get("location") or {}).get("id") or (day.get("location") or {}).get("name")) for day in days if (day.get("location") or {}).get("id") or (day.get("location") or {}).get("name")}
-    phase_summaries = "".join(
-        f'<li><strong>{_e(phase.get("label", phase.get("id", "")))}</strong><span>{len(phase.get("days", []))} days</span></li>'
-        for phase in phases
-    )
+    phase_summaries = []
+    for phase in phases:
+        phase_days = sorted(phase.get("days", []), key=lambda item: item.get("date", ""))
+        phase_dates = []
+        for phase_day in phase_days:
+            try:
+                phase_dates.append(date.fromisoformat(phase_day.get("date", "")))
+            except (TypeError, ValueError):
+                continue
+        date_label = ""
+        if phase_dates:
+            first_date, last_date = phase_dates[0], phase_dates[-1]
+            first_label = first_date.strftime("%d.") if first_date.month == last_date.month else first_date.strftime("%d.%m.")
+            date_label = f"{first_label}–{last_date.strftime('%d.%m.')}"
+        date_meta = " · ".join(part for part in (date_label, f"{len(phase_days)} days" if phase_days else "") if part)
+        phase_places = []
+        for phase_day in phase_days:
+            place = (phase_day.get("location") or {}).get("name", "")
+            if place and place not in phase_places:
+                phase_places.append(place)
+        color = str(phase.get("color", accent))
+        safe_color = color if len(color) == 7 and color.startswith("#") and all(ch in "0123456789abcdefABCDEF" for ch in color[1:]) else accent
+        phase_summaries.append(
+            f'<div class="overview-phase" style="--phase-color:{_e(safe_color)}">'
+            '<div class="phase-bar" aria-hidden="true"></div>'
+            f'<div class="phase-info"><div class="phase-name">{_e(phase.get("label", phase.get("id", "")))}</div>'
+            f'<div class="phase-dates">{_e(date_meta)}</div></div>'
+            f'<div class="phase-places">{_e(", ".join(phase_places))}</div></div>'
+        )
+    phase_summaries_html = "".join(phase_summaries)
     overview_stats = (
         f'<div class="overview-stats"><div><strong>{len(days)}</strong><span>Days</span></div>'
         f'<div><strong>{len(phases)}</strong><span>Phases</span></div>'
@@ -542,7 +568,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
         f'<section class="overview-section"><h3>Task status</h3><div class="overview-status">'
         f'<span>{task_status_counts["open"]} open</span><span>{task_status_counts["in_progress"]} in progress</span>'
         f'<span>{task_status_counts["done"]} done</span><span>{task_status_counts["cancelled"]} cancelled</span></div></section>'
-        f'<section class="overview-section"><h3>Journey phases</h3><ol class="overview-phases">{phase_summaries or "<li>No phases defined.</li>"}</ol></section>'
+        f'<section class="overview-section"><h3>Journey phases</h3><div class="overview-timeline">{phase_summaries_html or "<p>No phases defined.</p>"}</div></section>'
     )
     weather_days = [
         {

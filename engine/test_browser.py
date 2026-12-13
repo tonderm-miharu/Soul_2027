@@ -354,6 +354,20 @@ class BrowserIntegrationTests(unittest.TestCase):
             arg="#day-day-02 .day-body",
         )
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-desktop.png"), full_page=True)
+        self.page.locator('.view-btn[data-open-dialog="overview-dialog"]').click()
+        overview = self.page.locator("#overview-dialog")
+        self.assertTrue(overview.evaluate("(el) => el.open"))
+        overview_phases = overview.locator(".overview-phase")
+        self.assertEqual(overview_phases.count(), 4)
+        self.assertIn("Arrival", overview_phases.first.locator(".phase-name").inner_text())
+        self.assertIn("22.06.", overview_phases.first.locator(".phase-dates").inner_text())
+        self.assertIn("Myeongdong", overview_phases.first.locator(".phase-places").inner_text())
+        self.assertEqual(
+            overview_phases.first.locator(".phase-bar").evaluate("(el) => getComputedStyle(el).backgroundColor"),
+            self.page.locator(".progress-phase").first.evaluate("(el) => getComputedStyle(el).getPropertyValue('--phase-color').trim()")
+        )
+        self.page.screenshot(path=str(self.artifacts / "seoul-trip-overview.png"), full_page=True)
+        self.page.keyboard.press("Escape")
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.assertEqual(self.page.locator(".filter-row .filter-btn:not(.action-btn) .tag-icon").count(), 5)
         all_filter = self.page.locator('.filter-btn[data-filter="all"] .filter-text')
