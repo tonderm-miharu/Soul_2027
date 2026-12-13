@@ -310,23 +310,23 @@ def render_dashboard(context: dict[str, Any]) -> str:
             continue
     month_keys = sorted({(day_date.year, day_date.month) for day_date in days_by_date})
     calendar_parts = []
-    weekdays = "".join(f'<span class="calendar-weekday">{label}</span>' for label in ("M", "T", "W", "T", "F", "S", "S"))
+    weekdays = "".join(f'<span class="calendar-header">{label}</span>' for label in ("M", "T", "W", "T", "F", "S", "S"))
     for year, month in month_keys:
         month_days = calendar.monthrange(year, month)[1]
         offset = date(year, month, 1).weekday()
-        cells = ['<span class="calendar-empty" aria-hidden="true"></span>'] * offset
+        cells = ['<span class="calendar-day empty calendar-empty" aria-hidden="true"></span>'] * offset
         for day_number in range(1, month_days + 1):
             day_date = date(year, month, day_number)
             day = days_by_date.get(day_date)
             if day is None:
-                cells.append('<span class="calendar-empty" aria-hidden="true"></span>')
+                cells.append('<span class="calendar-day empty calendar-empty" aria-hidden="true"></span>')
                 continue
             day_id = _e(day.get("id"))
             day_title = _e(day.get("title", "Day"))
             day_location = _e((day.get("location") or {}).get("name", ""))
             weekend = " weekend" if day_date.weekday() >= 5 else ""
             cells.append(
-                f'<a class="calendar-cell{weekend}" href="#day-{day_id}" '
+                f'<a class="calendar-day calendar-cell{weekend}" href="#day-{day_id}" '
                 f'data-day-target="{day_id}" data-date="{day_date.isoformat()}" '
                 f'title="{day_title} · {day_location}" aria-label="{day_date.isoformat()}: {day_title}, {day_location}">'
                 f'<strong>{day_number}</strong><small>{day_title}</small></a>'
@@ -592,22 +592,30 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 <footer>Generated from canonical trip data · Engine {_e(context.get("engine_version", ""))}</footer>
 <script id="trip-data" type="application/json">{payload}</script>
 <script>
-(()=>{{const cfg=JSON.parse(document.getElementById('trip-data').textContent);const key='trip:'+cfg.trip_id+':tasks';
-const cards=[...document.querySelectorAll('.day-card')];const search=document.getElementById('search');
+(()=>{{
+const cfg=JSON.parse(document.getElementById('trip-data').textContent);
+const key='trip:'+cfg.trip_id+':tasks';
+const cards=[...document.querySelectorAll('.day-card')];
+const searchInputs=[document.getElementById('search'),document.getElementById('searchHeader')].filter(Boolean);
+const menuBtn=document.getElementById('menuBtn');
+const menuDropdown=document.getElementById('menuDropdown');
 let printSnapshot=null;
 const preparePrint=()=>{{
- printSnapshot=cards.map(card=>{{const button=card.querySelector('.day-toggle');const panel=button?.nextElementSibling;return {{card,expanded:button?.getAttribute('aria-expanded')==='true',hidden:panel?.hidden??true}};}});
- printSnapshot.forEach(item=>{{const button=item.card.querySelector('.day-toggle');const panel=button?.nextElementSibling;if(button)button.setAttribute('aria-expanded','true');if(panel)panel.hidden=false;}});
+ printSnapshot=cards.map(card=>({{card,expanded:card.classList.contains('expanded')}}));
+ printSnapshot.forEach(item=>{{item.card.classList.add('expanded');const toggle=item.card.querySelector('.day-toggle');if(toggle)toggle.setAttribute('aria-expanded','true');}});
  document.body.classList.add('printing');
 }};
 const restoreAfterPrint=()=>{{
  if(!printSnapshot)return;
- printSnapshot.forEach(item=>{{const button=item.card.querySelector('.day-toggle');const panel=button?.nextElementSibling;if(button)button.setAttribute('aria-expanded',String(item.expanded));if(panel)panel.hidden=item.hidden;}});
+ printSnapshot.forEach(item=>{{item.card.classList.toggle('expanded',item.expanded);const toggle=item.card.querySelector('.day-toggle');if(toggle)toggle.setAttribute('aria-expanded',String(item.expanded));}});
  printSnapshot=null;document.body.classList.remove('printing');
 }};
 window.addEventListener('beforeprint',preparePrint);
 window.addEventListener('afterprint',restoreAfterPrint);
 document.getElementById('print-itinerary')?.addEventListener('click',()=>window.print());
+document.getElementById('menu-print')?.addEventListener('click',()=>{{menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');window.print();}});
+menuBtn?.addEventListener('click',()=>{{const open=!menuDropdown?.classList.contains('open');menuDropdown?.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',String(open));}});
+document.addEventListener('click',event=>{{if(menuDropdown&&!menuDropdown.contains(event.target)&&event.target!==menuBtn&&!menuBtn?.contains(event.target)){{menuDropdown.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');}}}});
 const weatherCfg=cfg.weather||{{}};
 if(weatherCfg.enabled){{
  const weatherGrid=document.getElementById('weather-grid');
@@ -624,19 +632,23 @@ if(weatherCfg.enabled){{
  let weatherCache={{}};
  try{{const raw=localStorage.getItem(cacheKey);weatherCache=raw?JSON.parse(raw):{{}};if(!weatherCache||typeof weatherCache!=='object'||Array.isArray(weatherCache))weatherCache={{}};}}catch(e){{weatherCache={{}};}}
  const fresh=entry=>entry&&entry.fetched&&Date.now()-entry.fetched<Math.max(1,Number(weatherCfg.cache_hours||24))*3600000;
+ const weatherIcon=code=>{{
+   const kind=code===0||code===1?'sun':[2].includes(code)?'partly':[3].includes(code)?'cloudy':[45,48].includes(code)?'fog':[71,73,75,77,85,86].includes(code)?'snow':[95,96,99].includes(code)?'storm':[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)?'rain':'partly';
+   const paths={{sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',partly:'<path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2"/><circle cx="12" cy="10" r="4"/><path d="M18 18H6a4 4 0 010-8h.29a6 6 0 0111.42 0H18a4 4 0 010 8z"/>',cloudy:'<path d="M18 18H6a4 4 0 010-8h.29a6 6 0 0111.42 0H18a4 4 0 010 8z"/>',fog:'<path d="M4 14h16M4 10h16M4 18h16"/>',rain:'<path d="M16 13v8M8 13v8M12 15v8"/><path d="M20 16.58A5 5 0 0018 7h-1.26A8 8 0 104 15.25"/>',snow:'<path d="M20 17.58A5 5 0 0018 8h-1.26A8 8 0 104 16.25"/><path d="M8 20h.01M12 21h.01M16 20h.01M12 17h.01"/>',storm:'<path d="M19 16.9A5 5 0 0018 7h-1.26a8 8 0 10-11.62 9"/><path d="M13 11l-4 6h5l-1 5"/>'}};
+   return '<svg class="weather-icon wi-'+kind+'" viewBox="0 0 24 24" aria-hidden="true">'+paths[kind]+'</svg>';
+ }};
+ const weatherIconFromDescription=description=>{{
+   const value=String(description||'').toLowerCase();const code=value.includes('thunder')||value.includes('storm')?95:value.includes('snow')?71:value.includes('rain')||value.includes('drizzle')||value.includes('shower')?61:value.includes('fog')||value.includes('mist')?45:value.includes('overcast')||value.includes('cloud')?3:value.includes('clear')||value.includes('sun')?0:2;
+   return weatherIcon(code);
+ }};
+ const codeText=code=>({{0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',56:'Freezing drizzle',57:'Dense freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with heavy hail'}}[code]||'Variable conditions');
  const renderWeather=()=>{{
    weatherGrid.innerHTML=weatherDays.map(day=>{{
-     const live=weatherCache[day.id];const fallback=fallbackFor(day);
-     const data=fresh(live)?live:fallback;
+     const live=weatherCache[day.id];const fallback=fallbackFor(day);const data=fresh(live)?live:fallback;
      if(!data)return '<article class="weather-card"><strong>'+esc(day.date)+' · '+esc(day.title)+'</strong><small>'+esc(day.location)+'</small><span class="weather-status">No weather data configured</span></article>';
      const temp=live&&fresh(live)?(Math.round(live.min)+'–'+Math.round(live.max)+'°C'):(data.min_temp_c!==undefined&&data.max_temp_c!==undefined?Math.round(data.min_temp_c)+'–'+Math.round(data.max_temp_c)+'°C':'Seasonal');
      return '<article class="weather-card"><strong>'+esc(day.date)+' · '+esc(day.title)+'</strong><small>'+esc(day.location)+'</small><span class="weather-temp">'+esc(temp)+'</span><span>'+esc(live&&fresh(live)?live.description:(data.description||'Seasonal outlook'))+'</span><small class="'+(live&&fresh(live)?'weather-live':'')+'">'+(live&&fresh(live)?'Live forecast':'Seasonal reference')+'</small></article>';
    }}).join('');
-   const weatherIcon=code=>{{
-     const kind=code===0||code===1?'sun':[2].includes(code)?'partly':[3].includes(code)?'cloudy':[45,48].includes(code)?'fog':[71,73,75,77,85,86].includes(code)?'snow':[95,96,99].includes(code)?'storm':[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)?'rain':'partly';
-     const paths={{sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',partly:'<path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2"/><circle cx="12" cy="10" r="4"/><path d="M18 18H6a4 4 0 010-8h.29a6 6 0 0111.42 0H18a4 4 0 010 8z"/>',cloudy:'<path d="M18 18H6a4 4 0 010-8h.29a6 6 0 0111.42 0H18a4 4 0 010 8z"/>',fog:'<path d="M4 14h16M4 10h16M4 18h16"/>',rain:'<path d="M16 13v8M8 13v8M12 15v8"/><path d="M20 16.58A5 5 0 0018 7h-1.26A8 8 0 104 15.25"/>',snow:'<path d="M20 17.58A5 5 0 0018 8h-1.26A8 8 0 104 16.25"/><path d="M8 20h.01M12 21h.01M16 20h.01M12 17h.01"/>',storm:'<path d="M19 16.9A5 5 0 0018 7h-1.26a8 8 0 10-11.62 9"/><path d="M13 11l-4 6h5l-1 5"/>'}};
-     return '<svg class="weather-icon wi-'+kind+'" viewBox="0 0 24 24" aria-hidden="true">'+paths[kind]+'</svg>';
-   }};
    weatherDays.forEach(day=>{{
      const live=weatherCache[day.id];const fallback=fallbackFor(day);const data=fresh(live)?live:fallback;if(!data)return;
      const description=live&&fresh(live)?live.description:(data.description||'Seasonal outlook');
@@ -650,11 +662,6 @@ if(weatherCfg.enabled){{
      if(detail){{detail.hidden=false;detail.innerHTML='<span class="weather-detail-icon">'+icon+'</span><div class="weather-detail-info"><div class="weather-detail-temp">'+esc(range)+' <span class="weather-badge '+(live&&fresh(live)?'weather-live':'weather-avg')+'">'+(live&&fresh(live)?'live forecast':'seasonal average')+'</span></div><div class="weather-detail-desc">'+esc(description)+'</div></div>';}}
    }});
  }};
- const weatherIconFromDescription=description=>{{
-   const value=String(description||'').toLowerCase();const code=value.includes('thunder')||value.includes('storm')?95:value.includes('snow')?71:value.includes('rain')||value.includes('drizzle')||value.includes('shower')?61:value.includes('fog')||value.includes('mist')?45:value.includes('overcast')||value.includes('cloud')?3:value.includes('clear')||value.includes('sun')?0:2;
-   return weatherIcon(code);
- }};
- const codeText=code=>({{0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',56:'Freezing drizzle',57:'Dense freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with heavy hail'}}[code]||'Variable conditions');
  const refreshWeather=async()=>{{
    const now=new Date();const eligible=weatherDays.filter(day=>{{
      const date=new Date((day.date||'')+'T00:00:00');const ahead=Math.floor((date-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
@@ -690,31 +697,58 @@ if(weatherCfg.enabled){{
 
 let lastFocus=null;
 document.querySelectorAll('[data-open-dialog]').forEach(button=>button.addEventListener('click',()=>{{
- const dialog=document.getElementById(button.dataset.openDialog);if(!dialog)return;lastFocus=button;dialog.showModal();
+ const dialog=document.getElementById(button.dataset.openDialog);if(!dialog)return;
+ lastFocus=button;menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');dialog.showModal();
 }}));
 document.querySelectorAll('dialog').forEach(dialog=>{{
  dialog.querySelector('.dialog-close')?.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',event=>{{if(event.target===dialog)dialog.close();}});
  dialog.addEventListener('close',()=>lastFocus?.focus());
 }});
-document.querySelectorAll('[data-day-target]').forEach(link=>link.addEventListener('click',()=>{{
+document.querySelectorAll('[data-day-target]').forEach(link=>link.addEventListener('click',event=>{{
+ event.preventDefault();
  const id=link.dataset.dayTarget;document.getElementById('calendar-dialog')?.close();
- const card=document.getElementById('day-'+id);if(card){{card.hidden=false;card.scrollIntoView({{behavior:'smooth',block:'start'}});const toggle=card.querySelector('.day-toggle');if(toggle?.getAttribute('aria-expanded')!=='true')toggle?.click();}}
+ const card=document.getElementById('day-'+id);if(card){{card.hidden=false;card.scrollIntoView({{behavior:'smooth',block:'start'}});if(!card.classList.contains('expanded'))card.querySelector('.day-toggle')?.click();}}
 }}));
 const nowLocal=new Date();const todayKey=nowLocal.getFullYear()+'-'+String(nowLocal.getMonth()+1).padStart(2,'0')+'-'+String(nowLocal.getDate()).padStart(2,'0');
 document.querySelectorAll('.calendar-cell[data-date]').forEach(cell=>{{if(cell.dataset.date===todayKey)cell.classList.add('today');}});
-document.querySelectorAll('.day-toggle').forEach(btn=>btn.addEventListener('click',()=>{{const panel=btn.nextElementSibling;const open=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!open));panel.hidden=open;}}));
-function apply(){{const q=search.value.trim().toLowerCase();const tag=document.querySelector('.filter.active')?.dataset.tag||'all';cards.forEach(card=>{{const matchText=card.dataset.search.includes(q);const matchTag=tag==='all'||card.dataset.tags.split(' ').includes(tag);card.hidden=!(matchText&&matchTag);}});}}
-search.addEventListener('input',apply);document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{{document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===btn));apply();}}));
+const toggleDay=toggle=>{{
+ const card=toggle.closest('.day-card');if(!card)return;
+ const open=card.classList.toggle('expanded');toggle.setAttribute('aria-expanded',String(open));
+}};
+document.querySelectorAll('.day-toggle').forEach(toggle=>{{
+ toggle.addEventListener('click',()=>toggleDay(toggle));
+ toggle.addEventListener('keydown',event=>{{if(event.key==='Enter'||event.key===' '){{event.preventDefault();toggleDay(toggle);}}}});
+}});
+const apply=()=>{{
+ const q=(document.getElementById('search')?.value||document.getElementById('searchHeader')?.value||'').trim().toLowerCase();
+ const tag=document.querySelector('.filter-btn.active')?.dataset.tag||'all';
+ cards.forEach(card=>{{const matchText=card.dataset.search.includes(q);const matchTag=tag==='all'||card.dataset.tags.split(' ').includes(tag);card.hidden=!(matchText&&matchTag);}});
+}};
+searchInputs.forEach(input=>{{
+ input.addEventListener('input',()=>{{searchInputs.forEach(other=>{{if(other!==input)other.value=input.value;}});input.parentElement?.classList.toggle('has-value',!!input.value);apply();}});
+ input.parentElement?.querySelector('.search-clear')?.addEventListener('click',()=>{{searchInputs.forEach(other=>{{other.value='';other.parentElement?.classList.remove('has-value');}});apply();input.focus();}});
+}});
+document.querySelectorAll('.filter-btn[data-tag]').forEach(btn=>btn.addEventListener('click',()=>{{document.querySelectorAll('.filter-btn[data-tag]').forEach(other=>other.classList.toggle('active',other===btn));apply();}}));
 document.querySelectorAll('[data-phase-target]').forEach(btn=>btn.addEventListener('click',()=>{{
  const target=cards.find(card=>card.dataset.phase===btn.dataset.phaseTarget);
- if(target){{target.hidden=false;target.scrollIntoView({{behavior:'smooth',block:'start'}});target.querySelector('.day-toggle')?.click();}}
+ if(target){{target.hidden=false;target.scrollIntoView({{behavior:'smooth',block:'start'}});if(!target.classList.contains('expanded'))target.querySelector('.day-toggle')?.click();}}
 }}));
-function updateClocks(){{document.querySelectorAll('.clock[data-timezone]').forEach(el=>{{try{{el.querySelector('strong').textContent=new Intl.DateTimeFormat([],{{timeZone:el.dataset.timezone,hour:'2-digit',minute:'2-digit',hour12:false}}).format(new Date());}}catch(e){{el.querySelector('strong').textContent='--:--';}}}});}}
+function updateClocks(){{document.querySelectorAll('.tz-block[data-timezone]').forEach(el=>{{const time=el.querySelector('.tz-time');try{{if(time)time.textContent=new Intl.DateTimeFormat([],{{timeZone:el.dataset.timezone,hour:'2-digit',minute:'2-digit',hour12:false}}).format(new Date());}}catch(e){{if(time)time.textContent='--:--';}}}});}}
 updateClocks();setInterval(updateClocks,30000);
 const start=cfg.start_date?new Date(cfg.start_date+'T00:00:00'):null;
-if(start){{const daysLeft=Math.ceil((start-new Date())/86400000);const subtitle=document.querySelector('.intro .sub');if(daysLeft>0)subtitle.textContent+=' · '+daysLeft+' days to go';else if(daysLeft===0)subtitle.textContent+=' · Starts today';}}
-let saved={{}};try{{saved=JSON.parse(localStorage.getItem(key)||'{{}}')}}catch(e){{}}document.querySelectorAll('[data-task-id]').forEach(input=>{{const id=input.dataset.taskId;input.checked=Object.prototype.hasOwnProperty.call(saved,id)?!!saved[id]:input.dataset.defaultDone==='true';input.addEventListener('change',()=>{{saved[id]=input.checked;try{{localStorage.setItem(key,JSON.stringify(saved));}}catch(e){{}}}});}});
+if(start){{const daysLeft=Math.ceil((start-new Date())/86400000);const countdown=document.getElementById('countdown');if(countdown&&daysLeft>0)countdown.textContent=daysLeft+' days to go';else if(countdown&&daysLeft===0)countdown.textContent='Starts today';else if(countdown)countdown.textContent='Trip in progress';}}
+let saved={{}};try{{saved=JSON.parse(localStorage.getItem(key)||'{{}}')}}catch(e){{}}
+const taskInputs=[...document.querySelectorAll('[data-task-id]')];
+taskInputs.forEach(input=>{{
+ const id=input.dataset.taskId;
+ input.checked=Object.prototype.hasOwnProperty.call(saved,id)?!!saved[id]:input.dataset.defaultDone==='true';
+ input.addEventListener('change',()=>{{
+   saved[id]=input.checked;
+   taskInputs.filter(other=>other.dataset.taskId===id).forEach(other=>{{other.checked=input.checked;}});
+   try{{localStorage.setItem(key,JSON.stringify(saved));}}catch(e){{}}
+ }});
+}});
 }})();
 </script></body></html>"""
 
