@@ -762,3 +762,9 @@ Remaining parity/release work:
 
 ### News stale-cache fallback — 2026-12-13
 - Added test for stale cached headlines retained when RSS provider fails; direct init script now seeds localStorage before app code and test verifies cache presence. CI #49170843738 passed all jobs.
+
+
+### A4 cover date and money formatting — 2026-12-13
+- Added editorial cover date formatting for fallback ranges while respecting explicit cover date labels; browser tests cover same-month ranges in canonical sample and Seoul pilot. CI #49171464460 passed; artifact 16700416645 visually reviewed.
+- Fixed guide accommodation price rendering: canonical money objects use `display_override` or amount + currency fallback instead of raw dictionary stringification. Browser test asserts the visible Seoul hotel price. Corrected a test-only strict locator assertion in 87c874b4ed70bc60b4d2f840eae7e7b8a195c415; CI #49171908329 passed. Artifact 16700132258 page 6 visually reviewed.
+- Remaining print work: complete A4 page-break comparison, typography review and reliable TOC pagination; no page numbers should be invented.

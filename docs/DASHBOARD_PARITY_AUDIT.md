@@ -28,7 +28,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 | Sidebar calendar | Real Monday-first month grid generated from actual trip dates | **Implemented functionally** | Compare visual density, selected/today state and sidebar behavior |
 | Sidebar news and news modal | Optional RSS feed, sanitized links, browser cache, sidebar and dialog | **Implemented with different source model** | Review visual parity, empty/error states and live provider reliability |
 | Day-card date/location/title/subtitle | Canonical date and location/title fields | **Partial** | Compare hierarchy, date box, day metadata and spacing |
-| Day-card accommodation and booking badges | Stay price, meal plan, status and warning notes; accommodation details | **Partial** | Port provider/payment/cancellation badge vocabulary where canonical schema supports it; preserve unknown rather than inventing |
+| Day-card accommodation and booking badges | Stay price, meal plan, status and warning notes; A4 guide now formats canonical money objects using display override or amount/currency fallback | **Partial** | Dashboard accommodation/provider/payment/cancellation badge vocabulary remains partial; preserve unknown rather than inventing |
 | Day-card tag icons | Canonical tag definitions and generated SVG/emoji icons | **Partial** | Match icon size, placement, color and reference icon vocabulary |
 | Inline weather and weather details | Seasonal fallback inline; optional Open-Meteo live forecast and weather dialog | **Partial** | Verify live values update inline details consistently; match reference detail fields and badges |
 | Day timeline | Canonical typed timeline with time, description and status | **Partial** | Match reference timeline type icons, visual density and labels |
@@ -195,3 +195,9 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### Stale news cache fallback — verified
 - Browser test seeds a stale localStorage cache, simulates provider HTTP 503, and confirms cached headlines remain available in sidebar and dialog. Test commit e8118a153c1de8fa05b56eedc498dd782a9d1d30; CI #49170843738 passed.
 - News state coverage now includes success/cache, empty feed, provider error with no cache, and stale cache fallback.
+
+
+### A4 cover and accommodation price rendering — verified (2026-12-13)
+- Cover fallback dates use editorial month/day formatting and respect an explicit canonical cover date label. CI #49171464460 passed; artifact 16700416645 cover inspected.
+- Guide day cards now format canonical money objects using `display_override`, or amount + currency fallback. They no longer stringify a Python dictionary into the PDF. CI #49171908329 passed; artifact 16700132258 page 6 inspected: title width restored and price label legible.
+- Full A4 page-break/TOC pagination parity remains open; dynamic page numbers must not be invented.
