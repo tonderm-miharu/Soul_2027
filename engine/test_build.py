@@ -25,6 +25,7 @@ class StagingBuildTests(unittest.TestCase):
             self.assertIn("assets/fonts/oxanium.woff2", manifest["outputs"])
             self.assertIn("assets/fonts/PlayfairDisplay[wght].ttf", manifest["outputs"])
             self.assertIn("assets/fonts/JetBrainsMono[wght].ttf", manifest["outputs"])
+            self.assertIn("assets/icons/travel-itinerary.svg", manifest["outputs"])
             self.assertEqual(len(manifest["asset_sha256"]["assets/fonts/inter.woff2"]), 64)
             self.assertTrue((output / "itinerary.html").is_file())
             self.assertTrue((output / "guide.html").is_file())
@@ -32,6 +33,7 @@ class StagingBuildTests(unittest.TestCase):
             self.assertTrue((output / "manifest.webmanifest").is_file())
             self.assertTrue((output / "assets/fonts/inter.woff2").is_file())
             self.assertTrue((output / "assets/fonts/inter-OFL.txt").is_file())
+            self.assertTrue((output / "assets/icons/travel-itinerary.svg").is_file())
             worker = (output / "service-worker.js").read_text(encoding="utf-8")
             dashboard = (output / "itinerary.html").read_text(encoding="utf-8")
             manifest = json.loads((output / "manifest.webmanifest").read_text(encoding="utf-8"))
@@ -42,6 +44,8 @@ class StagingBuildTests(unittest.TestCase):
             self.assertIn("Response.error()", worker)
             self.assertIn('navigator.serviceWorker.register("./service-worker.js")', dashboard)
             self.assertEqual(manifest["start_url"], "./itinerary.html")
+            self.assertEqual(manifest["icons"][0]["src"], "./assets/icons/travel-itinerary.svg")
+            self.assertIn("./assets/icons/travel-itinerary.svg", worker)
 
     def test_invalid_input_does_not_replace_previous_staging(self):
         with tempfile.TemporaryDirectory() as directory:
