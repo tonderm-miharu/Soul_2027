@@ -37,6 +37,8 @@ class RendererTests(unittest.TestCase):
         self.assertIn("overview-phase", self.guide)
         self.assertIn("Noto Serif JP", self.guide)
         self.assertIn("./assets/fonts/inter.woff2", self.guide)
+        self.assertIn("./assets/fonts/PlayfairDisplay[wght].ttf", self.guide)
+        self.assertIn("./assets/fonts/JetBrainsMono[wght].ttf", self.guide)
         self.assertNotIn("fonts.googleapis.com", self.guide)
         self.assertIn(".overview-page{page-break-after:always;break-after:page", self.guide)
         self.assertIn(".overview-stats{display:grid;grid-template-columns:repeat(4", self.guide)
