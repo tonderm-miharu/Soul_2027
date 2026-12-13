@@ -50,6 +50,15 @@ class BrowserIntegrationTests(unittest.TestCase):
         }
         weather_data["locations"][0]["region_id"] = "guide-arrival"
         weather_data["locations"][0]["coordinates"] = {"latitude": 47.0, "longitude": 14.0}
+        weather_data["days"][0]["notes"] = [
+            {"kind": "warning", "text": "Check local conditions before setting out"},
+            {"kind": "tip", "text": "Carry a light layer"},
+        ]
+        weather_data["tasks"] = [{
+            "id": "weather-check", "text": "Review the forecast before departure",
+            "status": "open", "priority": "medium", "day_id": "day-01",
+        }]
+        weather_data["days"][0]["task_ids"] = ["weather-check"]
         weather_path = Path(cls.temp.name) / "weather-trip.json"
         weather_path.write_text(json.dumps(weather_data, ensure_ascii=False), encoding="utf-8")
         cls.weather_output = cls.output / "weather"
@@ -233,6 +242,17 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(detail.is_visible())
         self.assertIn("9–18°C", detail.inner_text())
         self.assertIn("seasonal average", detail.inner_text())
+        notes = first_day.locator(".notes-content .note-item")
+        self.assertEqual(notes.count(), 2)
+        self.assertTrue(notes.nth(0).locator(".note-marker .text-icon-warning").is_visible())
+        self.assertTrue(notes.nth(1).locator(".note-marker .text-icon-highlight").is_visible())
+        day_task = first_day.locator(".day-task-item")
+        self.assertEqual(day_task.count(), 1)
+        task_checkbox = day_task.locator("input.day-task-checkbox")
+        self.assertFalse(task_checkbox.is_checked())
+        task_checkbox.check()
+        self.assertTrue(task_checkbox.is_checked())
+        self.assertEqual(day_task.locator(".task-text").evaluate("(el) => getComputedStyle(el).textDecorationLine"), "line-through")
         self.page.locator('.view-btn[data-open-dialog="weather-dialog"]').click()
         self.assertTrue(self.page.locator("#weather-dialog").evaluate("(el) => el.open"))
         card = self.page.locator("#weather-grid .weather-card").first

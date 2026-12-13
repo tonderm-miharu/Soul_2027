@@ -83,8 +83,21 @@ def _render_note(note: Any) -> str:
     else:
         kind = "info"
         value = note
-    css_kind = "warning" if kind == "warning" else "highlight" if kind in {"highlight", "tip", "reminder"} else ""
-    return f'<div class="note-item {css_kind}">{_e(value)}</div>'
+    css_kind = kind if kind in {"warning", "tip", "highlight", "reminder"} else ""
+    icon_class = "text-icon-warning" if kind == "warning" else "text-icon-highlight" if kind in {"tip", "highlight", "reminder"} else ""
+    icon_paths = {
+        "warning": '<path d="M12 3 2.8 19h18.4L12 3z"/><path d="M12 9v4m0 3h.01"/>',
+        "tip": '<path d="M9 18h6m-5 3h4m-2-19a7 7 0 00-4 12.75c.6.4 1 1 1 1.75h6c0-.75.4-1.35 1-1.75A7 7 0 0012 2z"/>',
+        "highlight": '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/>',
+        "reminder": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+        "other": '<circle cx="12" cy="12" r="2"/>',
+    }
+    icon = f'<svg class="text-icon {icon_class}" viewBox="0 0 24 24" aria-hidden="true">{icon_paths.get(kind, icon_paths["info"])}</svg>'
+    return (
+        f'<div class="note-item {css_kind}"><span class="note-marker">{icon}</span>'
+        f'<span class="note-text">{_e(value)}</span></div>'
+    )
 
 
 def _tag_icon_svg(icon: Any, tag_id: str = "") -> str:
@@ -298,7 +311,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
             if task.get("day_id") == day.get("id") or day.get("id") in task.get("day_ids", [])
         ]
         day_tasks_html = "".join(
-            f'<label class="day-task-item"><input type="checkbox" data-task-id="{_e(task.get("id"))}" data-default-done="{str(task.get("status", "open") == "done").lower()}">'
+            f'<label class="day-task-item"><input class="day-task-checkbox" type="checkbox" data-task-id="{_e(task.get("id"))}" data-default-done="{str(task.get("status", "open") == "done").lower()}">'
             f'<span class="task-text">{_e(task.get("text", ""))}</span></label>'
             for task in day_tasks
         )
