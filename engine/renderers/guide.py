@@ -146,6 +146,9 @@ def render_guide(context: dict[str, Any]) -> str:
 <title>{title} · Travel guide</title><style>
 @font-face{{font-family:Inter;src:url('./assets/fonts/inter.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}}
 @font-face{{font-family:Inter;src:url('./assets/fonts/inter-latin-ext.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF,U+20A0-20CF,U+2C60-2C7F,U+A720-A7FF}}
+@font-face{{font-family:'Playfair Display';src:url('./assets/fonts/PlayfairDisplay[wght].ttf') format('truetype');font-style:normal;font-weight:400 700;font-display:swap}}
+@font-face{{font-family:'Playfair Display';src:url('./assets/fonts/PlayfairDisplay-Italic[wght].ttf') format('truetype');font-style:italic;font-weight:400 700;font-display:swap}}
+@font-face{{font-family:'JetBrains Mono';src:url('./assets/fonts/JetBrainsMono[wght].ttf') format('truetype');font-style:normal;font-weight:400 700;font-display:swap}}
 :root{{--aka:#c41e3a;--kuro:#1a1a1a;--shiro:#fff;--hai:#f5f5f5;--border:#e0e0e0}}
 @page{{size:A4;margin:10mm}}*{{box-sizing:border-box}}body{{margin:0;color:#242424;background:#eee;font:9pt/1.5 Inter,Arial,sans-serif}}
 main{{max-width:210mm;margin:auto;background:#fff;padding:0 17mm 18mm}}.cover{{min-height:277mm;page-break-after:always;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:3px solid var(--aka);position:relative;padding:20mm 14mm;margin:0 -17mm 18mm}}
