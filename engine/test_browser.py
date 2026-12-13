@@ -119,7 +119,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(timeline.locator(".tl-item").count(), 1)
         self.assertTrue(timeline.locator(".tl-dot.default").is_visible())
         self.assertTrue(timeline.locator(".tl-time").is_visible())
-        self.assertEqual(timeline.locator(".tl-text").inner_text().strip(), "Arrive in the valley")
+        self.assertEqual(timeline.locator(".tl-text").inner_text().strip(), "Arrive and check in")
         category_colors = self.page.evaluate("""() => ["transport", "food", "sight", "work"].map(kind => {
           const marker = document.createElement("span");
           marker.className = "tl-dot " + kind;
