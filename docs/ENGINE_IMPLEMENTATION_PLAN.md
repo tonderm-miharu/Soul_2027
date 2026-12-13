@@ -642,3 +642,13 @@ Remaining parity/release work:
 - Latest application validation at the time of this checkpoint: CI run [#49157990828](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157990828), completed successfully on commit `9917d1774a3e8996d6e7638b9c39584487326a3e`. It includes the mobile timezone clock and desktop “All” filter regressions.
 - The latest run's screenshots have not yet been visually inspected after those two UI fixes. The sticky-shell screenshot was separately visually inspected after CI #49157726403.
 - From now on, update `PROJECT_STATUS.md` after every meaningful work/verification checkpoint and before ending a substantial session. Do not rely on conversation history as the only continuity record.
+
+
+### Day-card metadata and synchronized calendar state — 2026-12-13
+
+- Day-card header now uses a responsive four-column layout for date, day details, accommodation metadata and expand control on desktop/tablet, while retaining the compact flex layout and hiding accommodation metadata on mobile. Hotel names retain the full value in a title attribute when visually truncated.
+- The first validation attempt exposed a brittle test assumption: arrival day 1 has no hotel. The test now checks the first actual hotel-bearing card. The corrected test passed CI [#49163905134](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49163905134). Screenshots from artifact `16695439326` were visually reviewed at desktop, tablet and mobile widths.
+- Calendar day selection now synchronizes between sidebar and dialog, highlights the selected date, exposes `aria-current="location"`, and opens/scrolls to the corresponding day card. Corrected weekday selector mismatch. Chromium test asserts both calendar instances carry selected state.
+- Calendar renderer commit `cc15eb6455e0b31dfd51d52030192582652afab4`; browser test commit `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190`. Full CI [#49164030890](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164030890) passed. Browser artifact `16697013119` was inspected at desktop, tablet and mobile widths.
+- Pages deployment [#49164038764](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164038764) succeeded.
+- Next: visual refinement of sidebar/calendar density and then P1 timeline, weather, POI/map, notes and task presentation.
