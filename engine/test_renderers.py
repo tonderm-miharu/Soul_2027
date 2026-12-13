@@ -29,6 +29,8 @@ class RendererTests(unittest.TestCase):
         self.assertIn("./assets/fonts/inter.woff2", self.dashboard)
         self.assertIn("./assets/fonts/oxanium.woff2", self.dashboard)
         self.assertIn("./assets/fonts/DSEG7Classic-Bold.woff2", self.dashboard)
+        self.assertEqual(self.dashboard.count("<footer"), 1)
+        self.assertIn('class="app-footer"', self.dashboard)
         self.assertNotIn("fonts.googleapis.com", self.dashboard)
 
     def test_guide_is_printable_a4_and_uses_same_trip_days(self):
