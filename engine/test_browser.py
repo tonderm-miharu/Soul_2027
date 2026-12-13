@@ -240,6 +240,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertIn("9–18°C", card.inner_text())
         self.assertIn("Mild and partly cloudy", card.inner_text())
         self.assertIn("Seasonal reference", card.inner_text())
+        self.page.screenshot(path=str(self.artifacts / "weather-seasonal-fallback.png"), full_page=True)
 
     def test_optional_news_feed_loads_and_uses_local_cache(self):
         requests = []
@@ -316,6 +317,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(first_poi_link.get_attribute("target"), "_blank")
         self.assertIn("noopener", first_poi_link.get_attribute("rel"))
         self.assertIn("Stay awake until evening", hotel_card.locator(".notes-content").inner_text())
+        self.page.screenshot(path=str(self.artifacts / "seoul-expanded-poi-notes.png"), full_page=True)
         hotel_card.locator(".day-toggle").click()
         self.page.wait_for_function(
             "(selector) => { const el = document.querySelector(selector); return el && getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().height <= 2; }",
