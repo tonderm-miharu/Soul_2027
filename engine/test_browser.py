@@ -176,7 +176,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertFalse(first_card.evaluate("(el) => el.classList.contains('expanded')"))
         self.page.wait_for_function(
             "(selector) => { const el = document.querySelector(selector); return el && getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().height <= 2; }",
-            f"#day-{first_target} .day-body",
+            arg=f"#day-{first_target} .day-body",
         )
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-desktop.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
