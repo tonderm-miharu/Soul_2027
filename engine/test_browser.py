@@ -120,6 +120,14 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.screenshot(path=str(self.artifacts / "dashboard-desktop.png"), full_page=True)
 
     def test_mobile_layout_and_a4_guide_pdf(self):
+        self.page.set_viewport_size({"width": 768, "height": 1024})
+        self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
+        self.assertTrue(self.page.locator("#tzMobile").is_visible(), "Tablet header must retain timezone clocks when sidebar is hidden")
+        tablet_logo = self.page.locator(".logo").bounding_box()
+        tablet_clocks = self.page.locator("#tzMobile").bounding_box()
+        tablet_search = self.page.locator(".mobile-search-wrapper").bounding_box()
+        self.assertLess(abs(tablet_clocks["y"] - tablet_search["y"]), 12, "Tablet clocks and search should share a header row")
+        self.page.screenshot(path=str(self.artifacts / "dashboard-tablet-768.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         self.assertTrue(self.page.locator("#tzMobile").is_visible())
