@@ -102,7 +102,7 @@ def _tag_icon_svg(icon: Any, tag_id: str = "") -> str:
         path = '<path d="M6 3v7M3 3v4a3 3 0 006 0V3M6 10v11M16 3v18M16 3c3 2 4 5 4 8h-4"/>'
     else:
         path = '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1116 0z"/><circle cx="12" cy="10" r="2.5"/>'
-    return f'<svg class="tag-icon" viewBox="0 0 24 24" aria-hidden="true">{path}</svg>'
+    return f'<svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{path}</svg>'
 
 
 def _weather_icon_svg(description: Any, region_id: str = "") -> str:
