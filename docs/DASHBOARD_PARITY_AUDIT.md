@@ -1,0 +1,80 @@
+# Dashboard parity audit — Japan 2026 reference vs Master Trip Engine
+
+**Audit date:** 2026-12-13  
+**Reference:** `engine/tests/reference/japan2026/itinerar.html` and `engine/assets/japan2026-dashboard.css`  
+**Candidate:** `engine/renderers/dashboard.py` and the generated canonical dashboard  
+**Purpose:** Record implementation-level parity findings before further renderer work. This is not a release approval or a pixel-parity claim.
+
+## Executive finding
+
+The candidate already has a substantial data-driven dashboard and reuses the pinned Japan CSS, but it is not a direct port of the reference. The reference contains a number of bespoke interactions and visual modules whose data is hard-coded or tied to Japan-specific legacy structures. The candidate intentionally replaces those with canonical, trip-independent records. Parity therefore means preserving the useful interaction and information hierarchy while making the behavior data-driven; it does not mean copying Japan-specific labels, dates, providers or assumptions.
+
+The most important structural mismatch found in this audit was the header composition: Japan places the progress strip above the header inside one sticky shell, while the candidate placed the header first and the progress strip after it. This was corrected in the renderer and covered by a browser integration test in commits:
+- Dashboard fix: `a1b2c4b2e284fdd8a434c2f9f18c45b931ee77af`
+- Browser regression: `6dbf2666ca0a061f766caab707277a42e2106ae9`
+
+The CI run triggered by these commits must pass before this correction is considered verified.
+
+## Component inventory
+
+| Reference component / behavior | Candidate implementation | Assessment | Remaining work |
+|---|---|---|---|
+| Sticky shell with progress strip above header | Now wrapped in `.sticky-header`, progress strip first | **Implemented; CI pending** | Review desktop/mobile screenshots after CI |
+| Logo, trip title, clocks, search, countdown | Data-driven title, configured clocks, dual search inputs and date/countdown label | **Partial** | Compare sizing, typography, density and mobile composition |
+| Tag filters and action navigation | Canonical presentation tags; dialogs for tasks, hotels, links, calendar, contacts, transport, weather and overview | **Partial** | Compare exact filter grouping, icons, spacing and responsive navigation |
+| Phase/day progress strip | Generated from canonical phases and day membership; accessible day buttons | **Implemented structurally** | Compare phase colors, labels, widths and active/past-day behavior against reference |
+| Sidebar timezones | Configured clocks rendered in sidebar and mobile header | **Implemented structurally** | Verify local timezone updates and responsive visibility |
+| Sidebar calendar | Real Monday-first month grid generated from actual trip dates | **Implemented functionally** | Compare visual density, selected/today state and sidebar behavior |
+| Sidebar news and news modal | Optional RSS feed, sanitized links, browser cache, sidebar and dialog | **Implemented with different source model** | Review visual parity, empty/error states and live provider reliability |
+| Day-card date/location/title/subtitle | Canonical date and location/title fields | **Partial** | Compare hierarchy, date box, day metadata and spacing |
+| Day-card accommodation and booking badges | Stay price, meal plan, status and warning notes; accommodation details | **Partial** | Port provider/payment/cancellation badge vocabulary where canonical schema supports it; preserve unknown rather than inventing |
+| Day-card tag icons | Canonical tag definitions and generated SVG/emoji icons | **Partial** | Match icon size, placement, color and reference icon vocabulary |
+| Inline weather and weather details | Seasonal fallback inline; optional Open-Meteo live forecast and weather dialog | **Partial** | Verify live values update inline details consistently; match reference detail fields and badges |
+| Day timeline | Canonical typed timeline with time, description and status | **Partial** | Match reference timeline type icons, visual density and labels |
+| POI / map actions | Canonical stops with safe external details and map links | **Partial** | Review map provider choice, iconography, link affordance and missing-coordinate behavior |
+| Day notes | Structured visible notes with warning/highlight treatment | **Partial** | Compare reference note markers and editorial emphasis |
+| Per-day tasks | Canonical tasks associated to days; browser-local completion state | **Implemented functionally** | Compare compact task treatment, overdue/today cues and priority display |
+| Task overview | Dated/undated task groups with status, priority, description and reference links | **Partial** | Compare visual hierarchy and completion interactions |
+| Hotel, transport, contacts, links views | Canonical records in native dialogs | **Implemented functionally** | Improve visual parity and add any reference fields that have canonical equivalents |
+| Trip overview | Counts, phase summary and task status | **Partial** | Expand to reference-level journey overview, including useful place/stay summaries |
+| Countdown and timezone clocks | Countdown label and configured IANA timezone clocks | **Partial** | Compare rolling countdown treatment and exact responsive placement |
+| Print behavior | Reversible expansion before print and restoration after print | **Implemented functionally** | Review browser print preview and page breaks against reference |
+| Keyboard/dialog accessibility | Keyboard day-card activation, accessible labels and native dialogs | **Partial** | Run full accessibility audit and keyboard review of every control |
+
+## Confirmed architectural differences
+
+1. **The canonical renderer is server-generated from one normalized model.** The reference dashboard renders from legacy JavaScript constants and Japan-specific arrays. Do not copy those constants into the engine.
+2. **The reference's news module is Japan Times-specific.** The engine's optional feed configuration is the reusable equivalent; do not hard-code Japan Times into other trips.
+3. **Reference hotel badges encode Japan-specific provider/payment details.** Only render badges when equivalent canonical data exists. Never infer paid, booked, cancellation or provider states.
+4. **Reference weather includes Japan-specific presentation and historical assumptions.** The engine must use canonical coordinates, configured provider data and explicit seasonal fallback only.
+5. **The candidate's native dialogs are not visually identical to the reference's bespoke modal overlays.** Functionality is present; visual treatment remains a parity item.
+6. **Reference map interactions are provider- and trip-specific.** The candidate currently exposes safe external map links from canonical stop/location data. An embedded map is not yet a parity requirement unless the canonical schema and project configuration define a reusable provider behavior.
+
+## Priority order for the next implementation iterations
+
+### P0 — structural and high-visibility dashboard parity
+- Verify the sticky-shell correction in CI and inspect screenshots.
+- Compare header composition at desktop, 768/901 px tablet, and 390 px mobile.
+- Refine day-card header hierarchy and metadata layout.
+- Refine sidebar/calendar composition and responsive visibility.
+
+### P1 — day-card information parity
+- Accommodation badges and booking details, driven only by canonical fields.
+- Timeline visual treatment and category markers.
+- Weather inline/detail lifecycle and POI/map affordances.
+- Notes and per-day task visual hierarchy.
+
+### P2 — secondary surfaces
+- Overview content and styling.
+- Dialog styling and keyboard/focus behavior.
+- News empty/error/cache states and visual treatment.
+- Print preview and page-break comparison.
+
+## Verification rules
+
+- A unit test confirms only the asserted structure/logic.
+- A green Chromium suite does not establish Safari/iOS compatibility.
+- A screenshot capture is not a visual pass until the image is inspected.
+- Keep the Japan reference fixtures immutable.
+- Do not replace published `docs/` outputs or legacy `trip.json` during parity work.
+- Keep each visual/functional claim labelled as implemented, automated-tested, visually-reviewed, or device-verified.
