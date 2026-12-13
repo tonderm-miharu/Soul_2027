@@ -104,7 +104,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(month_grid.locator(".calendar-outside").first.locator("a").count(), 0)
         self.assertEqual(month_grid.locator('[data-day-target="day-01"]').count(), 1)
         first_day = self.page.locator("#day-day-01")
-        first_day.locator(".day-toggle").click()
+        self.assertEqual(first_day.locator(".day-toggle").get_attribute("aria-expanded"), "true")
         timeline = first_day.locator(".timeline")
         self.assertTrue(timeline.is_visible())
         self.assertEqual(timeline.locator(".tl-item").count(), 1)
