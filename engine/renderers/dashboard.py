@@ -396,7 +396,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
             + f'<span class="phase-label">{_e(phase.get("label", phase.get("id", "")))}</span>'
             + f'<div class="phase-days">{"".join(phase_days)}</div></div>'
         )
-    phase_strip = f'<div class="progress-phases">{"".join(phase_groups)}</div>'
+    phase_strip = "".join(phase_groups)
     clock_items = "".join(
         f'<div class="tz-block" data-timezone="{_e(clock.get("time_zone", ""))}">'
         f'<span class="tz-label">{_e(clock.get("label", "Time"))}</span><span class="tz-time">--:--</span></div>'
