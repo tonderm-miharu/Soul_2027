@@ -664,3 +664,10 @@ Remaining parity/release work:
 - Candidate sidebar calendar previously reserved blank grid cells for dates outside the itinerary, leaving a large empty-looking region when the trip began late in a month. It now renders all month day numbers; non-trip dates are muted and non-interactive, while trip dates remain linked and phase-colored.
 - Renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; Chromium test commit `d154f13865951a899653bf2e81b0744ca4544a13`.
 - Validation #49165057069 passed; artifact 16697488537 was visually reviewed at desktop, tablet and mobile sizes. Pages deployment #49165122218 also succeeded.
+
+
+### Timeline selector cleanup and regression coverage — 2026-12-13
+- Removed unused dashboard timeline CSS selectors whose names did not match the generated timeline markup. Retained the pinned Japan reference CSS classes and their category marker colors.
+- Added Chromium coverage for the expanded timeline and a screenshot artifact of the expanded first day. Test covers time/text visibility and four distinct category colors.
+- Renderer commit `747593f586074e758223e0fc1f62fc43b7937866`; browser test commit `90553c95d6d89c4a70266d1c44902aef3ca49acd`.
+- Validation #49165374886 pending; visual inspection required before claiming parity.
