@@ -102,3 +102,9 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser regression commit `d154f13865951a899653bf2e81b0744ca4544a13`.
 - Test asserts a complete June 2027 grid (30 dates), 21 non-trip dates before the June 22 start, and preserved active day target.
 - CI #49165057069 passed; artifact 16697488537 visually inspected at desktop, tablet and mobile sizes.
+
+
+### Timeline reference-selector cleanup and regression — pending CI
+- Removed unused candidate timeline selectors that did not match the rendered `.tl-item` / `.tl-dot` / `.tl-time` / `.tl-text` markup. The pinned Japan reference stylesheet supplies the intended vertical line and type-specific marker colors.
+- Chromium test now expands day 1, asserts the actual timeline markup is visible and checks distinct category marker colors. It captures `seoul-expanded-timeline.png` for visual review.
+- Renderer commit `747593f586074e758223e0fc1f62fc43b7937866`; test commit `90553c95d6d89c4a70266d1c44902aef3ca49acd`; CI #49165374886 pending.
