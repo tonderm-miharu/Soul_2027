@@ -266,5 +266,27 @@ class RendererTests(unittest.TestCase):
         self.assertIn("Sample guesthouse", rendered)
 
 
+    def test_dashboard_optional_news_configuration_is_safe_and_data_driven(self):
+        data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        data["news"] = {
+            "enabled": True,
+            "title": "Local headlines",
+            "provider": "rss2json",
+            "feed_url": "https://example.com/feed.xml",
+            "api_url": "https://api.rss2json.com/v1/api.json",
+            "source_url": "https://example.com/news",
+            "cache_hours": 6,
+            "max_items": 4,
+        }
+        rendered = render_dashboard(dashboard_context(build_model(data)))
+        self.assertIn('id="sidebarNews"', rendered)
+        self.assertIn('id="news-list"', rendered)
+        self.assertIn('id="news-modal-list"', rendered)
+        self.assertIn("Local headlines", rendered)
+        self.assertIn("api.rss2json.com", rendered)
+        self.assertIn("loadNews", rendered)
+        self.assertIn("news:v1", rendered)
+        self.assertIn("News feed is temporarily unavailable.", rendered)
+
 if __name__ == "__main__":
     unittest.main()
