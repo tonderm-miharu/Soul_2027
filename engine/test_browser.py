@@ -180,6 +180,15 @@ class BrowserIntegrationTests(unittest.TestCase):
             "(selector) => { const el = document.querySelector(selector); return el && getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().height <= 2; }",
             arg=f"#day-{first_target} .day-body",
         )
+        hotel_day = self.page.locator('.day-block[data-day-target="day-02"]')
+        hotel_day.click()
+        hotel_card = self.page.locator("#day-day-02")
+        self.assertIn("Fictional — replace with your booking", hotel_card.inner_text())
+        hotel_card.locator(".day-toggle").click()
+        self.page.wait_for_function(
+            "(selector) => { const el = document.querySelector(selector); return el && getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().height <= 2; }",
+            arg="#day-day-02 .day-body",
+        )
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-desktop.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.assertEqual(self.page.locator(".filter-row .filter-btn:not(.action-btn) .tag-icon").count(), 5)
