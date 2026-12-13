@@ -177,10 +177,10 @@ class RendererTests(unittest.TestCase):
             "note": "Visit if the weather is clear.",
             "url": "javascript:alert(1)"
         })
-        data["tasks"] = [{
+        data["tasks"].append({
             "id": "unsafe-task", "text": "Unsafe reference", "status": "open",
             "url": "javascript:alert(1)"
-        }]
+        })
         data["links"] = [{
             "id": "unsafe-link", "label": "Unsafe link",
             "url": "javascript:alert(1)"
