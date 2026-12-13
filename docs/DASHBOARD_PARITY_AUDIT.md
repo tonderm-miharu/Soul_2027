@@ -108,3 +108,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Removed unused candidate timeline selectors that did not match the rendered `.tl-item` / `.tl-dot` / `.tl-time` / `.tl-text` markup. The pinned Japan reference stylesheet supplies the intended vertical line and type-specific marker colors.
 - Chromium test now expands day 1, asserts the actual timeline markup is visible and checks distinct category marker colors. It captures `seoul-expanded-timeline.png` for visual review.
 - Renderer commit `747593f586074e758223e0fc1f62fc43b7937866`; test commit `90553c95d6d89c4a70266d1c44902aef3ca49acd`; CI #49165374886 pending.
+
+
+### Timeline test fixture correction
+- First run #49165374886 failed because test expectations for June 2027 were applied to the master example's May 2027 fixture. Corrected the test to check May (31 total, 13 inactive dates) in the root fixture and June (30 total, 21 inactive dates) in the Seoul pilot fixture.
+- Test commit `9026863305d8345496f0beaa53e23fc7f4a9cf99`; corrected CI #49165520159 pending.
