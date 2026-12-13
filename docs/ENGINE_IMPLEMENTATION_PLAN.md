@@ -747,3 +747,8 @@ Remaining parity/release work:
 - Typed note markers and per-day task checkbox interaction/checked styling implemented. Test fixtures now preserve canonical sample tasks and provide schema-valid note IDs.
 - Screenshot synchronization was tightened to wait for the full weather/notes/tasks panel expansion before capture.
 - Current tree `791d5a36b0de3cce20013fa008ce9725a85aa605` passed CI #49168760877; Pages build/deployment #49168759280 succeeded. Artifact 16699366419 visually reviewed for overview and weather/notes/tasks at desktop. Do not infer cross-reload task persistence or Safari device compatibility.
+
+
+### Live weather refresh — 2026-12-13
+- Added a generated live-weather fixture with dynamically current dates and a mocked Open-Meteo daily response. Browser test verifies one request and consistent inline/detail/dialog updates. Test commit 2f6d234167265a10b50efc3e682c7ee936eeda5e; CI #49169077879 passed; artifact 16699770059 inspected.
+- Remaining P2: dialog focus/backdrop/keyboard review, news empty/error/cache states, and A4 print page-break comparison.

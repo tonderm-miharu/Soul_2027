@@ -465,3 +465,16 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Trip overview parity: renderer now displays each phase with phase color bar, date range, day count and unique location list, reusing reference overview-phase styles. Browser test verifies phase count, name, dates, places and color-token match. Screenshot seoul-trip-overview.png in artifact 16699366419 was visually inspected; overview now follows the Japan reference's phase timeline hierarchy while remaining data-driven.
 - Full CI #49168760877 passed, including semantic, migration, renderer, Chromium, PDF and staging checks.
 - Next P2: inspect and refine secondary dialog surfaces/focus behavior, news empty/error/cache states, and A4 print page breaks against the Japan reference. Live Open-Meteo forecast refresh still needs a mocked live-response test; seasonal fallback is verified.
+
+
+### Live weather refresh — verified (2026-12-13)
+- Added a second isolated weather fixture with trip dates set dynamically to the test date and following day, plus a mocked Open-Meteo response. No network dependency or live forecast data is used in CI.
+- Browser test verifies one provider request, inline high temperature, expanded day detail range/live badge, and weather dialog range/live label. Test also captures weather-live-forecast.png.
+- Test commit 2f6d234167265a10b50efc3e682c7ee936eeda5e; CI #49169077879 passed all jobs. Artifact 16699770059 was inspected: live data appears consistently in the dialog and inline/expanded detail; source attribution remains visible.
+- Weather lifecycle now has automated coverage for both seasonal fallback and live provider response. Actual user-network/provider availability and device-level behavior remain unverified.
+
+### Remaining P2 work
+- Secondary dialog visual/focus review (focus restoration, backdrop dismissal and keyboard traversal).
+- News empty/error/cache states and source-link treatment.
+- A4 guide print-preview/page-break comparison against the immutable Japan reference.
+- Final accessibility and device review; no release/publish approval yet.

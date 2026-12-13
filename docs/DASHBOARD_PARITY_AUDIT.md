@@ -178,3 +178,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Artifact 16699366419 reviewed: overview phase timeline shows four phases with canonical colors, compact date ranges and place summaries; weather/notes/tasks screenshot shows seasonal fallback, warning/tip SVG markers and completed checkbox treatment.
 - The weather/notes/tasks test now waits for the full day panel to expand before capture. The prior artifact captured an intermediate/collapsed state; latest artifact confirms the expanded state.
 - Notes/tasks and overview are now automated-tested and visually reviewed at desktop. Tablet/mobile-specific visual review and real-device Safari verification remain outstanding.
+
+
+### Live weather lifecycle — verified (2026-12-13)
+- CI #49169077879 passed mocked live Open-Meteo refresh: one request updates inline day-card temperature, expanded weather detail and weather dialog. Artifact 16699770059 visually inspected; live forecast labels and values are consistent.
+- Seasonal fallback was separately verified earlier. Actual external provider availability and mobile device behavior remain outside CI.
