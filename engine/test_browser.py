@@ -8,6 +8,7 @@ import unittest
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from datetime import date, timedelta
 from playwright.sync_api import sync_playwright
 from engine.build import build
 from tools.migrate_legacy_trip import migrate
@@ -63,6 +64,16 @@ class BrowserIntegrationTests(unittest.TestCase):
         weather_path.write_text(json.dumps(weather_data, ensure_ascii=False), encoding="utf-8")
         cls.weather_output = cls.output / "weather"
         build(weather_path, cls.weather_output)
+        live_weather_data = json.loads(json.dumps(weather_data))
+        live_today = date.today()
+        live_weather_data["trip"]["start_date"] = live_today.isoformat()
+        live_weather_data["trip"]["end_date"] = (live_today + timedelta(days=1)).isoformat()
+        for index, live_day in enumerate(live_weather_data["days"]):
+            live_day["date"] = (live_today + timedelta(days=index)).isoformat()
+        live_weather_path = Path(cls.temp.name) / "live-weather-trip.json"
+        live_weather_path.write_text(json.dumps(live_weather_data, ensure_ascii=False), encoding="utf-8")
+        cls.live_weather_output = cls.output / "live-weather"
+        build(live_weather_path, cls.live_weather_output)
         reference_dir = ROOT / "engine" / "tests" / "reference" / "japan2026"
         shutil.copyfile(reference_dir / "itinerar.html", cls.output / "japan-reference.html")
         shutil.copyfile(reference_dir / "japan-travel-guide.html", cls.output / "japan-guide-reference.html")
@@ -270,6 +281,47 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertIn("Mild and partly cloudy", card.inner_text())
         self.assertIn("Seasonal reference", card.inner_text())
         self.page.screenshot(path=str(self.artifacts / "weather-seasonal-fallback.png"), full_page=True)
+
+    def test_live_weather_refresh_updates_inline_detail_and_dialog(self):
+        today = date.today()
+        tomorrow = today + timedelta(days=1)
+        payload = {
+            "daily": {
+                "time": [today.isoformat(), tomorrow.isoformat()],
+                "temperature_2m_min": [11, 12],
+                "temperature_2m_max": [22, 24],
+                "weather_code": [0, 61],
+            },
+        }
+        requests = []
+        def handle(route):
+            requests.append(route.request.url)
+            route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
+        self.page.route("https://api.open-meteo.com/v1/forecast**", handle)
+        self.page.goto(self.base_url + "/live-weather/itinerary.html", wait_until="networkidle")
+        self.page.wait_for_function("""() => {
+          const status = document.querySelector("#weather-status");
+          return status && status.textContent.includes("Forecast updated");
+        }""")
+        self.assertEqual(len(requests), 1)
+        first_day = self.page.locator("#day-day-01")
+        self.assertIn("22°C", first_day.locator("#weather-inline-day-01").inner_text())
+        first_day.locator(".day-toggle").click()
+        self.page.wait_for_function("""() => {
+          const body = document.querySelector("#day-day-01 .day-body");
+          const inner = body?.querySelector(".day-body-inner");
+          return !!body && !!inner && body.getBoundingClientRect().height > 150 &&
+            inner.scrollHeight <= inner.clientHeight + 1 &&
+            getComputedStyle(body).opacity === "1";
+        }""", timeout=10000)
+        detail = first_day.locator("#weather-detail-day-01")
+        self.assertIn("11–22°C", detail.inner_text())
+        self.assertIn("live forecast", detail.inner_text())
+        self.page.locator('.view-btn[data-open-dialog="weather-dialog"]').click()
+        card = self.page.locator("#weather-grid .weather-card").first
+        self.assertIn("11–22°C", card.inner_text())
+        self.assertIn("Live forecast", card.inner_text())
+        self.page.screenshot(path=str(self.artifacts / "weather-live-forecast.png"), full_page=True)
 
     def test_optional_news_feed_loads_and_uses_local_cache(self):
         requests = []
