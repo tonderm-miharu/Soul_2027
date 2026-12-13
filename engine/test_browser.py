@@ -59,6 +59,11 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.locator('[data-task-id="task-map"]').check()
         self.page.reload(wait_until="networkidle")
         self.assertTrue(self.page.locator('[data-task-id="task-map"]').is_checked())
+        for view in ("hotels", "transport", "contacts", "links"):
+            self.page.locator(f'[data-open-dialog="{view}-dialog"]').click()
+            self.assertTrue(self.page.locator(f"#{view}-dialog").evaluate("(el) => el.open"))
+            self.page.keyboard.press("Escape")
+            self.assertFalse(self.page.locator(f"#{view}-dialog").evaluate("(el) => el.open"))
 
     def test_print_mode_restores_day_state(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
@@ -81,6 +86,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(pdf.startswith(b"%PDF"))
         self.assertGreater(len(pdf), 10000)
+        self.assertGreaterEqual(pdf.count(b"/Type /Page"), 3)
         (self.artifacts / "guide-a4.pdf").write_bytes(pdf)
 
     def test_service_worker_precache_and_offline_navigation(self):
