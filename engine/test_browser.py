@@ -168,6 +168,8 @@ class BrowserIntegrationTests(unittest.TestCase):
         day_blocks.first.click()
         first_card = self.page.locator(f"#day-{first_target}")
         self.assertTrue(first_card.evaluate("(el) => el.classList.contains('expanded')"))
+        first_card.locator(".day-toggle").click()
+        self.assertFalse(first_card.evaluate("(el) => el.classList.contains('expanded')"))
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-desktop.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.assertEqual(self.page.locator(".filter-row .filter-btn:not(.action-btn) .tag-icon").count(), 5)
