@@ -459,3 +459,26 @@ Responsive browser tests are not a substitute for Safari/iOS testing. Installabi
 - CI run #152 (`49152880302`) passed after explicitly showing all five tag-filter SVGs on compact layouts and verifying their SVG paths/strokes.
 - The previous blank mobile pills were not missing data: legacy responsive CSS hid four filter buttons, while action buttons retained hidden text. The renderer now restores the actual tag filters on mobile and hides the text-only action pills, which remain available in the menu.
 - One final small affordance remains under review: the `All` filter should retain a visible text label on compact screens rather than appearing as an empty active pill. A dedicated assertion has been added and is pending CI.
+
+
+### Seoul legacy migration and responsive audit — 2026-12-13
+
+Validated:
+- The read-only `tools/migrate_legacy_trip.py` adapter successfully converted the legacy `trip.json` into Master Trip Schema 1.0.
+- The migration candidate built successfully in CI run #159 (`49153497575`); the workflow also ran the migrated-candidate Chromium check, engine tests, and schema validation.
+- Migration report: 9 days, 4 phases, 37 location entities, 10 tasks, 4 descriptive transport segments, and 1 accommodation. No top-level legacy fields were left unmapped.
+- The migration report explicitly warns that the source itinerary is a sample, the hotel is fictional, transport time labels are not exact departure/arrival datetimes, and coordinates were not independently verified. Booking statuses remain unknown.
+- The 390 px mobile screenshot has no horizontal overflow (document width 390 px, viewport 390 px).
+- The generated candidate guide is a valid 11-page A4 PDF. Cover and overview render; the sample guide remains editorially sparse because the source sample only supplies limited content.
+
+Responsive issue found and addressed after reviewing the run #159 screenshots:
+- At 768 px, the header search field and countdown overlapped even though document-level horizontal overflow tests passed.
+- Added a dedicated 601–900 px header grid and a browser assertion that logo, search and countdown bounding boxes do not overlap at 768 px.
+- This fix is committed after run #159 and must pass the next CI run before it is considered verified.
+
+Still open:
+- Dashboard visual parity with the Japan 2026 reference: day-level navigation density, calendar/sidebar composition, richer cards and weather/news presentation.
+- Verify all responsive widths after the tablet-header fix; no claim of tablet parity yet.
+- Compare all guide pages, not only the cover and early pages; confirm chapter density, typography and pagination against the pinned reference.
+- iOS Safari/PWA install and offline behavior remain unverified.
+- The migrated `trip.json` is a sample itinerary, not an approved personal Seoul 2027 travel plan. Do not silently convert it into confirmed bookings or factual trip commitments.
