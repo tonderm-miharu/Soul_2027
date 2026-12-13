@@ -360,10 +360,10 @@ class BrowserIntegrationTests(unittest.TestCase):
         overview_phases = overview.locator(".overview-phase")
         self.assertEqual(overview_phases.count(), 4)
         self.assertIn("Arrival", overview_phases.first.locator(".phase-name").inner_text())
-        self.assertIn("22.06.", overview_phases.first.locator(".phase-dates").inner_text())
+        self.assertIn("22.–23.06.", overview_phases.first.locator(".phase-dates").inner_text())
         self.assertIn("Myeongdong", overview_phases.first.locator(".phase-places").inner_text())
         self.assertEqual(
-            overview_phases.first.locator(".phase-bar").evaluate("(el) => getComputedStyle(el).backgroundColor"),
+            overview_phases.first.evaluate("(el) => el.style.getPropertyValue('--phase-color')"),
             self.page.locator(".progress-phase").first.evaluate("(el) => getComputedStyle(el).getPropertyValue('--phase-color').trim()")
         )
         self.page.screenshot(path=str(self.artifacts / "seoul-trip-overview.png"), full_page=True)
