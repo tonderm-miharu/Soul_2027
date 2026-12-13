@@ -572,7 +572,7 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 .progress-phases {{ display: flex !important; align-items: flex-end; justify-content: flex-start; gap: 5px; width: max-content; min-width: 100%; }}
 .progress-phase {{ display: flex !important; flex-direction: column; flex: 1 0 auto; min-width: 42px; gap: 2px; }}
 .progress-phase .phase-label {{ display: block !important; color: var(--phase-color, var(--accent)) !important; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; line-height: 1.2; white-space: nowrap; }}
-.progress-phase .phase-days {{ display: flex !important; gap: 2px; flex: 1; }}
+.progress-phase .phase-days {{ display: flex !important; flex-direction: row !important; flex-wrap: nowrap; align-items: stretch; width: 100%; min-width: 0; gap: 2px; flex: 1 1 auto; }}
 .progress-phase .day-block {{ appearance: none; -webkit-appearance: none; display: flex; flex: 1 1 14px; align-items: center; justify-content: center; min-width: 14px; height: 22px; padding: 0 2px; border: 0; border-radius: 3px; background: var(--border); color: var(--text-muted); font: 600 9px Inter, system-ui, sans-serif; cursor: pointer; }}
 .progress-phase .day-block.complete {{ background: var(--phase-color, var(--accent)); color: #fff; }}
 .progress-phase .day-block.current {{ background: var(--accent); color: #fff; box-shadow: 0 0 6px var(--accent); }}
