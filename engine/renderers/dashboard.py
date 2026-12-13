@@ -597,6 +597,10 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 .day-card .hotel-name {{ display:block; max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
 .day-card .day-hotel-row {{ display:flex; align-items:center; justify-content:flex-end; gap:8px; }}
 .day-card .day-hotel-icons {{ display:flex; align-items:center; justify-content:flex-end; gap:6px; }}
+@media (max-width:600px) {{
+  .day-card .day-head {{ display:flex !important; grid-template-columns:none; align-items:flex-start; gap:10px; }}
+  .day-card .day-hotel {{ display:none !important; }}
+}}
 .news-item {{ padding: 8px 0; border-bottom: 1px solid var(--border); display: grid; gap: 4px; }}
 .news-item a,.news-item span {{ color: var(--text); font-size: 11px; font-weight: 600; text-decoration: none; }}
 .news-item a:hover {{ color: var(--accent); }}
