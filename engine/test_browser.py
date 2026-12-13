@@ -140,7 +140,11 @@ class BrowserIntegrationTests(unittest.TestCase):
         for width in (400, 500, 600, 700, 768, 900, 901, 1365):
             self.page.set_viewport_size({"width": width, "height": 900})
             actual_width = self.page.evaluate("document.documentElement.scrollWidth")
-            self.assertLessEqual(actual_width, width, msg=f"Horizontal overflow at {width}px: {actual_width}px")
+            offenders = self.page.evaluate("""() => Array.from(document.querySelectorAll('body *')).map(el => {
+              const r = el.getBoundingClientRect();
+              return {tag: el.tagName, id: el.id, className: String(el.className || ''), left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width)};
+            }).filter(x => x.right > innerWidth + 1 && x.width > 0).sort((a,b) => b.right-a.right).slice(0, 10)""")
+            self.assertLessEqual(actual_width, width, msg=f"Horizontal overflow at {width}px: {actual_width}px; {json.dumps(offenders)}")
             if width in (768, 901):
                 self.page.screenshot(path=str(self.artifacts / f"seoul-dashboard-{width}.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
