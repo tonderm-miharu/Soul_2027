@@ -921,7 +921,7 @@ const toggleDay=toggle=>{{
 }};
 document.querySelectorAll('.day-toggle').forEach(toggle=>{{
  toggle.addEventListener('click',()=>toggleDay(toggle));
- toggle.addEventListener('keydown',event=>{{if(event.key==='Enter'||event.key===' '){{event.preventDefault();toggleDay(toggle);}}}});
+ toggle.addEventListener('keydown',event=>{{if(event.key==='Enter'||event.key===' '||event.key==='Space'||event.code==='Space'){{event.preventDefault();toggleDay(toggle);}}}});
 }});
 const apply=()=>{{
  const q=(document.getElementById('search')?.value||document.getElementById('searchHeader')?.value||'').trim().toLowerCase();
