@@ -691,3 +691,8 @@ Remaining parity/release work:
 
 ### Timeline screenshot clipping — 2026-12-13
 - Successful CI #49166391072 was not sufficient for visual sign-off: artifact 16698250913 showed the expanded day card's inner content clipped. Test now waits for full inner-content fit before capture; commit ba6356ca4dde3b6aa15afc0a03ba920e4f951a37; CI #49166780319 pending.
+
+
+### Timeline expansion — verified (2026-12-13)
+- Test commit `ba6356ca4dde3b6aa15afc0a03ba920e4f951a37` passed CI #49166780319. Artifact 16698118312 was visually reviewed; expanded day content is fully visible without clipping. Mobile dashboard screenshot also inspected.
+- Next: weather lifecycle and POI/map affordances, then notes and per-day task visual hierarchy. Keep optional weather off when no forecast/fallback data is configured.
