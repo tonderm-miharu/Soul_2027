@@ -740,3 +740,10 @@ Remaining parity/release work:
 - CI #49168760877 passed all jobs. Artifact 16699366419 inspected; note markers, checked task, seasonal weather detail and overview phase timeline are visible and unclipped.
 - Overview renderer now summarizes each phase with reference-style color bar, dates, duration and unique places; browser test verifies the data and phase-color consistency.
 - Next P2: dialogs/focus, news empty/error/cache, A4 print comparison; add mocked live weather response test separately.
+
+
+### Dashboard parity checkpoint — 2026-12-13 (overview, notes/tasks)
+- Overview phase timeline implemented with canonical phase colors, sorted phase date range, day count and deduplicated location list. Browser test checks the four Seoul pilot phases, compact date formatting and color-token parity with progress strip.
+- Typed note markers and per-day task checkbox interaction/checked styling implemented. Test fixtures now preserve canonical sample tasks and provide schema-valid note IDs.
+- Screenshot synchronization was tightened to wait for the full weather/notes/tasks panel expansion before capture.
+- Current tree `791d5a36b0de3cce20013fa008ce9725a85aa605` passed CI #49168760877; Pages build/deployment #49168759280 succeeded. Artifact 16699366419 visually reviewed for overview and weather/notes/tasks at desktop. Do not infer cross-reload task persistence or Safari device compatibility.

@@ -33,7 +33,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 | Inline weather and weather details | Seasonal fallback inline; optional Open-Meteo live forecast and weather dialog | **Partial** | Verify live values update inline details consistently; match reference detail fields and badges |
 | Day timeline | Canonical typed timeline with time, description and status | **Partial** | Match reference timeline type icons, visual density and labels |
 | POI / map actions | Canonical stops with safe external details and map links | **Partial** | Review map provider choice, iconography, link affordance and missing-coordinate behavior |
-| Day notes | Structured visible notes with warning/highlight treatment | **Partial** | Compare reference note markers and editorial emphasis |
+| Day notes | Structured visible notes with semantic SVG markers for info/tip/warning/highlight/reminder | **Automated-tested; visually-reviewed (desktop)** | Fine-tune spacing/emphasis against reference; mobile/tablet review pending |
 | Per-day tasks | Canonical tasks associated to days; browser-local completion state | **Implemented functionally** | Compare compact task treatment, overdue/today cues and priority display |
 | Task overview | Dated/undated task groups with status, priority, description and reference links | **Partial** | Compare visual hierarchy and completion interactions |
 | Hotel, transport, contacts, links views | Canonical records in native dialogs | **Implemented functionally** | Improve visual parity and add any reference fields that have canonical equivalents |
@@ -171,3 +171,10 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - CI #49168760877 passed. Artifact 16699366419 visually reviewed: note-kind icons and colors, day-task checked state, weather detail and full expansion render correctly.
 - Overview now uses a phase timeline with phase color bar, date range, day count and unique places, matching the reference's information hierarchy. Browser assertions cover phase count, phase label/date/places and phase-color consistency. Overview screenshot inspected.
 - Remaining P2: secondary dialog visual/focus review, news empty/error/cache states and A4 print page-break comparison. Live weather refresh still needs a mocked live API response test; seasonal fallback verified.
+
+
+## Latest visual/CI checkpoint — 2026-12-13
+- Current validated tree: `791d5a36b0de3cce20013fa008ce9725a85aa605`; CI #49168760877 passed all jobs. Pages workflow #49168759280 succeeded.
+- Artifact 16699366419 reviewed: overview phase timeline shows four phases with canonical colors, compact date ranges and place summaries; weather/notes/tasks screenshot shows seasonal fallback, warning/tip SVG markers and completed checkbox treatment.
+- The weather/notes/tasks test now waits for the full day panel to expand before capture. The prior artifact captured an intermediate/collapsed state; latest artifact confirms the expanded state.
+- Notes/tasks and overview are now automated-tested and visually reviewed at desktop. Tablet/mobile-specific visual review and real-device Safari verification remain outstanding.
