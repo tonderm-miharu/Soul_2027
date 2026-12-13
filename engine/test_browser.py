@@ -276,6 +276,9 @@ class BrowserIntegrationTests(unittest.TestCase):
                 self.assertEqual(first_card.locator(".hotel-name").get_attribute("title"), first_card.locator(".hotel-name").inner_text())
                 self.page.screenshot(path=str(self.artifacts / f"seoul-dashboard-{width}.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
+        first_card = self.page.locator(".day-card").first
+        self.assertEqual(first_card.locator(".day-head").evaluate("el => getComputedStyle(el).display"), "flex")
+        self.assertFalse(first_card.locator(".day-hotel").is_visible())
         first_toggle = self.page.locator(".day-card .day-toggle").first
         first_toggle.focus()
         self.page.keyboard.press("Space")
