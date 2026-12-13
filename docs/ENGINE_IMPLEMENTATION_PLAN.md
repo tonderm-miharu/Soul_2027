@@ -588,3 +588,13 @@ Remaining parity/release work:
 - Added a repository README describing the Master Trip Engine layout, development setup, schema validation, staging build, legacy Seoul migration preview, tests and release gates.
 - Added a clear status notice at the top of JAK_ZACIT.md: it documents the retained legacy generator only; the README and implementation plan are the current Master Engine references.
 - The notice explicitly prevents accidental replacement of the published legacy output or source data before the migrated candidate is reviewed and approved.
+
+
+### Migration fidelity follow-up — 2026-12-13
+
+- A deeper review of the generated canonical candidate found that hotel details were being overwritten when later days represented the same hotel as a plain string. This meant the first day's richer object (price, meal plan, payment note and booking caveat) was lost even though the migration schema validation passed.
+- Updated the adapter to merge non-empty hotel details rather than replacing them with name-only records.
+- Added dedicated migration regression tests for preserved KRW price, meal plan, fictional-hotel note, stay date range, unknown booking/payment status, source immutability and unmapped fields.
+- Added the migration regression suite to the CI workflow and README developer test command.
+- The dashboard now renders a stay's original display price and meal-plan text on its day card, and the browser candidate test asserts both values.
+- CI runs #188–#190 are validating this change; do not mark the migration fidelity fix complete until the newest full workflow passes and the new candidate screenshot is inspected.
