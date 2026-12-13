@@ -429,7 +429,7 @@ Validation:
 - The candidate A4 PDF was verified as an 11-page A4 document.
 - The mobile overflow test initially found the mobile search input extending to 464 px on a 390 px viewport. The diagnostic identified `#searchHeader.mobile-search`; the CSS now constrains its wrapper/input to the viewport. The 390 px regression test then passed.
 - The desktop and mobile candidate screenshots and guide PDF were visually inspected. The migrated dashboard is usable as a candidate, but it is not visually equivalent to Japan 2026; several reference modules and detailed card treatments remain incomplete.
-- The guide cover currently receives the Korean local title `서울` from the migration mapping; its specific regression assertion and CI artifact publishing are pending the next run.
+- The guide cover receives the Korean local title `서울` from the migration mapping; this is visible in the generated candidate PDF and included in the published CI artifacts.
 
 Important migration caveats:
 - The source file itself labels this content a sample itinerary.
@@ -449,7 +449,7 @@ Release status: the migration adapter and candidate build are implemented; candi
 - The 400 px issue was caused by the mobile search/header row flex sizing. The header now uses a constrained one-column mobile layout.
 - The 901 px issue was caused by the desktop navigation and search field competing for width. The 901–1100 px header now wraps into compact rows; the desktop search field is explicitly constrained.
 - Candidate screenshots at 390 px, 768 px, 901 px and desktop width were generated. Visual review shows the Seoul candidate cards remain readable at 390 px and the phase navigation remains scrollable.
-- The mobile filter controls were found to contain empty-looking SVGs despite valid SVG paths. Explicit SVG stroke attributes and a direct icon regression assertion have now been added; these two final changes are awaiting CI verification.
+- The mobile filter controls were found to contain empty-looking SVGs despite valid SVG paths. Explicit SVG stroke attributes and direct icon regression assertions were added and passed in CI #152; the subsequent 390 px artifact confirms the icons render.
 
 Responsive browser tests are not a substitute for Safari/iOS testing. Installability, home-screen behavior, safe-area handling and offline launch on iOS remain unverified.
 
@@ -458,7 +458,7 @@ Responsive browser tests are not a substitute for Safari/iOS testing. Installabi
 
 - CI run #152 (`49152880302`) passed after explicitly showing all five tag-filter SVGs on compact layouts and verifying their SVG paths/strokes.
 - The previous blank mobile pills were not missing data: legacy responsive CSS hid four filter buttons, while action buttons retained hidden text. The renderer now restores the actual tag filters on mobile and hides the text-only action pills, which remain available in the menu.
-- One final small affordance remains under review: the `All` filter should retain a visible text label on compact screens rather than appearing as an empty active pill. A dedicated assertion has been added and is pending CI.
+- The `All` filter retains its visible text label on compact screens. The dedicated assertion passed, and the 390 px artifact confirms the label is visible.
 
 
 ### Seoul legacy migration and responsive audit — 2026-12-13
@@ -573,3 +573,11 @@ Remaining parity/release work:
 - This verifies the region-header fallback visually for the migrated sample, in addition to the passing renderer test.
 - CI #185 also confirms the duplicate legacy footer was removed; the current dashboard should display a single engine footer.
 - GitHub Pages deployment run #324 (`49155567411`) is currently building/deploying the latest main revision. Do not treat the public URL as updated until the deploy job reports success.
+
+
+### Responsive and candidate PDF visual verification — 2026-12-13
+
+- Re-inspected the CI #186 artifacts at 390 px and 901 px. The mobile layout shows the search field, countdown, five category controls with visible icons, the menu control and all nine day cards; the `All` label is visible.
+- The 390 px overflow report is clean: `document_width = viewport_width = 390`, with no offending elements.
+- The 901 px layout retains the sidebar/calendar and two-column itinerary without header overlap. The 768 px header non-overlap is separately covered by the browser assertion added for CI #165 and the screenshot from CI #180.
+- The earlier breakpoint suite CI #148 exercised 390, 400, 500, 600, 700, 768, 900, 901 and 1365 px, including menu/dialog/search interactions. These are Chromium checks, not iOS Safari validation.
