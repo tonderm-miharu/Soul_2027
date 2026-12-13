@@ -652,3 +652,9 @@ Remaining parity/release work:
 - Calendar renderer commit `cc15eb6455e0b31dfd51d52030192582652afab4`; browser test commit `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190`. Full CI [#49164030890](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164030890) passed. Browser artifact `16697013119` was inspected at desktop, tablet and mobile widths.
 - Pages deployment [#49164038764](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164038764) succeeded.
 - Next: visual refinement of sidebar/calendar density and then P1 timeline, weather, POI/map, notes and task presentation.
+
+
+### Calendar phase-color parity refinement — 2026-12-13
+- Added canonical phase-color markers to sidebar and dialog calendar cells, using the same phase color as the associated day card. Added Chromium coverage for the data-token match and rendered marker.
+- Renderer commit `4ac2304c9491b4bffde3d451cb056d9ee73b8797`; browser test commit `9b86d0686096ed962af67ea049a7277afbf5fa50`.
+- Validation #49164323095 is pending; visual review is required before marking complete.
