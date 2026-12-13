@@ -66,6 +66,21 @@ class BrowserIntegrationTests(unittest.TestCase):
     def tearDown(self):
         self.context.close()
 
+    def test_sticky_header_matches_japan_reference_composition(self):
+        self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
+        shell = self.page.locator("body > .sticky-header")
+        self.assertEqual(shell.count(), 1)
+        self.assertEqual(shell.locator(":scope > .progress-strip").count(), 1)
+        self.assertEqual(shell.locator(":scope > header").count(), 1)
+        order = self.page.locator("body > .sticky-header").evaluate(
+            "(el) => [...el.children].map(child => child.classList.contains('progress-strip') ? 'progress' : child.tagName.toLowerCase())"
+        )
+        self.assertEqual(order, ["progress", "header"])
+        self.assertEqual(
+            shell.evaluate("(el) => getComputedStyle(el).position"),
+            "sticky",
+        )
+
     def test_calendar_navigation_search_filter_and_task_state(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         self.page.locator('[data-open-dialog="calendar-dialog"]').click()
