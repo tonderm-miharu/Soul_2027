@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-13 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest repository HEAD at checkpoint:** `c0696e2af2b1c5a6ccdaa027a94c578ff1fc5420` — records verified stale-news cache fallback. **Latest fully CI-verified application/test commit:** `e8118a153c1de8fa05b56eedc498dd782a9d1d30`; validation [#49170843738](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170843738) passed all jobs. Pages deployment [#49170842987](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170842987) succeeded. Artifact `16698994326` visually reviewed, including stale RSS cache fallback.  
+**Latest verified application/test commit:** `e8118a153c1de8fa05b56eedc498dd782a9d1d30`; full validation [#49170843738](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170843738) passed. Pages deployment [#49170842987](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170842987) succeeded. The current documentation checkpoint was refreshed after that code/test commit. Always verify the current `main` HEAD and latest Actions when resuming; documentation-only commits may be newer.  
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
@@ -25,7 +25,7 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes older pending/next/latest statements in the historical notes below. Always verify current GitHub HEAD and Actions before relying on it.
 
-- **Current main HEAD:** `c0696e2af2b1c5a6ccdaa027a94c578ff1fc5420` — documentation-only checkpoint recording stale-news cache verification. **Latest application/test commit:** `e8118a153c1de8fa05b56eedc498dd782a9d1d30`.
+- **Latest application/test commit:** `e8118a153c1de8fa05b56eedc498dd782a9d1d30` — stale RSS cache fallback. The handoff/documentation checkpoint was refreshed after this commit; verify the exact current `main` HEAD before resuming.
 - **Latest fully CI-verified application/test state:** [CI #49170843738](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170843738) passed all jobs, including schema/semantic validation, migration, renderer tests, Chromium, PDF and staging checks. It verifies stale RSS cache fallback when the provider returns HTTP 503.
 - **Latest Pages build/deployment:** [#49170842987](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170842987) succeeded. This is a build/deployment result, not approval to replace/publish the Seoul candidate as the live product.
 - **Visual review:** artifact [16698994326](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170843738) downloaded and inspected. `news-stale-cache.png` confirms the previously cached headline remains visible in the news dialog when the provider fails. Earlier artifact [16699493247](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49170376814) was inspected for mobile empty-feed and provider-error states; both messages are readable and explicit. Artifact [16699770059](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169077879) was inspected for mocked live-weather values across inline/detail/dialog. Desktop and mobile screenshots reviewed; no real iOS/Safari device verification.
