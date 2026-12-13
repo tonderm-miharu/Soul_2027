@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-13 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest repository HEAD at checkpoint:** `39ca69fcc2a01d4cb1279fdde07ebf1c46656bc2` — implementation-plan verification checkpoint. **Latest fully CI-verified application commit:** `9b86d0686096ed962af67ea049a7277afbf5fa50` — calendar phase-color markers.  
+**Latest repository HEAD at checkpoint:** `d154f13865951a899653bf2e81b0744ca4544a13` — complete-month calendar browser regression added. **Latest fully CI-verified application commit:** `9b86d0686096ed962af67ea049a7277afbf5fa50` — calendar phase-color markers; newer complete-month calendar work is pending CI.  
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
@@ -20,6 +20,19 @@
 Suggested prompt for a new conversation:
 
 > Continue the Soul_2027 Master Trip Engine project. First read and verify the current state in [PROJECT_STATUS.md](https://github.com/tonderm-miharu/Soul_2027/blob/main/PROJECT_STATUS.md), then inspect the latest GitHub commits and Actions. Continue from its Next actions without reopening approved architecture decisions. Keep the checkpoint current as you work.
+
+## Authoritative current checkpoint — 2026-12-13
+
+> This section is authoritative and supersedes any older "pending", "next", or "latest" status statements in the historical notes below. When entries conflict, use this section and verify GitHub Actions.
+
+- Repository HEAD: `d154f13865951a899653bf2e81b0744ca4544a13` (browser test for complete-month calendar).
+- Renderer change: `c673156fc169c28e16d5ae86d8161b5d379c9d69`.
+- Latest fully CI-verified application code: `9b86d0686096ed962af67ea049a7277afbf5fa50`; full validation [#49164323095](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164323095) passed and artifact `16697381154` was visually inspected at desktop, tablet and mobile sizes.
+- Current change under test: calendar now renders every date in each trip month, including muted, non-clickable dates outside the itinerary, instead of leaving blank calendar cells before/after the trip. Active trip days remain clickable and retain phase-color markers and selected-day synchronization. Browser test asserts June 2027 contains 30 date cells, 21 inactive dates before the pilot's June 22 start, and the trip-day target remains present.
+- Current validation [#49165057069](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49165057069) was in progress at checkpoint. Do not mark the complete-month change verified until it passes and new screenshots are inspected.
+- Latest Pages deployment [#49164605038](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164605038) succeeded on documentation-only HEAD `95daf96`. The Pages run triggered by the current app change is not yet complete; Pages deployment is separate from application validation.
+- Latest screenshot artifact inspected: `16697381154`. Candidate desktop dashboard has a large empty-looking calendar area because non-trip dates were rendered as blank placeholders. This is the visual defect being corrected. Mobile intentionally hides the sidebar calendar and keeps calendar access through the dialog.
+- Next: verify CI #49165057069, inspect new desktop/tablet/mobile screenshots, then refine timeline against the pinned Japan reference. Keep canonical data and the Japan fixture unchanged.
 
 ## Objective and approved architecture
 
@@ -294,7 +307,7 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Calendar change is not yet CI-verified or visually-reviewed. Next: verify current workflow, inspect desktop/mobile calendar states, then continue with P1 day-card details.
 
 
-## Next actions (resume here)
+## Historical next actions (superseded by Authoritative current checkpoint)
 
 1. Continue P0 parity review of sidebar/calendar composition: compare month grouping, selected/today styling, sidebar density and responsive behavior against Japan 2026. Calendar selection now works; this item is visual refinement, not missing navigation.
 2. Refine day-card metadata and timeline presentation only where the canonical schema contains equivalent fields. Keep Japan-specific hotel/provider/payment/weather assumptions out.
@@ -317,3 +330,11 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 ### Deployment note — 2026-12-13
 - The application validation workflow [#49164323095](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164323095) passed on application commit `4ac2304c9491b4bffde3d451cb056d9ee73b8797`, with browser regression commit `9b86d0686096ed962af67ea049a7277afbf5fa50`.
 - A subsequent GitHub Pages workflow [#49164406812](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164406812) was cancelled as newer documentation commits superseded it. This is a Pages deployment run, not the application validation workflow. The app code's full validation remains green; confirm a fresh Pages run if/when publication is required.
+
+
+## Handoff maintenance rules
+- Keep the "Authoritative current checkpoint" section near the top and update it after each meaningful work unit.
+- Put only current truth in that section: exact HEAD, last green application commit, pending run IDs, screenshot artifact IDs and one immediate next action.
+- Older dated entries are an audit trail, not current status. Never interpret an old "pending" statement as active without checking the authoritative checkpoint and GitHub Actions.
+- Do not let documentation-only commits be described as application validation commits.
+- A green CI run does not mean visual review is complete. Record each separately.
