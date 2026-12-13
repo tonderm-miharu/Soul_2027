@@ -678,3 +678,8 @@ Remaining parity/release work:
 - Browser test commit `9026863305d8345496f0beaa53e23fc7f4a9cf99`; CI #49165520159 pending.
 
 - Follow-up correction: the master example has only two May itinerary dates (14–15), therefore 29 dates are outside the trip. The previous test expected 13 and failed; updated to 29. Seoul fixture still explicitly expects 30 total dates and 21 outside. Test commit `d3737dcefa72bd2f977a5f0d532dfa797b014392`; CI #49165645645 pending.
+
+
+### Timeline screenshot synchronization — 2026-12-13
+- CI #49165645645 passed, but visual inspection of artifact 16698101171 showed no visible expanded timeline in the captured screenshot. Strengthened the browser test to wait for the CSS expansion transition (day body > 40px, opacity 1) and assert the actual first event text before screenshot capture.
+- Test commit `9a918f9da5b10518d6b5c71a424c8a775ef4d9cf`; CI #49166129009 pending. Visual parity remains unverified.
