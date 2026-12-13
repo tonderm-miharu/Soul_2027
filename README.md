@@ -77,7 +77,7 @@ Review the migration report and generated dashboard/guide before considering any
 Run the non-browser tests:
 
 ~~~bash
-python -m unittest tools.test_validate_master_trip engine.test_build engine.test_model engine.test_renderers -v
+python -m unittest tools.test_validate_master_trip tools.test_migrate_legacy_trip engine.test_build engine.test_model engine.test_renderers -v
 ~~~
 
 Run the Chromium integration suite:
