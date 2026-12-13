@@ -120,6 +120,8 @@ class BrowserIntegrationTests(unittest.TestCase):
     def test_mobile_layout_and_a4_guide_pdf(self):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
+        self.assertTrue(self.page.locator("#tzMobile").is_visible())
+        self.assertEqual(self.page.locator("#tzMobile [data-timezone]").count(), 2)
         self.page.screenshot(path=str(self.artifacts / "dashboard-mobile.png"), full_page=True)
         self.page.goto(self.base_url + "/guide.html", wait_until="networkidle")
         pdf = self.page.pdf(format="A4", print_background=True)
