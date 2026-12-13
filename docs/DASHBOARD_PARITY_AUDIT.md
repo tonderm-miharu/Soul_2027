@@ -155,3 +155,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### Weather and POI visual review — 2026-12-13
 - Weather fallback screenshot from artifact 16697704338 reviewed: seasonal fallback cards and attribution are clear; status explains no live forecast days are within the 16-day horizon.
 - POI assertions passed in CI #49167552855, including exact coordinate-based Google Maps URL and accessible label. Its screenshot was captured while collapsed; test corrected to wait for full expansion before capture. Commit 4ee33c099a5422e2aeaabf751d5547effe3784e9 pending CI/visual re-review.
+
+
+### POI, notes and tasks — visual review/refinement
+- Artifact 16697979349 from successful CI #49167798046 was inspected: expanded POIs and notes are visible; weather fallback dialog also reviewed. Coordinate-based map links and accessibility assertions passed.
+- New renderer commit 85c997491b8f315802c4424f40a1c1b687a7bd82 adds semantic note markers and improved day-task checkbox visual/focus/checked states; CI #49168046089 pending.

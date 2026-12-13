@@ -725,3 +725,8 @@ Remaining parity/release work:
 - Validation #49167653485 passed all jobs on `ec8fa30ebd69e128950e687aed183c0aa4247f03`.
 - Added `concurrency.group` scoped to `github.ref` and `cancel-in-progress: true` to the workflow in commit `57331e3df274e66001c6f093b515731744212007`; verify its workflow run.
 - Going forward, batch implementation/test edits into one commit per coherent work unit to avoid triggering repeated CI runs. Do not turn off validation as a way to suppress mail.
+
+
+### POI/weather verification and notes/tasks refinement — 2026-12-13
+- CI #49167798046 passed. Artifact 16697979349 visually reviewed for expanded POI/notes and weather fallback. POI/map and seasonal fallback browser assertions passed.
+- Renderer/test commit 85c997491b8f315802c4424f40a1c1b687a7bd82 adds note-kind icons and improves day-task checkbox accessibility and checked state. CI #49168046089 pending.
