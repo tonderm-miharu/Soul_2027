@@ -1,0 +1,136 @@
+# Project status and continuation checkpoint
+
+**Last updated:** 2026-12-13 (UTC)  
+**Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
+**Branch:** `main`  
+**Latest verified application HEAD before this documentation change:** `9917d1774a3e8996d6e7638b9c39584487326a3e` — `Assert universal filter label visibility`  
+**Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
+
+> This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
+
+## Resume procedure
+
+1. Read this entire file.
+2. Read [`docs/ENGINE_IMPLEMENTATION_PLAN.md`](docs/ENGINE_IMPLEMENTATION_PLAN.md) for approved architecture, decisions and detailed history.
+3. Read [`docs/DASHBOARD_PARITY_AUDIT.md`](docs/DASHBOARD_PARITY_AUDIT.md) for the Japan-reference dashboard parity inventory.
+4. Verify the current `main` HEAD and latest GitHub Actions before relying on this checkpoint; newer work may have occurred.
+5. Continue from **Next actions**. Do not ask the owner to repeat decisions already recorded. Proceed autonomously on clear implementation and verification tasks; ask only for genuine product/design decisions or explicit release approval.
+6. After each meaningful work unit, update this file with the exact changes, commit SHA, CI run/result, visual/device evidence level, remaining issues and next action. Update the implementation plan/audit when their details change.
+
+Suggested prompt for a new conversation:
+
+> Continue the Soul_2027 Master Trip Engine project. First read and verify the current state in [PROJECT_STATUS.md](https://github.com/tonderm-miharu/Soul_2027/blob/main/PROJECT_STATUS.md), then inspect the latest GitHub commits and Actions. Continue from its Next actions without reopening approved architecture decisions. Keep the checkpoint current as you work.
+
+## Objective and approved architecture
+
+- Reusable, data-driven Travel Itinerary Engine; Japan 2026 is the pinned design/behavior reference, Seoul 2027 is the pilot.
+- One normalized canonical trip document drives two independent outputs: interactive dashboard and editorial A4 guide.
+- Keep trip data, renderer/design, editorial content and browser-local user state separate.
+- Each project carries a pinned local engine/assets; no runtime CDN or central engine dependency.
+- Keep existing published Seoul output and legacy `trip.json` unchanged until release gates pass and the owner explicitly approves publication.
+- Japan 2026 reference fixtures are immutable.
+- Never infer bookings, payments, provider states, prices, weather or transport details absent from canonical data.
+- Seoul source content is sample content, including a fictional sample hotel; it is not the owner's confirmed trip.
+
+**Approved contract:** Master Trip Schema 1.0, approved 2026-12-11. Do not reopen approved architecture without a concrete defect or new requirement.
+
+## Current verified state
+
+### Foundation and data pipeline
+- Master Schema 1.0 JSON Schema and canonical example implemented.
+- Structural and semantic validation implemented and covered by tests.
+- Version-pinned local engine 1.0.0, normalized read-only model and deterministic staging build implemented.
+- Dashboard and A4 guide renderers are separate outputs from the shared model.
+- Legacy Seoul migration adapter is read-only and preserves provenance/unknown fields. Migration regressions cover hotel metadata, sample-data caveats, separate non-contiguous stays and priority alias normalization.
+- Candidate outputs are staged; published `docs/` and legacy `trip.json` must remain untouched until release approval.
+
+### Dashboard
+- Data-driven dashboard includes day cards, search/filters, phase/day navigation, calendar/sidebar, timezone clocks, dialogs, task state, weather/news enhancements, print behavior and responsive layouts.
+- Sticky header shell: progress strip precedes header inside one sticky wrapper. Chromium test passed in [CI #49157726403](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157726403).
+- Mobile timezone clocks: implementation and Chromium test passed in [CI #49157950301](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157950301).
+- Desktop universal “All” filter label: implementation and Chromium test passed in [CI #49157990828](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157990828).
+- Latest validation run #49157990828 completed successfully, including semantic tests, migration preservation tests, canonical validation, candidate migration/build, engine/renderer tests, Chromium integration tests, screenshot/PDF artifact upload and staging smoke test.
+- **Verification boundary:** latest CI is green, but the latest screenshot artifact from run #49157990828 has not yet been visually inspected after the mobile-clock and desktop-filter-label changes. Do not claim those exact screenshots were reviewed.
+- Full visual parity with Japan 2026 has not been achieved or claimed; several high-visibility areas remain simpler.
+
+### Guide, PWA and accessibility
+- A4 guide renderer includes cover, contents, overview, regional chapters, feature/content blocks, hotel spotlights and reference sections.
+- Seoul sample guide PDF is 11 pages; not directly comparable to the 42-page Japan reference because content volume differs.
+- Region heading fallback and sample guide rendering visually inspected. Licensed local CJK font packaging and full typography/page composition parity remain open.
+- Chromium tests cover responsive breakpoints, keyboard activation, dialogs, offline reload and service-worker cache isolation between root and nested Seoul scopes.
+- These are Chromium results only. Real iOS Safari Add to Home Screen, standalone launch, safe-area layout, update lifecycle, VoiceOver and offline launch have not been device-verified.
+
+## Latest repository / CI checkpoint
+
+- Latest known application commit: `9917d1774a3e8996d6e7638b9c39584487326a3e`.
+- Latest master validation: [#49157990828](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157990828) — completed / success.
+- Mobile-clock validation: [#49157950301](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157950301) — completed / success.
+- Sticky-shell validation: [#49157726403](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157726403) — completed / success.
+- Latest validation artifacts: browser/PDF artifact ID `16695055249`; Seoul migration candidate artifact ID `16694955489`; both from run #49157990828.
+- Actions: https://github.com/tonderm-miharu/Soul_2027/actions
+
+Re-check live GitHub status before relying on these as latest.
+
+## Next actions — continue in this order
+
+### P0 — high-visibility dashboard parity
+1. Inspect latest browser-validation screenshots from run #49157990828 (desktop, tablet and mobile where present). Visually confirm mobile timezone clocks and desktop “All” label; record viewport/artifact evidence.
+2. Continue desktop/tablet/mobile header comparison against Japan reference, preserving sticky shell and phase/day navigation.
+3. Refine day-card header hierarchy and metadata: date/location/title/subtitle, accommodation details and tag presentation. Use only canonical fields; do not invent Japan-specific booking badges/provider states.
+4. Refine sidebar/calendar composition and responsive visibility; verify selected/today states and mobile menu behavior.
+5. Update parity audit with verified implementation/test/visual-review state; add focused regression tests for meaningful changes.
+
+### P1 — day-card information hierarchy
+6. Improve timeline visual treatment and category markers.
+7. Review weather inline/detail lifecycle, POI/map affordances and missing-coordinate behavior.
+8. Improve notes and per-day task visual hierarchy without changing browser-local state/canonical-data separation.
+
+### P2 — secondary surfaces and guide
+9. Review overview, dialogs, news loading/empty/error/cache states and keyboard/focus behavior.
+10. Complete A4 guide comparison: licensed local CJK fonts, typography, page composition, TOC references, page breaks and print preview.
+11. Complete a broader accessibility audit.
+
+### Release/device gates
+12. Verify iOS Safari Add to Home Screen, standalone launch, safe areas, update lifecycle and offline launch on a real device.
+13. Review Seoul migration report and confirm whether source data is approved real content or remains sample data.
+14. Obtain explicit owner approval before changing published `docs/`, replacing legacy `trip.json` or switching the live site.
+
+## Evidence vocabulary
+
+- **Implemented:** code exists; no test claim implied.
+- **Automated-tested:** named automated test/CI run passed.
+- **Visually-reviewed:** actual screenshot/PDF opened and inspected; state viewport/page/artifact.
+- **Device-verified:** tested on named real device/browser.
+- **Pending / not verified:** work/evidence outstanding.
+
+Green CI does not prove pixel parity, accessibility completeness, live provider reliability or iOS compatibility. Screenshot capture is not visual review until inspected.
+
+## Guardrails / owner decisions
+
+- Do not modify pinned Japan 2026 reference fixtures.
+- Do not publish/overwrite legacy Seoul outputs without explicit approval.
+- Do not treat sample Seoul itinerary/hotel as real confirmed bookings.
+- Preserve provenance and unknown source data; report unmapped fields.
+- Keep builds staged and failure-safe.
+- Keep canonical data separate from browser-local task completion/UI preferences.
+- Avoid Japan-only constants in reusable engine; use canonical data/configuration.
+- Use this file for concise current state and next actions; keep implementation plan chronological.
+
+## Key files
+
+| File | Role |
+|---|---|
+| [README.md](README.md) | Repository entry point/setup |
+| [docs/ENGINE_IMPLEMENTATION_PLAN.md](docs/ENGINE_IMPLEMENTATION_PLAN.md) | Approved architecture, decisions, release gates, detailed history |
+| [docs/DASHBOARD_PARITY_AUDIT.md](docs/DASHBOARD_PARITY_AUDIT.md) | Dashboard parity inventory and priorities |
+| [schema/master-trip.schema.json](schema/master-trip.schema.json) | Canonical data contract |
+| [schema/master-trip.example.json](schema/master-trip.example.json) | Canonical test fixture |
+| [engine/renderers/dashboard.py](engine/renderers/dashboard.py) | Dashboard renderer |
+| [engine/renderers/guide.py](engine/renderers/guide.py) | A4 guide renderer |
+| [engine/test_browser.py](engine/test_browser.py) | Chromium integration/responsive tests |
+| [tools/migrate_legacy_trip.py](tools/migrate_legacy_trip.py) | Read-only migration adapter |
+| [.github/workflows/master-schema-validation.yml](.github/workflows/master-schema-validation.yml) | Main validation/build/browser CI |
+
+---
+
+**Maintenance rule:** Update this file before ending a substantial work session, after significant implementation/verification milestones and whenever next actions change. If interrupted mid-task, record the exact in-progress state and unverified assumptions rather than implying completion.
