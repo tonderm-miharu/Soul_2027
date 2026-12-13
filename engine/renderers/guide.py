@@ -89,6 +89,20 @@ def render_guide(context: dict[str, Any]) -> str:
         for item in context.get("features", [])
     )
     toc_sections = context.get("toc", {}).get("sections", [])
+    if not toc_sections:
+        # Keep the editorial guide structure predictable for every trip. Page
+        # numbers remain blank unless explicitly authored; the renderer never
+        # guesses pagination that can vary with content and print engines.
+        toc_sections = (
+            [{"target_id": item.get("id", ""), "label": item.get("title", ""), "page": ""}
+             for item in context.get("features", [])]
+            + [{"target_id": item.get("id", ""), "label": item.get("title", ""), "page": ""}
+               for item in context.get("regions", [])]
+            + [{"target_id": item.get("id", ""), "label": item.get("title", ""), "page": ""}
+               for item in context.get("hotel_spotlights", [])]
+            + [{"target_id": item.get("id", ""), "label": item.get("title", ""), "page": ""}
+               for item in context.get("reference_sections", [])]
+        )
     toc = ""
     if toc_sections:
         toc = '<section class="chapter toc" id="contents"><p class="eyebrow">CONTENTS</p><h2>Contents</h2><ol>' + "".join(
@@ -169,10 +183,10 @@ main{{max-width:210mm;margin:auto;background:#fff;padding:0 17mm 18mm}}.cover{{m
 .phase-info strong{{display:block;font:500 12pt 'Playfair Display',Georgia,serif;color:#fff}}
 .phase-info small{{display:block;margin-top:1mm;font-size:7pt;color:#999}}
 .phase-places{{font-size:8pt;color:#bbb;line-height:1.6}}
-.chapter{{padding:10mm 0;break-inside:auto}}
+.chapter{{padding:10mm 0;break-inside:auto;break-before:page;page-break-before:always}}.toc{{min-height:257mm;break-after:page;page-break-after:always}}.feature{{min-height:257mm;padding:14mm 0;break-before:page;page-break-before:always;break-after:page;page-break-after:always}}.feature>.eyebrow{{font-size:7pt;letter-spacing:2px;color:var(--aka);text-transform:uppercase}}.feature>h2{{font:400 28pt "Playfair Display",Georgia,serif;color:var(--kuro);margin:8mm 0 6mm;padding-bottom:4mm;border-bottom:1px solid var(--border)}}.feature>.lead{{font:400 15pt/1.5 "Playfair Display",Georgia,serif;color:#555;margin:0 0 5mm}}.feature>.subtitle{{font-size:8pt;letter-spacing:.14em;color:#888;text-transform:uppercase;margin-bottom:10mm}}
 .chapter>.eyebrow{{font-size:7pt;letter-spacing:2px;color:var(--aka);text-transform:uppercase;margin-bottom:2mm}}
 .chapter>h2{{font:400 24pt 'Playfair Display',Georgia,serif;color:var(--kuro);margin:0 0 6mm;padding-bottom:3mm;border-bottom:1px solid var(--border)}}
 .chapter>p:not(.eyebrow){{font-size:9pt;line-height:1.7;color:#555;margin:0 0 5mm}}
 .day{{display:grid;grid-template-columns:14mm 1fr;gap:5mm;padding:5mm;border:1px solid #ddd;margin-bottom:5mm;break-inside:avoid;background:#fff}}.day-no{{font:20pt Georgia,serif;color:#9b7652}}.date{{font-size:7pt;letter-spacing:.1em;color:#777;text-transform:uppercase;margin:0}}h3{{font-size:12pt;margin:1mm 0 2mm}}ul{{margin:2mm 0;padding-left:5mm}}li{{margin:1mm 0}}.highlights{{display:flex;gap:8mm;flex-wrap:wrap;margin-top:12mm;color:#6b5b4b}}.stat{{display:inline-grid;margin:5mm 8mm 0 0}}.stat strong{{font:20pt Georgia,serif}}.stat span{{font-size:7pt;color:#777}}.lead{{font-size:13pt}}.callout{{padding:5mm;border-left:3px solid #9b7652;background:#f5f1eb;margin:5mm 0}}blockquote{{font:italic 15pt Georgia,serif;color:#65533f}}cite{{font-size:8pt}}table{{border-collapse:collapse;width:100%}}td{{border:1px solid #ddd;padding:2mm}}.toc{{background:#1a1a1a;color:#fff;padding:16mm;margin:0 -17mm}}.toc h2{{color:#fff}}.toc li{{display:flex;justify-content:space-between;border-bottom:1px dotted #555;padding:3mm 0;color:#ddd}}.toc a{{color:inherit;text-decoration:none}}.back-cover{{min-height:220mm;display:flex;flex-direction:column;justify-content:center;text-align:center;page-break-before:always}}footer{{margin-top:15mm;font-size:7pt;color:#888}}
 @media screen{{main{{box-shadow:0 3px 25px #0002;margin:20px auto}}}}@media print{{body{{background:white}}main{{padding:0;max-width:none}}}}
-</style></head><body><main><section class="cover"><span class="cover-corner tl"></span><span class="cover-corner tr"></span><span class="cover-corner bl"></span><span class="cover-corner br"></span><div class="jp">{local_title}</div><div class="cover-line"></div><h1>{title}</h1><div class="subtitle">{subtitle}</div><p class="cover-intro">{intro}</p><div class="highlights">{"".join(f"<span>{_e(item)}</span>" for item in highlights)}</div><div class="cover-date">{_e(cover.get("date_label", f'{trip.get("start_date","")} — {trip.get("end_date","")}'))}</div></section>{overview_page}{toc}{features}{"".join(chapters)}{hotel_sections}{reference_sections}{back_cover}</main></body></html>"""
+</style></head><body><main><section class="cover"><span class="cover-corner tl"></span><span class="cover-corner tr"></span><span class="cover-corner bl"></span><span class="cover-corner br"></span><div class="jp">{local_title}</div><div class="cover-line"></div><h1>{title}</h1><div class="subtitle">{subtitle}</div><p class="cover-intro">{intro}</p><div class="highlights">{"".join(f"<span>{_e(item)}</span>" for item in highlights)}</div><div class="cover-date">{_e(cover.get("date_label", f'{trip.get("start_date","")} — {trip.get("end_date","")}'))}</div></section>{toc}{overview_page}{features}{"".join(chapters)}{hotel_sections}{reference_sections}{back_cover}</main></body></html>"""
