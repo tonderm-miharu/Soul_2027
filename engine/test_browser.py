@@ -233,7 +233,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(detail.is_visible())
         self.assertIn("9–18°C", detail.inner_text())
         self.assertIn("seasonal average", detail.inner_text())
-        self.page.locator('[data-open-dialog="weather-dialog"]').click()
+        self.page.locator('.view-btn[data-open-dialog="weather-dialog"]').click()
         self.assertTrue(self.page.locator("#weather-dialog").evaluate("(el) => el.open"))
         card = self.page.locator("#weather-grid .weather-card").first
         self.assertIn("2027-05-14", card.inner_text())
