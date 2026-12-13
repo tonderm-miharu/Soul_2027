@@ -153,3 +153,18 @@ Documentation commits:
 - Implementation-plan handoff entry: `ff0e519aaffaa1d8b6936c5f951f8f509140081e`
 
 These were documentation-only commits. The last application/renderer validation baseline remains CI #49157990828 on application commit `9917d1774a3e8996d6e7638b9c39584487326a3e`. Documentation commits triggered GitHub Pages deployment runs; the latest deployment run was still pending at the time this note was written. No application behavior or published legacy output was intentionally changed by the handoff documentation.
+
+
+## CI notification investigation — 2026-12-13
+
+The owner reported a burst of GitHub email notifications titled `Run failed`. The screenshots show the `Master Schema 1.0 validation` workflow and a failed `validate-schema` job. The GitHub Actions history was inspected.
+
+Findings:
+- The most recent failed Master Schema validation found in the repository history at investigation time was run [#49156773869](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49156773869), commit `a4fd23db36bf445fee59f65335f160613db11498`. It failed in `Test legacy migration data preservation`: `test_rich_hotel_details_survive_later_name_only_days` raised `KeyError: 'price'`.
+- Another earlier failure, run [#49155023742](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49155023742), failed in Chromium integration: Playwright `Page.wait_for_function()` was called with an unsupported positional argument (`TypeError: ... takes 2 positional arguments but 3 were given`).
+- Later pushes corrected these regressions. Subsequent Master Schema validation runs [#49156800644](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49156800644), [#49157950301](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157950301) and latest application validation [#49157990828](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157990828) completed successfully.
+- Run #49157990828 passed the complete validation pipeline, including migration preservation, engine/renderer and Chromium integration tests.
+- Several `pages build and deployment` runs in the rapid commit sequence were `cancelled` when newer deployments superseded them. These are not the same as failed Master Schema validation runs.
+- The latest documentation-only commits after application validation did not modify application code or schema. They triggered Pages deployment workflows, not a new Master Schema validation run.
+
+Conclusion at this checkpoint: the reported notifications correspond to genuine failed historical CI attempts during active development, but the latest application validation baseline is green. No evidence from these inspected runs indicates that the current application HEAD has a still-failing test. Continue to monitor the next application CI run after code changes; do not dismiss future failures without inspecting the failing step and log.
