@@ -37,6 +37,23 @@ class BrowserIntegrationTests(unittest.TestCase):
         news_path.write_text(json.dumps(news_data, ensure_ascii=False), encoding="utf-8")
         cls.news_output = cls.output / "news"
         build(news_path, cls.news_output)
+        weather_data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        weather_data["weather"] = {
+            "enabled": True, "provider": "open-meteo", "forecast_days": 16, "cache_hours": 24,
+            "fallback": {
+                "strategy": "seasonal_region_month",
+                "defaults": [{
+                    "region_id": "central-europe", "month": 5,
+                    "description": "Mild and partly cloudy", "min_temp_c": 9, "max_temp_c": 18,
+                }],
+            },
+        }
+        weather_data["locations"][0]["region_id"] = "central-europe"
+        weather_data["locations"][0]["coordinates"] = {"latitude": 47.0, "longitude": 14.0}
+        weather_path = Path(cls.temp.name) / "weather-trip.json"
+        weather_path.write_text(json.dumps(weather_data, ensure_ascii=False), encoding="utf-8")
+        cls.weather_output = cls.output / "weather"
+        build(weather_path, cls.weather_output)
         reference_dir = ROOT / "engine" / "tests" / "reference" / "japan2026"
         shutil.copyfile(reference_dir / "itinerar.html", cls.output / "japan-reference.html")
         shutil.copyfile(reference_dir / "japan-travel-guide.html", cls.output / "japan-guide-reference.html")
@@ -204,6 +221,25 @@ class BrowserIntegrationTests(unittest.TestCase):
         reference_pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(reference_pdf.startswith(b"%PDF"))
         (self.artifacts / "japan-reference-guide-a4.pdf").write_bytes(reference_pdf)
+
+    def test_seasonal_weather_fallback_updates_inline_and_dialog(self):
+        self.page.goto(self.base_url + "/weather/itinerary.html", wait_until="networkidle")
+        first_day = self.page.locator("#day-day-01")
+        inline = first_day.locator("#weather-inline-day-01")
+        self.assertTrue(inline.is_visible())
+        self.assertIn("18°C", inline.inner_text())
+        first_day.locator(".day-toggle").click()
+        detail = first_day.locator("#weather-detail-day-01")
+        self.assertTrue(detail.is_visible())
+        self.assertIn("9–18°C", detail.inner_text())
+        self.assertIn("seasonal average", detail.inner_text())
+        self.page.locator('[data-open-dialog="weather-dialog"]').click()
+        self.assertTrue(self.page.locator("#weather-dialog").evaluate("(el) => el.open"))
+        card = self.page.locator("#weather-grid .weather-card").first
+        self.assertIn("14 May 2027", card.inner_text())
+        self.assertIn("9–18°C", card.inner_text())
+        self.assertIn("Mild and partly cloudy", card.inner_text())
+        self.assertIn("Seasonal reference", card.inner_text())
 
     def test_optional_news_feed_loads_and_uses_local_cache(self):
         requests = []
