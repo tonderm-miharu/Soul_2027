@@ -48,7 +48,7 @@ def _render_stop(stop: dict[str, Any]) -> str:
     name = location.get("name", "Stop")
     category = stop.get("category", "")
     status = stop.get("status", "")
-    note = stop.get("note") or location.get("description", "")
+    notes = [value for value in (stop.get("note"), location.get("description")) if value]
     map_href = _map_url(location)
     reference_href = _safe_http_url(stop.get("url"))
     metadata = " · ".join(part for part in (category, status.replace("_", " ").title() if status else "") if part)
@@ -58,7 +58,7 @@ def _render_stop(stop: dict[str, Any]) -> str:
     return (
         f'<li class="stop-item"><strong>{_e(name)}</strong>'
         + (f'<small>{_e(metadata)}</small>' if metadata else "")
-        + (f'<small>{_e(note)}</small>' if note else "")
+        + "".join(f'<small>{_e(note)}</small>' for note in notes)
         + (f'<span class="stop-actions">{actions}</span>' if actions else "")
         + '</li>'
     )
