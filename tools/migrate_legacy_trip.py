@@ -68,52 +68,60 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
     tags = [{"id": tag, "label": tag_info.get(tag, (tag.title(), "tag"))[0],
              "icon": tag_info.get(tag, ("", "tag"))[1], "filter_visible": True} for tag in raw_tags]
 
-    hotel_dates: dict[str, list[str]] = {}
-    hotel_details: dict[str, dict] = {}
+    hotel_groups_by_name: dict[str, list[dict[str, Any]]] = {}
+    day_stay: dict[str, str] = {}
     for day in days_source:
         hotel = day.get("hotel")
-        if hotel:
-            details = hotel if isinstance(hotel, dict) else {"name": hotel}
-            name = str(details.get("name") or hotel).strip()
-            hotel_dates.setdefault(name, []).append(day["date"])
-            hotel_details.setdefault(name, {})
-            hotel_details[name].update({
-                key: value for key, value in details.items()
-                if value not in (None, "")
-            })
+        if not hotel:
+            continue
+        details = hotel if isinstance(hotel, dict) else {"name": hotel}
+        name = str(details.get("name") or hotel).strip()
+        day_date = date.fromisoformat(day["date"])
+        groups = hotel_groups_by_name.setdefault(name, [])
+        if groups and day_date.toordinal() == date.fromisoformat(groups[-1]["dates"][-1]).toordinal() + 1:
+            group = groups[-1]
+        else:
+            group = {"dates": [], "details": {}}
+            groups.append(group)
+        group["dates"].append(day["date"])
+        group["details"].update({
+            key: value for key, value in details.items()
+            if value not in (None, "")
+        })
 
-    accommodations, stays, day_stay = [], [], {}
-    for name, dates in hotel_dates.items():
+    accommodations, stays = [], []
+    for name, groups in hotel_groups_by_name.items():
         accommodation_id = "accom-" + slug(name)
-        stay_id = "stay-" + slug(name)
         accommodations.append({
             "id": accommodation_id, "name": name,
             "location_id": add_location(name), "type": "hotel",
         })
-        details = hotel_details[name]
-        stay = {
-            "id": stay_id, "accommodation_id": accommodation_id,
-            "check_in": min(dates),
-            "check_out": date.fromordinal(date.fromisoformat(max(dates)).toordinal() + 1).isoformat(),
-            "booking_status": "unknown", "payment_status": "unknown",
-        }
-        if details.get("meals"):
-            stay["meal_plan"] = str(details["meals"])
-        notes = [str(details[k]) for k in ("note", "payment") if details.get(k)]
-        if notes:
-            stay["room_notes"] = " | ".join(notes)
-        price = str(details.get("price", ""))
-        match = re.search(r"([0-9][0-9 ,.]*?)\s*(KRW|EUR|USD|CZK)", price, re.I)
-        if match:
-            stay["price"] = {
-                "amount": float(re.sub(r"[ ,]", "", match.group(1))),
-                "currency": match.group(2).upper(), "basis": "per_night",
-                "display_override": price,
+        for group_index, group in enumerate(groups, 1):
+            dates = group["dates"]
+            details = group["details"]
+            stay_id = "stay-" + slug(name) + (f"-{group_index:02d}" if group_index > 1 else "")
+            stay = {
+                "id": stay_id, "accommodation_id": accommodation_id,
+                "check_in": min(dates),
+                "check_out": date.fromordinal(date.fromisoformat(max(dates)).toordinal() + 1).isoformat(),
+                "booking_status": "unknown", "payment_status": "unknown",
             }
-        stays.append(stay)
-        for day in days_source:
-            if day["date"] in dates:
-                day_stay[day["date"]] = stay_id
+            if details.get("meals"):
+                stay["meal_plan"] = str(details["meals"])
+            notes = [str(details[k]) for k in ("note", "payment") if details.get(k)]
+            if notes:
+                stay["room_notes"] = " | ".join(notes)
+            price = str(details.get("price", ""))
+            match = re.search(r"([0-9][0-9 ,.]*?)\\s*(KRW|EUR|USD|CZK)", price, re.I)
+            if match:
+                stay["price"] = {
+                    "amount": float(re.sub(r"[ ,]", "", match.group(1))),
+                    "currency": match.group(2).upper(), "basis": "per_night",
+                    "display_override": price,
+                }
+            stays.append(stay)
+            for day_date in dates:
+                day_stay[day_date] = stay_id
 
     tasks, day_task_ids = [], {day["date"]: [] for day in days_source}
     for task in source.get("tasks", []):
