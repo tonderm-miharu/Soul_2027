@@ -105,12 +105,21 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(month_grid.locator('[data-day-target="day-01"]').count(), 1)
         first_day = self.page.locator("#day-day-01")
         self.assertEqual(first_day.locator(".day-toggle").get_attribute("aria-expanded"), "true")
+        self.assertTrue(first_day.evaluate("(el) => el.classList.contains('expanded')"))
+        day_body = first_day.locator(".day-body")
+        self.page.wait_for_function("""() => {
+          const body = document.querySelector("#day-day-01 .day-body");
+          return !!body && body.getBoundingClientRect().height > 40 &&
+            getComputedStyle(body).opacity === "1";
+        }""")
         timeline = first_day.locator(".timeline")
+        self.assertTrue(day_body.is_visible())
+        self.assertGreater(day_body.evaluate("(el) => el.getBoundingClientRect().height"), 40)
         self.assertTrue(timeline.is_visible())
         self.assertEqual(timeline.locator(".tl-item").count(), 1)
         self.assertTrue(timeline.locator(".tl-dot.default").is_visible())
         self.assertTrue(timeline.locator(".tl-time").is_visible())
-        self.assertTrue(timeline.locator(".tl-text").is_visible())
+        self.assertEqual(timeline.locator(".tl-text").inner_text().strip(), "Arrive in the valley")
         category_colors = self.page.evaluate("""() => ["transport", "food", "sight", "work"].map(kind => {
           const marker = document.createElement("span");
           marker.className = "tl-dot " + kind;
