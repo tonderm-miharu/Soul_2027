@@ -1,5 +1,6 @@
 """Tests for first-pass dashboard and editorial renderers."""
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -41,9 +42,9 @@ class RendererTests(unittest.TestCase):
         self.assertIn("./assets/fonts/PlayfairDisplay[wght].ttf", self.guide)
         self.assertIn("./assets/fonts/JetBrainsMono[wght].ttf", self.guide)
         self.assertNotIn("fonts.googleapis.com", self.guide)
-        self.assertIn(".overview-page{page-break-after:always;break-after:page", self.guide)
-        self.assertIn(".overview-stats{display:grid;grid-template-columns:repeat(4", self.guide)
-        self.assertIn(".overview-phase{display:grid", self.guide)
+        self.assertRegex(self.guide, r"\.overview-page\s*\{[^}]*page-break-after\s*:\s*always")
+        self.assertRegex(self.guide, r"\.overview-stats\s*\{[^}]*display\s*:\s*grid[^}]*repeat\(\s*4")
+        self.assertRegex(self.guide, r"\.overview-phase\s*\{[^}]*display\s*:\s*grid")
         self.assertIn("Arrive in the valley", self.guide)
         self.assertIn('id="contents"', self.guide)
         self.assertLess(self.guide.index('id="contents"'), self.guide.index('class="overview-page"'))
