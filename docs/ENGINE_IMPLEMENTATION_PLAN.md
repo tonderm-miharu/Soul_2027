@@ -482,3 +482,26 @@ Still open:
 - Compare all guide pages, not only the cover and early pages; confirm chapter density, typography and pagination against the pinned reference.
 - iOS Safari/PWA install and offline behavior remain unverified.
 - The migrated `trip.json` is a sample itinerary, not an approved personal Seoul 2027 travel plan. Do not silently convert it into confirmed bookings or factual trip commitments.
+
+
+### Optional RSS news module and reproducible CI checkpoint — 2026-12-13
+
+Implemented:
+- Added optional `news` configuration to Master Trip Schema 1.0: RSS feed URL, RSS2JSON provider endpoint, source URL, cache duration, maximum items and display title.
+- Passed news configuration through the normalized model into the dashboard renderer.
+- Added sidebar and dialog news lists. When enabled with a valid HTTPS provider endpoint and feed URL, the dashboard loads headlines, sanitizes titles/summaries, validates article links, displays publication metadata and caches results in trip-scoped browser storage.
+- Fresh cached headlines are reused without a second provider request. Network/provider failures degrade to a clear unavailable message or previously cached headlines; they do not prevent dashboard or guide generation.
+- News remains opt-in. Trips without a feed retain the existing explanatory empty state and make no provider request.
+- Added renderer coverage and a Chromium test with a stubbed RSS2JSON response, verifying headline rendering, safe article links, modal content and cache reuse.
+- Pinned the validation workflow to Ubuntu 24.04 after the floating `ubuntu-latest` image moved to Ubuntu 26.04 and the Microsoft apt repository returned HTTP 403 during Playwright dependency installation. This was an environment failure, not a code regression.
+
+Validation:
+- CI run #163 (`49153689580`) passed all semantic tests, canonical schema validation, Seoul migration/build, renderer tests, Chromium integration tests, artifact uploads and staging smoke test.
+- The mobile candidate screenshot was reviewed after the final filter fix: the `All` label is visible, all five category icons render, and the menu button remains available.
+- RSS browser test uses a deterministic stub; live third-party feed availability and provider rate limits have not been independently guaranteed.
+
+Remaining parity/release work:
+- Compare remaining dashboard modules and interaction details against the pinned Japan 2026 reference, including exact news/weather presentation, map-provider behavior, day-card metadata and keyboard/accessibility behavior.
+- Verify local CJK font packaging and guide typography/page composition against the reference.
+- Continue offline/PWA lifecycle checks, cache namespace isolation, and iOS Safari Add to Home Screen/offline testing.
+- Do not replace the published `docs/` outputs or legacy `trip.json` until the migration candidate has been reviewed and release approval is explicit.
