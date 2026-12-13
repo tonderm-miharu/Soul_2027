@@ -147,30 +147,26 @@ class RendererTests(unittest.TestCase):
         self.assertIn("trip:'+cfg.trip_id+':weather:v1", rendered)
         self.assertIn("Forecast unavailable", rendered)
 
-    def test_dashboard_weather_uses_seasonal_fallback_and_optional_live_forecast(self):
-        data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
-        data["weather"] = {
-            "enabled": True, "provider": "open-meteo", "forecast_days": 16, "cache_hours": 24,
-            "fallback": {"strategy": "seasonal_region_month", "defaults": [{
-                "region_id": "guide-arrival", "month": 5,
-                "description": "Mild spring weather", "min_temp_c": 12, "max_temp_c": 21
-            }]}
-        }
-        data["locations"][0]["region_id"] = "guide-arrival"
-        data["locations"][0]["coordinates"] = {"latitude": 47.2, "longitude": 13.1}
-        rendered = render_dashboard(dashboard_context(build_model(data)))
-        self.assertIn('id="weather-panel"', rendered)
-        self.assertIn("Mild spring weather", rendered)
-        self.assertIn("api.open-meteo.com/v1/forecast", rendered)
-        self.assertIn("trip:'+cfg.trip_id+':weather:v1", rendered)
-        self.assertIn("Forecast unavailable", rendered)
-
     def test_dashboard_print_expands_then_restores_each_day_state(self):
         self.assertIn('id="print-itinerary"', self.dashboard)
         self.assertIn("window.addEventListener('beforeprint',preparePrint)", self.dashboard)
         self.assertIn("window.addEventListener('afterprint',restoreAfterPrint)", self.dashboard)
         self.assertIn("printSnapshot.forEach", self.dashboard)
         self.assertIn("window.print()", self.dashboard)
+
+    def test_pinned_japan_reference_fixture_is_present_and_unchanged(self):
+        reference = ROOT / "engine" / "tests" / "reference" / "japan2026"
+        dashboard = (reference / "itinerar.html").read_text(encoding="utf-8")
+        guide = (reference / "japan-travel-guide.html").read_text(encoding="utf-8")
+        metadata = (reference / "README.md").read_text(encoding="utf-8")
+        self.assertIn("3173b220e079ddd99bee845bb7ec4570c0f1fde8", metadata)
+        self.assertIn('id="progressStrip"', dashboard)
+        self.assertIn('id="days"', dashboard)
+        self.assertIn("function renderDays()", dashboard)
+        self.assertIn("const WEATHER_ICONS", dashboard)
+        self.assertIn("id=\"newsModal\"", dashboard)
+        self.assertIn("@page", guide)
+        self.assertIn("Japan 2026", guide)
 
     def test_user_text_is_html_escaped(self):
         hostile = self.dashboard.replace("Sample trip", "&lt;script&gt;")
