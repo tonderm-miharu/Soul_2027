@@ -168,3 +168,31 @@ Findings:
 - The latest documentation-only commits after application validation did not modify application code or schema. They triggered Pages deployment workflows, not a new Master Schema validation run.
 
 Conclusion at this checkpoint: the reported notifications correspond to genuine failed historical CI attempts during active development, but the latest application validation baseline is green. No evidence from these inspected runs indicates that the current application HEAD has a still-failing test. Continue to monitor the next application CI run after code changes; do not dismiss future failures without inspecting the failing step and log.
+
+
+## Dashboard parity checkpoint — 2026-12-13 (after visual review)
+
+### Completed and verified in this work unit
+- Downloaded and opened browser-validation artifact `16695055249` from CI run [#49157990828](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157990828).
+- Visually inspected the Seoul dashboard desktop and mobile screenshots against the pinned Japan 2026 desktop/mobile reference screenshots.
+- Confirmed the mobile header visibly contains both configured clocks (Seoul and Vienna in the sample); confirmed desktop universal `All` filter label is visible. This upgrades these two items from automated-tested to visually-reviewed for the exact run/artifact above.
+- Identified a remaining high-visibility gap: day date markers in the reference are phase-colored, while the candidate markers were a uniform accent/neutral treatment.
+- Implemented phase-colored date markers in `engine/renderers/dashboard.py`, deriving each marker color from its canonical phase configuration (fallback to configured accent if phase color is absent). No Japan-specific color constants were introduced.
+- Added a Chromium regression assertion in `engine/test_browser.py` checking the date marker uses the canonical phase color.
+- Renderer commit: `bfb0e0b1395af0a670b2eab3f2d16573e2102c4f`.
+- Test commit / current application HEAD: `d9ff8c3abcddbf14954402b70326f7e75f32d1e4`.
+- CI run [#49159367303](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49159367303) completed successfully on the current HEAD. Chromium integration tests, including the new phase-color assertion, passed; staging smoke test passed.
+- Downloaded and visually inspected browser artifact `16695093368` from run #49159367303. The phase-colored date markers render correctly on both desktop and mobile and follow the four canonical Seoul phase colors. This is visual review of those viewports, not full pixel parity.
+
+### Pages deployment issue — keep separate from app validation
+- Pages deployment run [#49159007244](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49159007244) failed in the `deploy` job. Its log shows artifact upload/build succeeded and a Pages deployment was created, but status remained `deployment_queued` for roughly 2.5 minutes before the action returned `Deployment failed, try again later.`
+- Pages deployment run [#49159366169](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49159366169) also failed in `deploy`; the action created a deployment and the first status poll immediately returned `Deployment failed, try again later.`
+- These are GitHub Pages deployment-service failures, not Master Schema validation failures. The Master Schema validation run #49159367303 on the same HEAD passed.
+- Earlier Pages runs in the rapid commit sequence were cancelled as newer deployments superseded them. Do not describe those as app test failures.
+- Do not repeatedly rerun Pages deployment while making rapid commits. After dashboard work stabilizes, inspect the Pages environment/deployment state and attempt one controlled redeploy if needed. Do not change published content or assume the live site has updated.
+
+### Next concrete actions
+1. Continue P0: compare/refine header composition and day-card metadata at desktop, 768/901 px tablet and 390 px mobile.
+2. Review sidebar/calendar selected/today states and mobile behavior.
+3. Update the parity audit with this evidence, then continue P1 timeline/weather/POI/task visual treatment.
+4. Keep Pages deployment health separate from the green app validation pipeline; investigate after a stable batch of changes.
