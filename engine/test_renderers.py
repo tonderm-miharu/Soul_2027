@@ -44,6 +44,10 @@ class RendererTests(unittest.TestCase):
         self.assertIn(".overview-stats{display:grid;grid-template-columns:repeat(4", self.guide)
         self.assertIn(".overview-phase{display:grid", self.guide)
         self.assertIn("Arrive in the valley", self.guide)
+        self.assertIn('id="contents"', self.guide)
+        self.assertLess(self.guide.index('id="contents"'), self.guide.index('class="overview-page"'))
+        self.assertLess(self.guide.index('class="overview-page"'), self.guide.index('id="guide-arrival"'))
+        self.assertIn(".toc{min-height:257mm;break-after:page;page-break-after:always}", self.guide)
 
 
     def test_guide_renders_authored_features_contents_and_reference_material(self):
