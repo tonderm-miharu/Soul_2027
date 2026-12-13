@@ -479,10 +479,9 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(self.page.locator("#contacts-dialog").evaluate("(el) => el.open"))
         self.page.keyboard.press("Escape")
         self.assertTrue(contacts_button.evaluate("(el) => document.activeElement === el"))
-        self.page.set_viewport_size({"width": 390, "height": 844})
-        self.page.locator("#searchHeader").fill("DMZ")
-        self.assertEqual(self.page.locator("#search").input_value(), "DMZ")
-        self.page.locator("#searchHeader").fill("")
+        self.page.locator("#search").fill("DMZ")
+        self.assertEqual(self.page.locator("#searchHeader").input_value(), "DMZ")
+        self.page.locator("#search").fill("")
         for width in (400, 500, 600, 700, 768, 900, 901, 1365):
             self.page.set_viewport_size({"width": width, "height": 900})
             actual_width = self.page.evaluate("document.documentElement.scrollWidth")
