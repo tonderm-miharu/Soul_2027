@@ -164,6 +164,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         day_blocks = self.page.locator(".progress-phase .day-block")
         self.assertEqual(day_blocks.count(), 9)
         self.assertTrue(day_blocks.first.is_visible())
+        self.assertEqual(day_blocks.first.evaluate("el => getComputedStyle(el.parentElement).flexDirection"), "row")
         self.assertTrue(day_blocks.first.get_attribute("aria-label").startswith("Day 1:"))
         first_target = day_blocks.first.get_attribute("data-day-target")
         day_blocks.first.click()
