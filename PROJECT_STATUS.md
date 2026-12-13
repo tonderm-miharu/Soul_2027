@@ -25,7 +25,7 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes any older "pending", "next", or "latest" status statements in the historical notes below. When entries conflict, use this section and verify GitHub Actions.
 
-- Latest application/test commit: `ba6356ca4dde3b6aa15afc0a03ba920e4f951a37` (timeline browser test waits for full inner-content expansion: panel >120px, inner content >80px, and no scroll-height clipping).
+- Latest application/test commit: `da98ed8f28159da370e6d07eba8e3496c06bcabd` (adds a generated weather fixture and Chromium regression for seasonal fallback in inline day-card weather, expanded detail and weather dialog). Timeline full-expansion wait remains in the same test suite and passed in CI #49166780319.
 - Renderer change: `c673156fc169c28e16d5ae86d8161b5d379c9d69`.
 - Latest fully CI-verified application/test commit: `ba6356ca4dde3b6aa15afc0a03ba920e4f951a37`; full validation [#49166780319](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49166780319) passed, including semantic, migration, renderer, Chromium, PDF and staging checks. Artifact `16698118312` was inspected: expanded timeline now displays the schedule and places columns fully, without clipping. Timeline expansion/screenshot synchronization is automated-tested and visually reviewed at desktop; the mobile dashboard screenshot was also inspected.
 - Complete-month calendar implementation: renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser test commit `d154f13865951a899653bf2e81b0744ca4544a13`. Calendar now renders every date in each trip month, including muted, non-clickable dates outside the itinerary. Active trip days remain clickable and retain canonical phase-color markers and synchronized selected state. Test verifies June 2027 contains all 30 dates, including 21 inactive dates before the June 22 pilot start.
@@ -384,3 +384,10 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Full validation #49166780319 passed for test commit `ba6356ca4dde3b6aa15afc0a03ba920e4f951a37`, including Chromium, PDF and staging smoke tests.
 - Browser artifact `16698118312` was visually inspected. Expanded first-day card shows full Schedule and Places sections; no clipping remains. Mobile dashboard screenshot also inspected. The expansion interaction and screenshot synchronization are verified. The fine-grained visual parity of multiple timeline event categories remains a P1 refinement, not a blocker for the next workstream.
 - Next P1: weather lifecycle/inline-detail consistency, then POI/map affordances, notes and per-day task visual hierarchy. Keep weather disabled unless the trip explicitly configures it; do not fabricate forecasts.
+
+
+### Weather fallback lifecycle regression — pending CI (2026-12-13)
+- Added a dedicated generated browser fixture (separate from the immutable canonical master example) with weather explicitly enabled, coordinates, and a seasonal-region/month fallback. This does not modify the source trip fixture or Seoul pilot.
+- New Chromium test checks that the fallback high temperature appears inline, expanded day detail shows the range and seasonal badge, and the weather dialog shows date/location, temperature range, description and Seasonal reference label.
+- Test commit `da98ed8f28159da370e6d07eba8e3496c06bcabd`; CI #49167089090 in progress. Do not mark weather verified until it passes and the artifact is inspected.
+- Weather remains disabled in the canonical master example by default; no live weather or fallback values are invented for the pilot.
