@@ -311,6 +311,8 @@ class BrowserIntegrationTests(unittest.TestCase):
         first_poi_link = poi_entries.first.locator("a.poi-link")
         self.assertIn("Incheon International Airport", first_poi_link.inner_text())
         self.assertIn("google.com/maps/search/?api=1", first_poi_link.get_attribute("href"))
+        self.assertIn("37.4602%2C126.4407", first_poi_link.get_attribute("href"))
+        self.assertEqual(first_poi_link.get_attribute("aria-label"), "Open Incheon International Airport in map")
         self.assertEqual(first_poi_link.get_attribute("target"), "_blank")
         self.assertIn("noopener", first_poi_link.get_attribute("rel"))
         self.assertIn("Stay awake until evening", hotel_card.locator(".notes-content").inner_text())
