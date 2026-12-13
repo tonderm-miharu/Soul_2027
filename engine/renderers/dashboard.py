@@ -568,6 +568,9 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 </style><style>{reference_css}</style>
 <style>
 /* Engine-specific corrections layered over the pinned reference design tokens. */
+/* Match the reference composition: progress strip above the header in one sticky shell. */
+.sticky-header {{ position: sticky; top: 0; z-index: 100; }}
+.sticky-header > header {{ position: relative; top: auto; z-index: auto; }}
 @media (min-width: 901px) {{
   .search-wrapper {{ display: flex; flex: 0 0 140px !important; width: 140px !important; max-width: 140px !important; min-width: 140px !important; }}
   .nav-search {{ display: block; flex: 0 0 140px !important; width: 140px !important; max-width: 140px !important; min-width: 140px !important; box-sizing: border-box !important; }}
@@ -674,6 +677,8 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 }}
 </style></head>
 <body>
+<div class="sticky-header">
+<nav class="progress-strip" aria-label="Trip phases"><div class="progress-phases">{phase_strip}</div></nav>
 <header>
 <div class="header-inner">
   <div class="header-top">
@@ -719,7 +724,7 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   </div>
 </div>
 </header>
-<nav class="progress-strip" aria-label="Trip phases"><div class="progress-phases">{phase_strip}</div></nav>
+</div>
 <main>
   <aside class="sidebar">
     <div class="sidebar-timezone">{clock_items}</div>
