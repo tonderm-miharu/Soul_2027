@@ -129,3 +129,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### Timeline screenshot clipping — pending CI
 - Inspected artifact 16698250913 from successful CI #49166391072. The screenshot captured an intermediate expansion: the day panel was visibly clipped although basic assertions passed.
 - Updated browser test to wait until the inner content fits without overflow (scrollHeight <= clientHeight +1) and the body is fully expanded, before screenshot. Commit ba6356ca4dde3b6aa15afc0a03ba920e4f951a37; CI #49166780319 pending.
+
+
+### Timeline expansion — verified (2026-12-13)
+- Validation #49166780319 passed all jobs. Artifact 16698118312 was visually inspected: expanded Schedule and Places content is fully visible without clipping. The browser test waits for full inner-content fit before screenshot capture.
+- Expansion/screenshot synchronization is verified. Multi-event category density and visual treatment remain a P1 refinement. Proceed next with weather lifecycle and POI/map affordances, keeping canonical weather disabled unless explicitly configured.
