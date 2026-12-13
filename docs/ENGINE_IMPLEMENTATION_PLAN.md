@@ -620,4 +620,4 @@ Remaining parity/release work:
 
 - The legacy setup guide documents the value `med` for medium-priority tasks, while the canonical schema uses `medium`.
 - The migration adapter now normalizes this documented alias instead of silently dropping it.
-- Added a dedicated migration test for the `med` → `medium` conversion. CI validation is pending.
+- Added a dedicated migration test for the `med` → `medium` conversion. CI run #197 (`49156988974`) passed all six migration tests and the complete validation/build/Chromium workflow.
