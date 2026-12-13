@@ -547,4 +547,4 @@ Remaining parity/release work:
 - Past dates receive the phase color and the current date receives the active accent marker; future dates remain neutral.
 - CI run #178 (`49154809884`) passed renderer, browser and migration checks, including nine day blocks, phase grouping, accessible day labels, horizontal row layout and progress-button navigation.
 - Visual artifact review confirms day blocks now render horizontally and phase labels remain visible on desktop and mobile.
-- A follow-up test-only adjustment waits for the day-detail collapse transition to finish before capturing baseline screenshots; this prevents a mid-animation screenshot from being mistaken for the resting state. That screenshot stabilization change is awaiting CI.
+- A follow-up test-only adjustment waits for the day-detail collapse transition to finish before capturing baseline screenshots; this prevents a mid-animation screenshot from being mistaken for the resting state. CI run #182 (`49155147366`) passed with the stabilized desktop/mobile screenshots and all seven Chromium integration tests.
