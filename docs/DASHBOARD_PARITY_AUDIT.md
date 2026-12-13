@@ -165,3 +165,9 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### Notes and per-day tasks — pending CI
 - Added typed SVG note markers and improved day-task checkbox accessibility/checked appearance in renderer commit 85c997491b8f315802c4424f40a1c1b687a7bd82.
 - First run failed before tests because test fixture note objects omitted required IDs. Corrected fixture in commit 99ce39f5e083ba5175b35b2ed3358c39fda132c1. CI #49168172295 pending.
+
+
+### Notes, tasks and overview — verified (2026-12-13)
+- CI #49168760877 passed. Artifact 16699366419 visually reviewed: note-kind icons and colors, day-task checked state, weather detail and full expansion render correctly.
+- Overview now uses a phase timeline with phase color bar, date range, day count and unique places, matching the reference's information hierarchy. Browser assertions cover phase count, phase label/date/places and phase-color consistency. Overview screenshot inspected.
+- Remaining P2: secondary dialog visual/focus review, news empty/error/cache states and A4 print page-break comparison. Live weather refresh still needs a mocked live API response test; seasonal fallback verified.

@@ -25,7 +25,7 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes any older "pending", "next", or "latest" status statements in the historical notes below. When entries conflict, use this section and verify GitHub Actions.
 
-- Latest application/test commit: `99ce39f5e083ba5175b35b2ed3358c39fda132c1` (adds required IDs to test-only note objects). Renderer change 85c997491b8f315802c4424f40a1c1b687a7bd82 remains under validation.
+- Latest application/test commit: `791d5a36b0de3cce20013fa008ce9725a85aa605` (full wait for weather/notes/tasks panel plus phase-based overview). CI #49168760877 passed; artifact 16699366419 visually reviewed.
 - Renderer change: `c673156fc169c28e16d5ae86d8161b5d379c9d69`.
 - Latest fully CI-verified application/test commit: `ec8fa30ebd69e128950e687aed183c0aa4247f03`; full validation [#49167653485](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49167653485) passed, including semantic, migration, renderer, Chromium, PDF and staging checks. It contains timeline full-expansion assertions, seasonal weather fallback coverage, POI map-link behavior and day-note checks. Earlier timeline screenshot artifact `16698118312` was visually inspected: expanded Schedule and Places content is fully visible without clipping.
 - Complete-month calendar implementation: renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser test commit `d154f13865951a899653bf2e81b0744ca4544a13`. Calendar now renders every date in each trip month, including muted, non-clickable dates outside the itinerary. Active trip days remain clickable and retain canonical phase-color markers and synchronized selected state. Test verifies June 2027 contains all 30 dates, including 21 inactive dates before the June 22 pilot start.
@@ -434,3 +434,11 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Renderer change 85c997491b8f315802c4424f40a1c1b687a7bd82 adds reference-style SVG markers for note kinds and improves native day-task checkbox color, keyboard focus and checked-text treatment.
 - First CI #49168046089 failed during fixture setup because note objects lacked schema-required stable IDs; no browser test executed and no renderer defect was identified. Added IDs to the test-only note fixture in commit 99ce39f5e083ba5175b35b2ed3358c39fda132c1.
 - CI #49168172295 is running. It should verify warning/tip icons, checkbox interaction and checked text style. Do not mark the changes complete until CI and screenshot review pass.
+
+
+### Notes/tasks and trip overview — verified (2026-12-13)
+- Notes/task renderer change 85c997491b8f315802c4424f40a1c1b687a7bd82 adds SVG markers by note kind and accessible native checkbox styling, focus outline and checked text treatment. Test-only note objects were corrected to include schema-required IDs; the fixture now preserves existing canonical tasks and appends the test task instead of replacing them.
+- Browser CI #49168311162 passed after fixture corrections. Artifact 16699366419 from full run #49168760877 visually confirms weather detail, red warning icon, green tip text, checked task state and fully expanded content.
+- Trip overview parity: renderer now displays each phase with phase color bar, date range, day count and unique location list, reusing reference overview-phase styles. Browser test verifies phase count, name, dates, places and color-token match. Screenshot seoul-trip-overview.png in artifact 16699366419 was visually inspected; overview now follows the Japan reference's phase timeline hierarchy while remaining data-driven.
+- Full CI #49168760877 passed, including semantic, migration, renderer, Chromium, PDF and staging checks.
+- Next P2: inspect and refine secondary dialog surfaces/focus behavior, news empty/error/cache states, and A4 print page breaks against the Japan reference. Live Open-Meteo forecast refresh still needs a mocked live-response test; seasonal fallback is verified.

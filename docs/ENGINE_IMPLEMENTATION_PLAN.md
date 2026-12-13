@@ -734,3 +734,9 @@ Remaining parity/release work:
 
 ### Notes and per-day tasks — 2026-12-13
 - Renderer/test change 85c997491b8f315802c4424f40a1c1b687a7bd82 adds semantic note markers and accessible task checkbox styling. Initial fixture was invalid because notes lacked required IDs; fixed in 99ce39f5e083ba5175b35b2ed3358c39fda132c1. CI #49168172295 pending.
+
+
+### Notes/tasks and overview parity — 2026-12-13
+- CI #49168760877 passed all jobs. Artifact 16699366419 inspected; note markers, checked task, seasonal weather detail and overview phase timeline are visible and unclipped.
+- Overview renderer now summarizes each phase with reference-style color bar, dates, duration and unique places; browser test verifies the data and phase-color consistency.
+- Next P2: dialogs/focus, news empty/error/cache, A4 print comparison; add mocked live weather response test separately.
