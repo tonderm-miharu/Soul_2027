@@ -580,6 +580,9 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .progress-strip {{ margin-bottom: 12px; }}
   main {{ margin-top: 12px; }}
 }}
+@media (max-width: 900px) {{
+  .filter-btn[data-filter="all"] .filter-text {{ display: inline !important; font-size: 9px; }}
+}}
 @media (min-width: 901px) and (max-width: 1100px) {{
   .header-nav {{ display: block; min-width: 0; width: 100%; }}
   .nav-buttons {{ display: block; width: 100%; min-width: 0; }}
