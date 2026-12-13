@@ -64,6 +64,20 @@ def _render_stop(stop: dict[str, Any]) -> str:
     )
 
 
+def _render_note(note: Any) -> str:
+    if isinstance(note, dict):
+        if note.get("visibility", "both") not in {"dashboard", "both"}:
+            return ""
+        kind = note.get("kind", "info")
+        if kind not in {"info", "tip", "warning", "highlight", "reminder", "other"}:
+            kind = "info"
+        value = note.get("text", note.get("content", ""))
+    else:
+        kind = "info"
+        value = note
+    return f'<li class="note-item note-{kind}">{_e(value)}</li>'
+
+
 def render_dashboard(context: dict[str, Any]) -> str:
     trip = context["trip"]
     days = context["days"]
@@ -79,32 +93,93 @@ def render_dashboard(context: dict[str, Any]) -> str:
     theme = context.get("presentation", {}).get("theme", {})
     tokens = theme.get("tokens", {}) if isinstance(theme, dict) else {}
     accent = theme.get("accent", tokens.get("accent", "#60a5fa"))
+    tags_by_id = {tag.get("id"): tag for tag in tags if isinstance(tag, dict)}
     day_cards = []
     for day in days:
         location = day.get("location") or {}
         stay = day.get("stay") or {}
         accommodation = day.get("accommodation") or {}
-        timeline = "".join(
-            '<li><time>' + _e(item.get("time_label", "")) + '</time><span>' +
-            _e(item.get("text", "")) + '</span></li>'
-            for item in day.get("timeline", [])
+
+        timeline_rows = []
+        for item in day.get("timeline", []):
+            kind = item.get("type", "")
+            if kind not in {"transport", "food", "sight", "work"}:
+                kind = "default"
+            time_label = item.get("time_label") or item.get("start_time", "")
+            if item.get("end_time") and item.get("end_time") != time_label:
+                time_label = f'{time_label}–{item.get("end_time")}' if time_label else item.get("end_time")
+            status = item.get("status", "")
+            timeline_rows.append(
+                f'<li class="timeline-item type-{kind}"><time>{_e(time_label)}</time>'
+                f'<div class="timeline-content"><strong>{_e(item.get("text", ""))}</strong>'
+                + (f'<small>{_e(item.get("description"))}</small>' if item.get("description") else "")
+                + (f'<span class="timeline-status">{_e(status.replace("_", " ").title())}</span>' if status else "")
+                + '</div></li>'
+            )
+        timeline = "".join(timeline_rows)
+        notes = "".join(
+            _render_note(note) for note in day.get("notes", [])
+            if not isinstance(note, dict) or note.get("visibility", "both") in {"dashboard", "both"}
         )
-        notes = "".join('<li>' + _e(n.get("text", n.get("content", "")) if isinstance(n, dict) else n) + '</li>' for n in day.get("notes", []))
         stops = "".join(_render_stop(stop) for stop in day.get("stops", []))
+
+        day_tag_items = []
+        for tag_id in day.get("tag_ids", []):
+            tag = tags_by_id.get(tag_id)
+            if not tag:
+                continue
+            label = tag.get("label", tag_id)
+            icon = tag.get("icon", "")
+            color = tag.get("color", "")
+            safe_color = color if isinstance(color, str) and len(color) == 7 and color.startswith("#") and all(ch in "0123456789abcdefABCDEF" for ch in color[1:]) else ""
+            style = f' style="--tag-color:{_e(safe_color)}"' if safe_color else ""
+            day_tag_items.append(
+                f'<span class="day-tag"{style} title="{_e(label)}">'
+                + (f'<span class="day-tag-icon">{_e(icon)}</span>' if icon else "")
+                + f'<small>{_e(label)}</small></span>'
+            )
+        day_tags_html = "".join(day_tag_items)
         tags_text = " ".join(day.get("tag_ids", []))
-        search_terms = [day.get("title", ""), location.get("name", ""), tags_text]
+        visible_note_text = [
+            note.get("text", note.get("content", "")) if isinstance(note, dict) else note
+            for note in day.get("notes", [])
+            if not isinstance(note, dict) or note.get("visibility", "both") in {"dashboard", "both"}
+        ]
+        search_terms = [
+            day.get("title", ""), day.get("subtitle", ""), day.get("date", ""),
+            location.get("name", ""), tags_text,
+            " ".join(tag.get("label", "") for tag in (tags_by_id.get(tag_id, {}) for tag_id in day.get("tag_ids", []))),
+            accommodation.get("name", "")
+        ]
         search_terms.extend((stop.get("location") or {}).get("name", "") for stop in day.get("stops", []))
         search_terms.extend(item.get("text", "") for item in day.get("timeline", []))
+        search_terms.extend(visible_note_text)
         day_search = " ".join(str(term) for term in search_terms if term).casefold()
+
+        day_number = int(day.get("number", 0))
+        day_id = _e(day.get("id"))
+        stay_status = stay.get("booking_status", "")
+        day_hotel = (
+            f'<span class="day-hotel"><strong>{_e(accommodation.get("name", ""))}</strong>'
+            + (f'<small>{_e(stay_status.replace("_", " ").title())}</small>' if stay_status else "")
+            + '</span>'
+            if accommodation.get("name") else ""
+        )
+        subtitle = f'<span class="day-subtitle">{_e(day.get("subtitle"))}</span>' if day.get("subtitle") else ""
         day_cards.append(
-            f'<article id="day-{_e(day.get("id"))}" class="day-card" data-phase="{_e(day.get("phase_id", ""))}" data-search="{_e(day_search)}" data-tags="{_e(tags_text)}">'
-            f'<button class="day-toggle" aria-expanded="false"><span class="day-number">{int(day.get("number", 0)):02d}</span>'
+            f'<article id="day-{day_id}" class="day-card" data-phase="{_e(day.get("phase_id", ""))}" data-search="{_e(day_search)}" data-tags="{_e(tags_text)}">'
+            f'<button class="day-toggle" aria-expanded="false" aria-controls="details-{day_id}">'
+            f'<span class="day-number"><span class="day-n">{day_number:02d}</span></span>'
             f'<span class="day-heading"><strong>{_e(day.get("title", "Untitled day"))}</strong>'
-            f'<small>{_e(day.get("date", ""))} · {_e(location.get("name", ""))}</small></span>'
-            f'<span class="day-meta">{_e(accommodation.get("name", ""))}</span><span aria-hidden="true">＋</span></button>'
-            f'<div class="day-details" hidden><div><h3>Schedule</h3><ul>{timeline or "<li>No schedule entries.</li>"}</ul></div>'
-            f'<div><h3>Stops & notes</h3><ul>{stops}{notes}</ul></div>'
-            f'<p class="stay">{_e(stay.get("booking_status", ""))}</p></div></article>'
+            f'<small>{_e(day.get("date", ""))} · {_e(location.get("name", ""))}</small>{subtitle}</span>'
+            + (f'<span class="day-tags">{day_tags_html}</span>' if day_tags_html else "")
+            + day_hotel
+            + '<span class="expand-icon" aria-hidden="true">＋</span></button>'
+            + f'<div id="details-{day_id}" class="day-details" hidden>'
+            + f'<section class="detail-section day-timeline"><h3>Schedule</h3><ul class="timeline">{timeline or "<li class=\\"timeline-empty\\">No schedule entries.</li>"}</ul></section>'
+            + f'<section class="detail-section day-notes"><h3>Places & notes</h3><ul class="poi-list">{stops}{notes}</ul></section>'
+            + (f'<p class="stay">{_e(stay_status.replace("_", " ").title())}</p>' if stay_status else "")
+            + '</div></article>'
         )
 
     days_by_date: dict[date, dict[str, Any]] = {}
