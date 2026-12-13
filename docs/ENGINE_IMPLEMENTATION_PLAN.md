@@ -505,3 +505,10 @@ Remaining parity/release work:
 - Verify local CJK font packaging and guide typography/page composition against the reference.
 - Continue offline/PWA lifecycle checks, cache namespace isolation, and iOS Safari Add to Home Screen/offline testing.
 - Do not replace the published `docs/` outputs or legacy `trip.json` until the migration candidate has been reviewed and release approval is explicit.
+
+
+### News lifecycle and PWA cache-isolation coverage — 2026-12-13
+
+- CI run #163 (`49153689580`) passed the optional RSS news implementation, including a deterministic Chromium integration test for loading headlines, safe article links, sidebar/dialog rendering and fresh-cache reuse.
+- The news feed is optional and disabled by default; provider failures do not block build or offline rendering.
+- Added a further browser regression for service-worker cache isolation across the root sample trip and the `/seoul/` candidate scope. It checks that activating the more-specific Seoul worker does not delete the root project's cache and that both dashboards can reload offline. This new regression is awaiting CI.
