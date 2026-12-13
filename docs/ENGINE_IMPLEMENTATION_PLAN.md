@@ -671,3 +671,8 @@ Remaining parity/release work:
 - Added Chromium coverage for the expanded timeline and a screenshot artifact of the expanded first day. Test covers time/text visibility and four distinct category colors.
 - Renderer commit `747593f586074e758223e0fc1f62fc43b7937866`; browser test commit `90553c95d6d89c4a70266d1c44902aef3ca49acd`.
 - Validation #49165374886 pending; visual inspection required before claiming parity.
+
+
+### Timeline test fixture correction — 2026-12-13
+- Corrected month-grid expectations for each test fixture: master example is May 2027 (31 days, 13 outside dates); Seoul pilot is June 2027 (30 days, 21 outside dates). The prior test failure was an incorrect fixture assumption, not a renderer issue.
+- Browser test commit `9026863305d8345496f0beaa53e23fc7f4a9cf99`; CI #49165520159 pending.
