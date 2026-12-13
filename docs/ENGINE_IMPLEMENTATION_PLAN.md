@@ -153,7 +153,7 @@ No claim of pixel-identical output is permitted until screenshot comparisons hav
 - [x] CI contract tests added.
 - [x] Versioned local engine skeleton created (validation and deterministic data-staging checkpoint).
 - [ ] Japan reference renderer rebuilt and compared.
-- [ ] Seoul migration adapter and candidate build.
+- [x] Seoul legacy migration adapter and staging candidate build (candidate remains unapproved; source is explicitly sample data).
 
 
 ### Phase A progress — 2026-12-11
@@ -521,3 +521,12 @@ Remaining parity/release work:
 - The test verified that activating the Seoul worker retained the root trip's cache, proving scope-specific cache cleanup does not delete the other project's cache.
 - Both the root sample dashboard and Seoul candidate successfully reloaded while the browser context was offline. The root Inter font remained available from cache.
 - This is Chromium evidence only. iOS Safari Add to Home Screen, standalone launch, safe-area layout, update prompting and offline font fallback still require device testing.
+
+
+### Tablet header and PWA isolation verification — 2026-12-13
+
+- CI run #165 (`49153841938`) passed after the 601–900 px header grid fix and the new 768 px bounding-box overlap assertion.
+- The latest 768 px screenshot confirms that the logo/countdown occupy the first row, search occupies the second row, and navigation wraps below without overlap.
+- CI run #166 (`49153943473`) passed the extended offline/PWA regression: the root sample trip remains cached after visiting the nested `/seoul/` app, the Seoul service worker gets a path-scoped cache, and the Seoul dashboard reloads while offline.
+- The generated worker scopes cleanup to cache keys containing its own registration scope; unrelated trip caches are retained.
+- These checks are Chromium automation only. iOS Safari installation/offline behavior is still an explicit release gate and has not been tested.
