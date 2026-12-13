@@ -270,6 +270,10 @@ class BrowserIntegrationTests(unittest.TestCase):
                         overlaps = first["left"] < second["right"] and first["right"] > second["left"] and first["top"] < second["bottom"] and first["bottom"] > second["top"]
                         self.assertFalse(overlaps, msg=f"Tablet header overlap: {first} / {second}")
             if width in (768, 901):
+                first_card = self.page.locator(".day-card").first
+                self.assertEqual(first_card.locator(".day-head").evaluate("el => getComputedStyle(el).display"), "grid")
+                self.assertLessEqual(first_card.locator(".day-hotel").evaluate("el => el.getBoundingClientRect().width"), 171)
+                self.assertEqual(first_card.locator(".hotel-name").get_attribute("title"), first_card.locator(".hotel-name").inner_text())
                 self.page.screenshot(path=str(self.artifacts / f"seoul-dashboard-{width}.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
         first_toggle = self.page.locator(".day-card .day-toggle").first
