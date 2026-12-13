@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-13 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest repository HEAD at checkpoint:** `9401c56b25b5319db7c2515381aad2a5b8915770` — implementation-plan checkpoint. **Latest fully CI-verified application commit:** `9b86d0686096ed962af67ea049a7277afbf5fa50` — calendar phase-color markers.  
+**Latest repository HEAD at checkpoint:** `39ca69fcc2a01d4cb1279fdde07ebf1c46656bc2` — implementation-plan verification checkpoint. **Latest fully CI-verified application commit:** `9b86d0686096ed962af67ea049a7277afbf5fa50` — calendar phase-color markers.  
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
@@ -312,3 +312,8 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Browser test commit / current application HEAD: `9b86d0686096ed962af67ea049a7277afbf5fa50`.
 - Validation [#49164323095](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164323095) passed all semantic, migration, renderer, Chromium, PDF and staging checks. Downloaded and visually inspected artifact `16697381154`; desktop calendar phase markers and selected-day outline are visible, and mobile overflow report confirms document width 390 px with no offenders.
 - Latest fully verified application commit is `9b86d0686096ed962af67ea049a7277afbf5fa50` (CI #49164323095).
+
+
+### Deployment note — 2026-12-13
+- The application validation workflow [#49164323095](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164323095) passed on application commit `4ac2304c9491b4bffde3d451cb056d9ee73b8797`, with browser regression commit `9b86d0686096ed962af67ea049a7277afbf5fa50`.
+- A subsequent GitHub Pages workflow [#49164406812](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164406812) was cancelled as newer documentation commits superseded it. This is a Pages deployment run, not the application validation workflow. The app code's full validation remains green; confirm a fresh Pages run if/when publication is required.
