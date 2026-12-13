@@ -725,7 +725,6 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 <dialog id="transport-dialog" aria-labelledby="transport-title"><div class="dialog-head"><h2 id="transport-title">Transport</h2><button class="dialog-close" type="button">Close</button></div><div class="data-grid">{transport_items or '<p class="sub">No transport segments.</p>'}</div></dialog>
 <dialog id="contacts-dialog" aria-labelledby="contacts-title"><div class="dialog-head"><h2 id="contacts-title">Contacts</h2><button class="dialog-close" type="button">Close</button></div><div class="data-grid">{contact_items or '<p class="sub">No contacts.</p>'}</div></dialog>
 <dialog id="links-dialog" aria-labelledby="links-title"><div class="dialog-head"><h2 id="links-title">Useful links</h2><button class="dialog-close" type="button">Close</button></div><div class="data-grid">{link_items or '<p class="sub">No links.</p>'}</div></dialog>
-<footer>Generated from canonical trip data · Engine {_e(context.get("engine_version", ""))}</footer>
 <script id="trip-data" type="application/json">{payload}</script>
 <script>
 (()=>{{
