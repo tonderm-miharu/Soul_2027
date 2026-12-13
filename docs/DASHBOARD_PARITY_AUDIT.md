@@ -120,3 +120,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### Timeline screenshot synchronization — pending CI
 - Previous CI #49165645645 passed, but artifact 16698101171 did not visibly show the expanded timeline despite the basic locator assertions. Updated the browser test to wait for the animated `.day-body` to exceed 40px and reach opacity 1, then assert visible event text before capture.
 - Test commit `9a918f9da5b10518d6b5c71a424c8a775ef4d9cf`; CI #49166129009 pending; visual review still required.
+
+
+### Timeline regression assertion correction
+- CI #49166129009 reached the stricter timeline assertion and failed because the expected text was incorrect: canonical master fixture says `Arrive and check in`, not `Arrive in the valley`. Updated the test to use the exact fixture text in commit `283f96e42016876591c485d613207ecd35bf7cd1`. New CI pending; visual parity still not signed off.
