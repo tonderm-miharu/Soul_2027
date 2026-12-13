@@ -676,3 +676,5 @@ Remaining parity/release work:
 ### Timeline test fixture correction — 2026-12-13
 - Corrected month-grid expectations for each test fixture: master example is May 2027 (31 days, 13 outside dates); Seoul pilot is June 2027 (30 days, 21 outside dates). The prior test failure was an incorrect fixture assumption, not a renderer issue.
 - Browser test commit `9026863305d8345496f0beaa53e23fc7f4a9cf99`; CI #49165520159 pending.
+
+- Follow-up correction: the master example has only two May itinerary dates (14–15), therefore 29 dates are outside the trip. The previous test expected 13 and failed; updated to 29. Seoul fixture still explicitly expects 30 total dates and 21 outside. Test commit `d3737dcefa72bd2f977a5f0d532dfa797b014392`; CI #49165645645 pending.
