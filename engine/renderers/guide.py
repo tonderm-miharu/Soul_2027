@@ -236,7 +236,7 @@ def render_guide(context: dict[str, Any]) -> str:
         for group, items in groups.items() if items
     )
     toc = (
-        '<div class="toc-page"><div class="toc-header"><div class="kanji">目次</div><h2>Contents</h2></div>'
+        '<div class="toc-page" id="contents"><div class="toc-header"><div class="kanji">目次</div><h2>Contents</h2></div>'
         f'<div class="toc-grid">{toc_sections}</div></div>'
         if toc_sections else ""
     )
