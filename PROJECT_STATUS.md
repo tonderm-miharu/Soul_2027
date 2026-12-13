@@ -25,14 +25,14 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes any older "pending", "next", or "latest" status statements in the historical notes below. When entries conflict, use this section and verify GitHub Actions.
 
-- Repository HEAD: `d154f13865951a899653bf2e81b0744ca4544a13` (browser test for complete-month calendar).
+- Repository HEAD: `48c0b9c657ea6aff49837560899252f23bfff6a6` (root `CLAUDE.md` handoff instructions).
 - Renderer change: `c673156fc169c28e16d5ae86d8161b5d379c9d69`.
-- Latest fully CI-verified application code: `9b86d0686096ed962af67ea049a7277afbf5fa50`; full validation [#49164323095](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164323095) passed and artifact `16697381154` was visually inspected at desktop, tablet and mobile sizes.
-- Current change under test: calendar now renders every date in each trip month, including muted, non-clickable dates outside the itinerary, instead of leaving blank calendar cells before/after the trip. Active trip days remain clickable and retain phase-color markers and selected-day synchronization. Browser test asserts June 2027 contains 30 date cells, 21 inactive dates before the pilot's June 22 start, and the trip-day target remains present.
-- Current validation [#49165057069](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49165057069) was in progress at checkpoint. Do not mark the complete-month change verified until it passes and new screenshots are inspected.
-- Latest Pages deployment [#49164605038](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164605038) succeeded on documentation-only HEAD `95daf96`. The Pages run triggered by the current app change is not yet complete; Pages deployment is separate from application validation.
-- Latest screenshot artifact inspected: `16697381154`. Candidate desktop dashboard has a large empty-looking calendar area because non-trip dates were rendered as blank placeholders. This is the visual defect being corrected. Mobile intentionally hides the sidebar calendar and keeps calendar access through the dialog.
-- Next: verify CI #49165057069, inspect new desktop/tablet/mobile screenshots, then refine timeline against the pinned Japan reference. Keep canonical data and the Japan fixture unchanged.
+- Latest fully CI-verified application code: `d154f13865951a899653bf2e81b0744ca4544a13`; full validation [#49165057069](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49165057069) passed, including semantic, migration, renderer, Chromium, PDF and staging checks.
+- Complete-month calendar implementation: renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser test commit `d154f13865951a899653bf2e81b0744ca4544a13`. Calendar now renders every date in each trip month, including muted, non-clickable dates outside the itinerary. Active trip days remain clickable and retain canonical phase-color markers and synchronized selected state. Test verifies June 2027 contains all 30 dates, including 21 inactive dates before the June 22 pilot start.
+- Browser screenshot artifact `16697488537` was inspected at desktop, tablet and mobile sizes. Desktop now shows a complete month grid with muted dates outside the trip, compact spacing and phase markers on itinerary dates. The previous empty-looking gap is resolved. Mobile intentionally hides the sidebar calendar and keeps calendar access through the dialog.
+- Latest Pages deployment [#49165122218](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49165122218) succeeded on repository HEAD `48c0b9c`.
+- Root `CLAUDE.md` now points future Claude/AI sessions to this checkpoint and records continuation guardrails. This file remains the single source of truth for current status.
+- Next: continue P1 timeline visual parity against the pinned Japan reference, then weather, POI, notes and tasks. Keep canonical data and the Japan fixture unchanged.
 
 ## Objective and approved architecture
 
@@ -338,3 +338,8 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Older dated entries are an audit trail, not current status. Never interpret an old "pending" statement as active without checking the authoritative checkpoint and GitHub Actions.
 - Do not let documentation-only commits be described as application validation commits.
 - A green CI run does not mean visual review is complete. Record each separately.
+
+
+### Complete-month calendar — verified (2026-12-13)
+- CI #49165057069 passed. Artifact `16697488537` visually inspected: complete month grid now fills the calendar, non-trip dates are muted and non-interactive, itinerary dates retain phase markers and selected outline. Desktop/tablet/mobile screenshots reviewed; mobile overflow test passes.
+- Pages deployment #49165122218 passed on repository HEAD `48c0b9c657ea6aff49837560899252f23bfff6a6`.
