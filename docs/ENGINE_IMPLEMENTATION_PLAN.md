@@ -597,4 +597,4 @@ Remaining parity/release work:
 - Added dedicated migration regression tests for preserved KRW price, meal plan, fictional-hotel note, stay date range, unknown booking/payment status, source immutability and unmapped fields.
 - Added the migration regression suite to the CI workflow and README developer test command.
 - The dashboard now renders a stay's original display price and meal-plan text on its day card, and the browser candidate test asserts both values.
-- CI runs #188–#190 are validating this change; do not mark the migration fidelity fix complete until the newest full workflow passes and the new candidate screenshot is inspected.
+- CI run #188 (`49156149681`) passed all four new migration data-preservation tests and the full workflow. CI run #190 (`49156189669`) passed the full workflow including browser assertions for the original hotel price and breakfast display. The generated candidate JSON now retains 150,000 KRW/night, Breakfast, the fictional-source note and unknown booking/payment status; the run #190 screenshot visibly renders the price and meal metadata on the hotel cards.
