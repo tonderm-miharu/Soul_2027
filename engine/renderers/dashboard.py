@@ -532,26 +532,26 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 </style><style>{reference_css}</style>
 <style>
 /* Engine-specific corrections layered over the pinned reference design tokens. */
-.progress-strip { background: #0a0a0a; }
-.progress-phase {
+.progress-strip {{ background: #0a0a0a; }}
+.progress-phase {{
   appearance: none; -webkit-appearance: none; display: flex; flex-direction: column;
   align-items: stretch; justify-content: center; gap: 3px; min-width: 90px;
   padding: 6px 9px; border: 1px solid var(--border); border-top: 3px solid var(--phase-color, var(--accent));
   border-radius: 7px; background: var(--bg-card); color: var(--text-dim); text-align: left;
-}
-.progress-phase .phase-label { display: block; color: var(--phase-color, var(--accent)); font-size: 10px; font-weight: 700; }
-.progress-phase .phase-days { display: block; color: var(--text-muted); font-size: 10px; }
-@media (max-width: 600px) {
-  .header-inner { display: block; padding: 12px 14px; }
-  .header-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .logo { flex: 0 1 auto; min-width: 0; }
-  .logo h1 { font-size: 14px; letter-spacing: 2px; }
-  .mobile-search-wrapper { flex: 1 1 130px; max-width: none; min-width: 100px; margin: 0; }
-  .countdown { flex: 1 0 100%; min-width: 0; margin: 0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .header-nav { min-width: 0; overflow-x: auto; }
-  .progress-strip { margin-bottom: 12px; }
-  main { margin-top: 12px; }
-}
+}}
+.progress-phase .phase-label {{ display: block; color: var(--phase-color, var(--accent)); font-size: 10px; font-weight: 700; }}
+.progress-phase .phase-days {{ display: block; color: var(--text-muted); font-size: 10px; }}
+@media (max-width: 600px) {{
+  .header-inner {{ display: block; padding: 12px 14px; }}
+  .header-top {{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }}
+  .logo {{ flex: 0 1 auto; min-width: 0; }}
+  .logo h1 {{ font-size: 14px; letter-spacing: 2px; }}
+  .mobile-search-wrapper {{ flex: 1 1 130px; max-width: none; min-width: 100px; margin: 0; }}
+  .countdown {{ flex: 1 0 100%; min-width: 0; margin: 0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .header-nav {{ min-width: 0; overflow-x: auto; }}
+  .progress-strip {{ margin-bottom: 12px; }}
+  main {{ margin-top: 12px; }}
+}}
 </style></head>
 <body>
 <header>
