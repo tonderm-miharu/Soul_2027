@@ -49,19 +49,16 @@ def _render_stop(stop: dict[str, Any]) -> str:
     name = location.get("name", "Stop")
     category = stop.get("category", "")
     status = stop.get("status", "")
-    notes = [value for value in (stop.get("note"), location.get("description")) if value]
     map_href = _map_url(location)
     reference_href = _safe_http_url(stop.get("url"))
     metadata = " · ".join(part for part in (category, status.replace("_", " ").title() if status else "") if part)
-    actions = (f'<a href="{_e(map_href)}" target="_blank" rel="noopener noreferrer">Map ↗</a>' if map_href else "")
-    if reference_href:
-        actions += f' <a href="{_e(reference_href)}" target="_blank" rel="noopener noreferrer">Details ↗</a>'
+    actions = (f'<a href="{_e(reference_href)}" target="_blank" rel="noopener noreferrer" class="poi-detail-link">Details ↗</a>' if reference_href else "")
     return (
-        f'<li class="stop-item"><strong>{_e(name)}</strong>'
+        f'<a class="poi-link" href="{_e(map_href)}" target="_blank" rel="noopener noreferrer" title="Open { _e(name) } in map">'
+        f'<span class="poi-icon" aria-hidden="true">⌖</span><span>{_e(name)}</span>'
         + (f'<small>{_e(metadata)}</small>' if metadata else "")
-        + "".join(f'<small>{_e(note)}</small>' for note in notes)
-        + (f'<span class="stop-actions">{actions}</span>' if actions else "")
-        + '</li>'
+        + '</a>'
+        + actions
     )
 
 
@@ -76,7 +73,31 @@ def _render_note(note: Any) -> str:
     else:
         kind = "info"
         value = note
-    return f'<li class="note-item note-{kind}">{_e(value)}</li>'
+    css_kind = "warning" if kind == "warning" else "highlight" if kind in {"highlight", "tip", "reminder"} else ""
+    return f'<div class="note-item {css_kind}">{_e(value)}</div>'
+
+
+def _tag_icon_svg(icon: Any, tag_id: str = "") -> str:
+    key = str(icon or tag_id).casefold().replace("_", "-")
+    if any(word in key for word in ("bike", "cycle")):
+        path = '<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h-3l-3 6h6l-3-6M5.5 17.5L9 12l3 5.5h6.5l-4-7"/>'
+    elif "car" in key:
+        path = '<path d="M5 17h14l1-5-2-5H6l-2 5 1 5zM4 12h16M7 17v2M17 17v2"/><circle cx="7.5" cy="15" r="1"/><circle cx="16.5" cy="15" r="1"/>'
+    elif any(word in key for word in ("flight", "plane", "air")):
+        path = '<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5v5.5l-2 1.5v1.5l3.5-1 3.5 1v-1.5l-2-1.5v-5.5l8 2.5z"/>'
+    elif "train" in key or "rail" in key:
+        path = '<rect x="5" y="3" width="14" height="16" rx="3"/><path d="M8 19l-2 3M16 19l2 3M8 7h8M8 12h.01M16 12h.01M9 16h6"/>'
+    elif any(word in key for word in ("onsen", "bath", "spa")):
+        path = '<path d="M3 12h18M5 12v5a3 3 0 003 3h8a3 3 0 003-3v-5M7 9c-1-1 1-2 0-3M12 9c-1-1 1-2 0-3M17 9c-1-1 1-2 0-3"/>'
+    elif any(word in key for word in ("work", "office", "home")):
+        path = '<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8M12 18v3"/>'
+    elif any(word in key for word in ("meet", "people", "friend", "event")):
+        path = '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0112 0v1M16 5a3 3 0 010 6M18 14a5 5 0 013 5v1"/>'
+    elif any(word in key for word in ("food", "meal", "restaurant")):
+        path = '<path d="M6 3v7M3 3v4a3 3 0 006 0V3M6 10v11M16 3v18M16 3c3 2 4 5 4 8h-4"/>'
+    else:
+        path = '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1116 0z"/><circle cx="12" cy="10" r="2.5"/>'
+    return f'<svg class="tag-icon" viewBox="0 0 24 24" aria-hidden="true">{path}</svg>'
 
 
 def _weather_icon_svg(description: Any, region_id: str = "") -> str:
@@ -148,11 +169,11 @@ def render_dashboard(context: dict[str, Any]) -> str:
                 time_label = f'{time_label}–{item.get("end_time")}' if time_label else item.get("end_time")
             status = item.get("status", "")
             timeline_rows.append(
-                f'<li class="timeline-item type-{kind}"><time class="timeline-time">{_e(time_label)}</time>'
-                f'<div class="timeline-content"><strong>{_e(item.get("text", ""))}</strong>'
-                + (f'<small>{_e(item.get("description"))}</small>' if item.get("description") else "")
-                + (f'<span class="timeline-status">{_e(status.replace("_", " ").title())}</span>' if status else "")
-                + '</div></li>'
+                f'<div class="tl-item"><span class="tl-dot {kind}"></span>'
+                f'<div class="tl-time">{_e(time_label)}</div><div class="tl-text">{_e(item.get("text", ""))}</div>'
+                + (f'<div class="tl-note">{_e(item.get("description"))}</div>' if item.get("description") else "")
+                + (f'<div class="tl-note">{_e(status.replace("_", " ").title())}</div>' if status else "")
+                + '</div>'
             )
         timeline = "".join(timeline_rows)
         notes = "".join(
@@ -172,9 +193,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
             safe_color = color if isinstance(color, str) and len(color) == 7 and color.startswith("#") and all(ch in "0123456789abcdefABCDEF" for ch in color[1:]) else ""
             style = f' style="--tag-color:{_e(safe_color)}"' if safe_color else ""
             day_tag_items.append(
-                f'<span class="day-tag"{style} title="{_e(label)}">'
-                + (f'<span class="day-tag-icon">{_e(icon)}</span>' if icon else "")
-                + f'<small>{_e(label)}</small></span>'
+                f'<span class="tag-box" title="{_e(label)}"{style}>{_tag_icon_svg(icon, tag_id)}</span>'
             )
         day_tags_html = "".join(day_tag_items)
         tags_text = " ".join(day.get("tag_ids", []))
@@ -242,27 +261,45 @@ def render_dashboard(context: dict[str, Any]) -> str:
             else:
                 weather_detail = f'<div class="weather-detail" id="weather-detail-{day_id}" data-weather-detail="{day_id}" hidden></div>'
         day_hotel = (
-            f'<span class="day-hotel"><strong>{_e(accommodation.get("name", ""))}</strong>'
-            + (f'<small>{_e(stay_status.replace("_", " ").title())}</small>' if stay_status else "")
-            + '</span>'
-            if accommodation.get("name") else ""
+            '<div class="day-hotel">'
+            + (f'<span class="hotel-name">{_e(accommodation.get("name", ""))}</span>' if accommodation.get("name") else "")
+            + (f'<small class="hotel-status">{_e(stay_status.replace("_", " ").title())}</small>' if stay_status else "")
+            + (f'<div class="day-hotel-row"><div class="day-hotel-icons">{day_tags_html}</div></div>' if day_tags_html else "")
+            + '</div>'
         )
         subtitle = f'<span class="day-subtitle">{_e(day.get("subtitle"))}</span>' if day.get("subtitle") else ""
+        day_tasks = [
+            task for task in tasks
+            if task.get("day_id") == day.get("id") or day.get("id") in task.get("day_ids", [])
+        ]
+        day_tasks_html = "".join(
+            f'<label class="day-task-item"><input type="checkbox" data-task-id="{_e(task.get("id"))}" data-default-done="{str(task.get("status", "open") == "done").lower()}">'
+            f'<span class="task-text">{_e(task.get("text", ""))}</span></label>'
+            for task in day_tasks
+        )
+        day_box_class = "day-num-box weekend" if weekday_label in {"Sat", "Sun"} else "day-num-box"
+        day_notes_html = f'<div class="notes-content">{notes}</div>' if notes else ""
+        day_stops_html = f'<div class="poi-list">{stops}</div>' if stops else '<p class="empty-detail">No places listed.</p>'
+        day_timeline_html = f'<div class="timeline">{timeline}</div>' if timeline else '<p class="empty-detail">No schedule entries.</p>'
         day_cards.append(
             f'<article id="day-{day_id}" class="day-card" data-phase="{_e(day.get("phase_id", ""))}" data-search="{_e(day_search)}" data-tags="{_e(tags_text)}">'
-            f'<button class="day-toggle" aria-expanded="false" aria-controls="details-{day_id}">'
-            f'<span class="day-num-box"><span class="day-n">{_e(day_date_label)}</span><span class="day-dow">{_e(weekday_label)}</span></span>'
-            f'<span class="day-info"><h3>{_e(location.get("name") or day.get("title", "Untitled day"))}{weather_inline}</h3>'
-            f'<p>{_e(day.get("title", "Untitled day"))}{(" – " + _e(day.get("subtitle"))) if day.get("subtitle") else ""}</p></span>'
-            + (f'<span class="day-tags">{day_tags_html}</span>' if day_tags_html else "")
+            f'<div class="day-head day-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="details-{day_id}">'
+            f'<div class="{day_box_class}"><span class="day-n">{_e(day_date_label)}</span><span class="day-dow">{_e(weekday_label)}</span></div>'
+            f'<div class="day-info"><h3>{_e(location.get("name") or day.get("title", "Untitled day"))}{weather_inline}</h3>'
+            f'<p>{_e(day.get("title", "Untitled day"))}</p></div>'
             + day_hotel
-            + '<span class="expand-icon" aria-hidden="true">⌄</span></button>'
-            + f'<div id="details-{day_id}" class="day-details" hidden>'
+            + '<span class="expand-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div>'
+            + f'<div id="details-{day_id}" class="day-body"><div class="day-body-inner">'
+            + (f'<div class="mobile-tags">{day_tags_html}</div>' if day_tags_html else "")
             + weather_detail
-            + '<section class="detail-section day-timeline"><h3>Schedule</h3><ul class="timeline">' + (timeline or '<li class="timeline-empty">No schedule entries.</li>') + '</ul></section>'
-            + f'<section class="detail-section day-notes"><h3>Places & notes</h3><ul class="poi-list">{stops}{notes}</ul></section>'
-            + (f'<p class="stay">{_e(stay_status.replace("_", " ").title())}</p>' if stay_status else "")
-            + '</div></article>'
+            + '<div class="detail-grid">'
+            + f'<section class="detail-section"><div class="detail-title">Schedule</div>{day_timeline_html}</section>'
+            + f'<section class="detail-section"><div class="detail-title">Places</div>{day_stops_html}</section>'
+            + '</div>'
+            + (f'<section class="detail-section notes-section"><div class="detail-title">Notes</div>{day_notes_html}</section>' if notes else "")
+            + (f'<section class="detail-section"><div class="detail-title">Accommodation</div><div class="hotel-card"><div><div class="name">{_e(accommodation.get("name", ""))}</div><div class="meta">{_e(stay_status.replace("_", " ").title())}</div></div></div></section>' if accommodation.get("name") else "")
+            + (f'<section class="detail-section"><div class="detail-title">Tasks</div><div class="day-tasks">{day_tasks_html}</div></section>' if day_tasks_html else "")
+            + '</div></div></article>'
         )
 
     days_by_date: dict[date, dict[str, Any]] = {}
