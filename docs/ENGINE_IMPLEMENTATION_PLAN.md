@@ -410,3 +410,32 @@ Current validation status at this checkpoint:
 - Chromium integration suite: passed in CI run #128 (`49147261781`) after scoping duplicate calendar/task controls to their intended dialog surfaces. The workflow also completed the staging smoke test and schema JSON check.
 - Screenshot review of the passing run confirms the phase strip now has a dark card surface and the mobile countdown wraps instead of overflowing. However, the candidate still has major visual/feature gaps against Japan 2026, including overall header composition, phase navigation density, calendar/sidebar treatment and richer day-card metadata. No visual parity claim is made.
 - iOS Safari, all reference breakpoints, guide visual parity and release approval remain pending.
+
+
+### Seoul legacy migration adapter and real-candidate browser checkpoint — 2026-12-13
+
+Implemented:
+- Added `tools/migrate_legacy_trip.py`, a read-only adapter from the existing legacy `trip.json` shape to Master Trip Schema 1.0.
+- The adapter maps chapters to phases/guide regions; days, schedule entries, places, notes, tasks, stays, accommodations, contacts, transport segments, links and editorial features to canonical records.
+- Original free-form schedule labels and transport date/time descriptions are preserved. No exact transport datetimes, operator details or booking confirmations are invented.
+- Legacy day links remain actual link records related to their day rather than being flattened into plain notes.
+- Legacy completed-task markers and string/object day-task forms are preserved as canonical status records.
+- A migration report lists record counts, source checksum, warnings and unmapped top-level fields.
+- The adapter writes only to an explicit output path and never modifies the legacy source.
+
+Validation:
+- CI run #138 (`49150998749`) passed the migration step, canonical schema/semantic validation and a complete staging build.
+- The expanded Chromium suite built the actual nine-day Seoul candidate alongside the small canonical fixture. All six browser integration tests passed, including candidate day-card count, four phase labels, mobile layout at 390 px and A4 PDF generation.
+- The candidate A4 PDF was verified as an 11-page A4 document.
+- The mobile overflow test initially found the mobile search input extending to 464 px on a 390 px viewport. The diagnostic identified `#searchHeader.mobile-search`; the CSS now constrains its wrapper/input to the viewport. The 390 px regression test then passed.
+- The desktop and mobile candidate screenshots and guide PDF were visually inspected. The migrated dashboard is usable as a candidate, but it is not visually equivalent to Japan 2026; several reference modules and detailed card treatments remain incomplete.
+- The guide cover currently receives the Korean local title `서울` from the migration mapping; its specific regression assertion and CI artifact publishing are pending the next run.
+
+Important migration caveats:
+- The source file itself labels this content a sample itinerary.
+- The accommodation is explicitly fictional in the source; canonical booking status remains unknown.
+- The source transport entries contain descriptive text, not exact service times.
+- Coordinates are carried over, not independently verified.
+- The Seoul candidate remains in temporary CI staging. Existing published `docs/` outputs and legacy `trip.json` have not been replaced.
+
+Release status: the migration adapter and candidate build are implemented; candidate review and release approval are not complete. Japan-reference dashboard parity, guide typography/pagination parity, full responsive breakpoint coverage, iOS Safari PWA validation and explicit approval to switch published outputs remain open.
