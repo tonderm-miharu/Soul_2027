@@ -573,6 +573,15 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 /* Match the reference composition: progress strip above the header in one sticky shell. */
 .sticky-header {{ position: sticky; top: 0; z-index: 100; }}
 .sticky-header > header {{ position: relative; top: auto; z-index: auto; }}
+@media (min-width:601px) and (max-width:900px) {{
+  .header-top {{ display:grid !important; grid-template-columns:minmax(0,1fr) minmax(180px, 280px); grid-template-areas:"brand countdown" "clocks search"; align-items:center; gap:8px 14px; }}
+  .logo {{ grid-area:brand; }}
+  .tz-mobile {{ display:flex !important; grid-area:clocks; align-items:center; gap:18px; width:auto; }}
+  .tz-mobile .tz-time {{ font-size:23px; }}
+  .mobile-search-wrapper {{ display:flex !important; grid-area:search; width:100%; max-width:280px; min-width:0; justify-self:end; margin:0; }}
+  .mobile-search {{ width:100% !important; min-width:0 !important; }}
+  .countdown {{ grid-area:countdown; justify-self:end; width:auto; margin:0; }}
+}}
 @media (min-width: 901px) {{
   .search-wrapper {{ display: flex; flex: 0 0 140px !important; width: 140px !important; max-width: 140px !important; min-width: 140px !important; }}
   .nav-search {{ display: block; flex: 0 0 140px !important; width: 140px !important; max-width: 140px !important; min-width: 140px !important; box-sizing: border-box !important; }}
