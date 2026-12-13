@@ -221,6 +221,11 @@ def render_dashboard(context: dict[str, Any]) -> str:
         day_number = int(day.get("number", 0))
         day_id = _e(day.get("id"))
         stay_status = stay.get("booking_status", "")
+        stay_price = stay.get("price") if isinstance(stay.get("price"), dict) else {}
+        stay_price_label = stay_price.get("display_override", "")
+        if not stay_price_label and stay_price.get("amount") is not None and stay_price.get("currency"):
+            stay_price_label = f'{stay_price["amount"]:g} {stay_price["currency"]}'
+        stay_meal_plan = str(stay.get("meal_plan", "") or "")
         try:
             day_date = date.fromisoformat(day.get("date", ""))
             day_date_label = day_date.strftime("%d.%m")
@@ -268,6 +273,8 @@ def render_dashboard(context: dict[str, Any]) -> str:
         day_hotel = (
             '<div class="day-hotel">'
             + (f'<span class="hotel-name">{_e(accommodation.get("name", ""))}</span>' if accommodation.get("name") else "")
+            + (f'<small class="hotel-price">{_e(stay_price_label)}</small>' if stay_price_label else "")
+            + (f'<small class="hotel-meal">{_e(stay_meal_plan)}</small>' if stay_meal_plan else "")
             + (f'<small class="hotel-status">{_e(stay_status.replace("_", " ").title())}</small>' if stay_status else "")
             + (f'<div class="day-hotel-row"><div class="day-hotel-icons">{day_tags_html}</div></div>' if day_tags_html else "")
             + '</div>'
@@ -567,6 +574,8 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 .news-item a:hover {{ color: var(--accent); }}
 .news-item small,.news-item p {{ color: var(--muted); font-size: 10px; line-height: 1.4; margin: 0; }}
 .news-offline {{ color: var(--muted); font-size: 11px; line-height: 1.5; }}
+.hotel-price {{ color: #34d399 !important; font-size: 10px !important; font-weight: 700; }}
+.hotel-meal {{ color: var(--text-muted) !important; font-size: 9px !important; }}
 .progress-strip {{ background: #0a0a0a; padding: 6px 12px 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
 .progress-strip::-webkit-scrollbar {{ display: none; }}
 .progress-phases {{ display: flex !important; align-items: flex-end; justify-content: flex-start; gap: 5px; width: max-content; min-width: 100%; }}
