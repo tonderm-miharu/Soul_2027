@@ -683,3 +683,7 @@ Remaining parity/release work:
 ### Timeline screenshot synchronization — 2026-12-13
 - CI #49165645645 passed, but visual inspection of artifact 16698101171 showed no visible expanded timeline in the captured screenshot. Strengthened the browser test to wait for the CSS expansion transition (day body > 40px, opacity 1) and assert the actual first event text before screenshot capture.
 - Test commit `9a918f9da5b10518d6b5c71a424c8a775ef4d9cf`; CI #49166129009 pending. Visual parity remains unverified.
+
+
+### Timeline regression assertion correction — 2026-12-13
+- Chromium run #49166129009 failed on an incorrect hard-coded event title only. Canonical fixture title is `Arrive and check in`; browser test now expects that exact value. Corrected test commit `283f96e42016876591c485d613207ecd35bf7cd1`; rerun pending.
