@@ -52,13 +52,15 @@ def _render_stop(stop: dict[str, Any]) -> str:
     map_href = _map_url(location)
     reference_href = _safe_http_url(stop.get("url"))
     metadata = " · ".join(part for part in (category, status.replace("_", " ").title() if status else "") if part)
+    notes = [value for value in (stop.get("note"), location.get("description")) if value]
     actions = (f'<a href="{_e(reference_href)}" target="_blank" rel="noopener noreferrer" class="poi-detail-link">Details ↗</a>' if reference_href else "")
     return (
-        f'<a class="poi-link" href="{_e(map_href)}" target="_blank" rel="noopener noreferrer" title="Open { _e(name) } in map">'
-        f'<span class="poi-icon" aria-hidden="true">⌖</span><span>{_e(name)}</span>'
-        + (f'<small>{_e(metadata)}</small>' if metadata else "")
-        + '</a>'
-        + actions
+        '<div class="poi-entry">'
+        f'<a class="poi-link" href="{_e(map_href)}" target="_blank" rel="noopener noreferrer" title="Open {_e(name)} in map">'
+        f'<span class="poi-icon" aria-hidden="true">⌖</span><span>{_e(name)}</span><small>Map ↗</small></a>'
+        + (f'<small class="poi-meta">{_e(metadata)}</small>' if metadata else "")
+        + "".join(f'<small class="poi-note">{_e(note)}</small>' for note in notes)
+        + actions + '</div>'
     )
 
 
@@ -78,6 +80,9 @@ def _render_note(note: Any) -> str:
 
 
 def _tag_icon_svg(icon: Any, tag_id: str = "") -> str:
+    raw_icon = str(icon or "")
+    if raw_icon and any(ord(char) > 127 for char in raw_icon):
+        return f'<span class="tag-emoji" aria-hidden="true">{_e(raw_icon)}</span>'
     key = str(icon or tag_id).casefold().replace("_", "-")
     if any(word in key for word in ("bike", "cycle")):
         path = '<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h-3l-3 6h6l-3-6M5.5 17.5L9 12l3 5.5h6.5l-4-7"/>'
