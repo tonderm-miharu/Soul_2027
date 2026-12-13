@@ -377,12 +377,26 @@ def render_dashboard(context: dict[str, Any]) -> str:
         f'{_tag_icon_svg(tag.get("icon", ""), str(tag.get("id", "")))}<span class="filter-text">{_e(tag.get("label", tag.get("id")))}</span></button>'
         for tag in tags if isinstance(tag, dict)
     )
-    phase_strip = "".join(
-        f'<button class="progress-phase" data-phase="{_e(phase.get("id"))}" data-phase-target="{_e(phase.get("id"))}" style="--phase-color:{_e(phase.get("color", accent))}">'
-        f'<span class="phase-label">{_e(phase.get("label", phase.get("id", "")))}</span>'
-        f'<span class="phase-days">{len(phase.get("days", []))} days</span></button>'
-        for phase in phases
-    )
+    phase_groups = []
+    for phase_index, phase in enumerate(phases):
+        phase_days = []
+        for day in phase.get("days", []):
+            day_id = str(day.get("id", ""))
+            day_date = str(day.get("date", ""))
+            day_number = day.get("number", "")
+            day_title = str(day.get("title", ""))
+            phase_days.append(
+                f'<button type="button" class="day-block" data-day-target="{_e(day_id)}" '
+                f'data-day-date="{_e(day_date)}" title="{_e(day_date + " · " + day_title)}">'
+                f'{_e(day_number)}</button>'
+            )
+        phase_groups.append(
+            ( '<div class="phase-separator" aria-hidden="true"></div>' if phase_index else "" )
+            + f'<div class="progress-phase" data-phase="{_e(phase.get("id"))}" style="--phase-color:{_e(phase.get("color", accent))}">'
+            + f'<span class="phase-label">{_e(phase.get("label", phase.get("id", "")))}</span>'
+            + f'<div class="phase-days">{"".join(phase_days)}</div></div>'
+        )
+    phase_strip = f'<div class="progress-phases">{"".join(phase_groups)}</div>'
     clock_items = "".join(
         f'<div class="tz-block" data-timezone="{_e(clock.get("time_zone", ""))}">'
         f'<span class="tz-label">{_e(clock.get("label", "Time"))}</span><span class="tz-time">--:--</span></div>'
@@ -553,7 +567,30 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 .news-item a:hover {{ color: var(--accent); }}
 .news-item small,.news-item p {{ color: var(--muted); font-size: 10px; line-height: 1.4; margin: 0; }}
 .news-offline {{ color: var(--muted); font-size: 11px; line-height: 1.5; }}
-.progress-strip {{ background: #0a0a0a; }}
+.progress-strip {{ background: #0a0a0a; padding: 6px 12px 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+.progress-strip::-webkit-scrollbar {{ display: none; }}
+.progress-phases {{ display: flex !important; align-items: flex-end; justify-content: flex-start; gap: 5px; width: max-content; min-width: 100%; }}
+.progress-phase {{ display: flex !important; flex-direction: column; flex: 1 0 auto; min-width: 42px; gap: 2px; }}
+.progress-phase .phase-label {{ display: block !important; color: var(--phase-color, var(--accent)) !important; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; line-height: 1.2; white-space: nowrap; }}
+.progress-phase .phase-days {{ display: flex !important; gap: 2px; flex: 1; }}
+.progress-phase .day-block {{ appearance: none; -webkit-appearance: none; display: flex; flex: 1 1 14px; align-items: center; justify-content: center; min-width: 14px; height: 22px; padding: 0 2px; border: 0; border-radius: 3px; background: var(--border); color: var(--text-muted); font: 600 9px Inter, system-ui, sans-serif; cursor: pointer; }}
+.progress-phase .day-block.complete {{ background: var(--phase-color, var(--accent)); color: #fff; }}
+.progress-phase .day-block.current {{ background: var(--accent); color: #fff; box-shadow: 0 0 6px var(--accent); }}
+.progress-phase .day-block:hover {{ filter: brightness(1.2); transform: translateY(-1px); }}
+.phase-separator {{ width: 4px; flex: 0 0 4px; }}
+@media (min-width: 901px) {{
+  .progress-strip {{ padding: 7px 20px 10px; }}
+  .progress-phases {{ width: 100%; }}
+  .progress-phase {{ min-width: 0; flex: 1 1 0; }}
+  .progress-phase .day-block {{ height: 22px; min-width: 10px; font-size: 10px; }}
+  .phase-separator {{ width: 8px; flex-basis: 8px; }}
+}}
+@media (max-width: 900px) {{
+  .progress-phases {{ min-width: max-content; width: max-content; }}
+  .progress-phase {{ flex: 0 0 auto; min-width: 42px; }}
+  .progress-phase .day-block {{ flex: 0 0 14px; width: 14px; min-width: 14px; height: 14px; font-size: 8px; }}
+  .progress-strip {{ margin-bottom: 12px; }}
+}}
 .progress-phases {{ display: flex !important; align-items: stretch; justify-content: center; gap: 5px; min-width: max-content; width: 100%; }}
 .progress-phases > .progress-phase {{ display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; flex: 1 1 0; width: auto; min-width: 90px; min-height: 38px; font-size: 10px !important; line-height: 1.25; white-space: normal; }}
 .progress-phases > .progress-phase > .phase-label,
