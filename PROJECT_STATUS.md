@@ -196,3 +196,14 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 2. Review sidebar/calendar selected/today states and mobile behavior.
 3. Update the parity audit with this evidence, then continue P1 timeline/weather/POI/task visual treatment.
 4. Keep Pages deployment health separate from the green app validation pipeline; investigate after a stable batch of changes.
+
+
+## Mobile header refinement — in progress (2026-12-13)
+
+- Continued P0 header parity work after inspecting the original Japan reference CSS and candidate header markup.
+- Changed the compact-screen header layout (max-width 600 px) from a tall vertical stack to a two-row grid: brand + search in row one; configured timezone clocks + countdown in row two; filter/action navigation remains below.
+- Added Chromium geometry assertions requiring brand/search to align on the first row and timezone clocks/countdown to align on the second row.
+- Renderer commit: `49b770334acedfff48ae4e336c5b57bd03ebdc30`.
+- Test commit / current main HEAD at checkpoint: `3f87128fd21661b241d775e5b3d4e3bc18485228`.
+- Validation workflow [#49159578727](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49159578727) was still in progress at the time of this checkpoint, currently on `Install Chromium for browser integration tests`. The new layout has **not** yet been CI-verified or visually inspected. Do not mark it complete until both checks are done.
+- Next: wait for #49159578727; if green, download and inspect `seoul-dashboard-mobile.png` and desktop/tablet artifacts. If the alignment assertion fails, inspect actual bounding boxes and adjust the grid rather than weakening the test.
