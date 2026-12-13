@@ -93,9 +93,13 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         self.page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller", timeout=10000)
         self.page.reload(wait_until="networkidle")
+        self.page.evaluate("() => document.fonts.ready")
+        self.assertTrue(self.page.evaluate("() => document.fonts.check('16px Inter')"))
         self.context.set_offline(True)
         self.page.reload(wait_until="domcontentloaded")
         self.assertIn("Sample trip", self.page.locator("h1").inner_text())
+        self.page.evaluate("() => document.fonts.ready")
+        self.assertTrue(self.page.evaluate("() => document.fonts.check('16px Inter')"))
         self.context.set_offline(False)
 
 if __name__ == "__main__":
