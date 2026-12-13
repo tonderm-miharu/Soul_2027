@@ -109,12 +109,18 @@ class BrowserIntegrationTests(unittest.TestCase):
         day_body = first_day.locator(".day-body")
         self.page.wait_for_function("""() => {
           const body = document.querySelector("#day-day-01 .day-body");
-          return !!body && body.getBoundingClientRect().height > 40 &&
+          const inner = body?.querySelector(".day-body-inner");
+          if (!body || !inner) return false;
+          const bodyHeight = body.getBoundingClientRect().height;
+          const innerHeight = inner.getBoundingClientRect().height;
+          return bodyHeight > 120 && innerHeight > 80 &&
+            inner.scrollHeight <= inner.clientHeight + 1 &&
             getComputedStyle(body).opacity === "1";
-        }""")
+        }""", timeout=10000)
         timeline = first_day.locator(".timeline")
         self.assertTrue(day_body.is_visible())
-        self.assertGreater(day_body.evaluate("(el) => el.getBoundingClientRect().height"), 40)
+        self.assertGreater(day_body.evaluate("(el) => el.getBoundingClientRect().height"), 120)
+        self.assertLessEqual(day_body.locator(".day-body-inner").evaluate("(el) => el.scrollHeight - el.clientHeight"), 1)
         self.assertTrue(timeline.is_visible())
         self.assertEqual(timeline.locator(".tl-item").count(), 1)
         self.assertTrue(timeline.locator(".tl-dot.default").is_visible())
