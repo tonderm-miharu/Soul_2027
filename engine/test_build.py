@@ -23,6 +23,8 @@ class StagingBuildTests(unittest.TestCase):
             self.assertIn("guide.html", manifest["outputs"])
             self.assertIn("assets/fonts/inter.woff2", manifest["outputs"])
             self.assertIn("assets/fonts/oxanium.woff2", manifest["outputs"])
+            self.assertIn("assets/fonts/PlayfairDisplay[wght].ttf", manifest["outputs"])
+            self.assertIn("assets/fonts/JetBrainsMono[wght].ttf", manifest["outputs"])
             self.assertEqual(len(manifest["asset_sha256"]["assets/fonts/inter.woff2"]), 64)
             self.assertTrue((output / "itinerary.html").is_file())
             self.assertTrue((output / "guide.html").is_file())
