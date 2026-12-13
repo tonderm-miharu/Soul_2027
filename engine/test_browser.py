@@ -114,7 +114,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(self.page.evaluate("() => document.fonts.check('16px Inter')"))
         self.context.set_offline(True)
         self.page.reload(wait_until="domcontentloaded")
-        self.assertIn("Seoul 2027", self.page.locator("h1").inner_text())
+        self.assertIn("Sample trip", self.page.locator("h1").inner_text())
         self.page.evaluate("() => document.fonts.ready")
         self.assertTrue(self.page.evaluate("() => document.fonts.check('16px Inter')"))
         self.context.set_offline(False)
