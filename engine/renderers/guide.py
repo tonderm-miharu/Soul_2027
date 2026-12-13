@@ -57,6 +57,7 @@ def render_guide(context: dict[str, Any]) -> str:
             notes = "".join(
                 f'<li>{_e(n.get("text", n.get("content", "")) if isinstance(n, dict) else n)}</li>'
                 for n in day.get("notes", [])
+                if not isinstance(n, dict) or n.get("visibility", "both") in {"guide", "both"}
             )
             cards.append(
                 f'<article class="day"><div class="day-no">{int(day.get("number", 0)):02d}</div>'
