@@ -249,15 +249,20 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
             "imported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "legacy_fields": {"source_top_level_keys": sorted(source)},
             "transformations": [
-                "Chapters became phases and guide regions.",
-                "Chapter days became canonical days.",
-                "Schedule entries became timeline entries; original time labels were preserved verbatim.",
-                "Places became stop records and normalized location entities.",
-                "Hotel strings/details became accommodation and stay records; booking confirmation was not inferred.",
-                "Tasks, contacts, transport records, links and editorial features were mapped to canonical collections.",
-                "Work schedule entries were retained in timeline and home-office fields only where an explicit time range existed.",
+                {"entity_type": "phase", "description": "Legacy chapters became canonical phases and guide regions."},
+                {"entity_type": "day", "description": "Chapter days became canonical day records."},
+                {"entity_type": "timeline", "description": "Schedule entries became timeline entries; original time labels were preserved verbatim."},
+                {"entity_type": "location", "description": "Places became stop records and normalized location entities."},
+                {"entity_type": "stay", "description": "Hotel strings/details became accommodation and stay records; booking confirmation was not inferred."},
+                {"entity_type": "task", "description": "Tasks, contacts, transport records, links and editorial features were mapped to canonical collections."},
+                {"entity_type": "home_office", "description": "Work schedule entries were retained in timeline and home-office fields only where an explicit time range existed."},
             ],
-            "warnings": warnings,
+            "warnings": [
+                {"code": "sample_source", "message": warnings[0], "severity": "warning"},
+                {"code": "fictional_accommodation", "message": warnings[1], "severity": "warning"},
+                {"code": "incomplete_transport_timestamps", "message": warnings[2], "severity": "warning"},
+                {"code": "unverified_coordinates", "message": warnings[3], "severity": "warning"},
+            ],
         },
     }
     report = {
