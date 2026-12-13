@@ -144,6 +144,7 @@ class BrowserIntegrationTests(unittest.TestCase):
             msg=json.dumps(overflow, ensure_ascii=False),
         )
         self.page.goto(self.base_url + "/seoul/guide.html", wait_until="networkidle")
+        self.assertEqual(self.page.locator(".cover-kanji").inner_text(), "서울")
         pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(pdf.startswith(b"%PDF"))
         self.assertGreater(pdf.count(b"/Type /Page"), 5)
