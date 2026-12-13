@@ -562,7 +562,8 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .header-top {{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }}
   .logo {{ flex: 0 1 auto; min-width: 0; }}
   .logo h1 {{ font-size: 14px; letter-spacing: 2px; }}
-  .mobile-search-wrapper {{ flex: 1 1 130px; max-width: none; min-width: 100px; margin: 0; }}
+  .mobile-search-wrapper {{ display: flex; flex: 0 1 180px; width: auto; max-width: min(180px, calc(100vw - 150px)); min-width: 0; margin: 0; }}
+  .mobile-search {{ width: 100%; min-width: 0; box-sizing: border-box; }}
   .countdown {{ flex: 1 0 100%; min-width: 0; margin: 0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
   .header-nav {{ min-width: 0; overflow-x: auto; }}
   .progress-strip {{ margin-bottom: 12px; }}
