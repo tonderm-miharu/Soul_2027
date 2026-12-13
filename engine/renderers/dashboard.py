@@ -277,7 +277,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
                 weather_detail = f'<div class="weather-detail" id="weather-detail-{day_id}" data-weather-detail="{day_id}" hidden></div>'
         day_hotel = (
             '<div class="day-hotel">'
-            + (f'<span class="hotel-name">{_e(accommodation.get("name", ""))}</span>' if accommodation.get("name") else "")
+            + (f'<span class="hotel-name" title="{_e(accommodation.get("name", ""))}">{_e(accommodation.get("name", ""))}</span>' if accommodation.get("name") else "")
             + (f'<small class="hotel-price">{_e(stay_price_label)}</small>' if stay_price_label else "")
             + (f'<small class="hotel-meal">{_e(stay_meal_plan)}</small>' if stay_meal_plan else "")
             + (f'<small class="hotel-status">{_e(stay_status.replace("_", " ").title())}</small>' if stay_status else "")
@@ -591,6 +591,12 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 /* Carry each canonical phase color into its day marker, as in the reference dashboard. */
 .day-card .day-num-box {{ background:var(--day-phase-color,var(--hover)) !important; color:#fff !important; }}
 .day-card .day-num-box .day-dow {{ color:rgba(255,255,255,.82) !important; }}
+/* Keep the day-card columns aligned like the reference while preserving readable hotel metadata. */
+.day-card .day-head {{ display:grid !important; grid-template-columns:54px minmax(0,1fr) minmax(130px,170px) 28px; align-items:center; gap:12px; }}
+.day-card .day-hotel {{ min-width:0; max-width:170px; }}
+.day-card .hotel-name {{ display:block; max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
+.day-card .day-hotel-row {{ display:flex; align-items:center; justify-content:flex-end; gap:8px; }}
+.day-card .day-hotel-icons {{ display:flex; align-items:center; justify-content:flex-end; gap:6px; }}
 .news-item {{ padding: 8px 0; border-bottom: 1px solid var(--border); display: grid; gap: 4px; }}
 .news-item a,.news-item span {{ color: var(--text); font-size: 11px; font-weight: 600; text-decoration: none; }}
 .news-item a:hover {{ color: var(--accent); }}
