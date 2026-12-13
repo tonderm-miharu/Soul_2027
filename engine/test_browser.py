@@ -479,6 +479,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(self.page.locator("#contacts-dialog").evaluate("(el) => el.open"))
         self.page.keyboard.press("Escape")
         self.assertTrue(contacts_button.evaluate("(el) => document.activeElement === el"))
+        self.page.set_viewport_size({"width": 390, "height": 844})
         self.page.locator("#searchHeader").fill("DMZ")
         self.assertEqual(self.page.locator("#search").input_value(), "DMZ")
         self.page.locator("#searchHeader").fill("")
