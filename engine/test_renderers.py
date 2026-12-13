@@ -63,6 +63,10 @@ class RendererTests(unittest.TestCase):
 
         data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
         data["guide"]["toc"] = {"sections": [{"id": "toc-region", "label": "The valley", "page": 4, "target_id": "guide-arrival"}]}
+        data["guide"]["regions"] = [{
+            "id": "guide-arrival", "title": "Getting there", "day_ids": ["day-01"],
+            "color": "#f59e0b", "intro": "A sample regional introduction."
+        }]
         data["guide"]["features"] = [{
             "id": "feature-cycle", "category": "CYCLING", "title": "A cycling note",
             "lead": "Take the quiet road.", "blocks": [{"type": "callout", "title": "Tip", "text": "<safe>"}]
@@ -73,6 +77,7 @@ class RendererTests(unittest.TestCase):
         data["guide"]["back_cover"] = {"quote": "Keep exploring.", "attribution": "Guide"}
         rendered = render_guide(guide_context(build_model(data)))
         self.assertIn('href="#guide-arrival"', rendered)
+        self.assertIn('class="region-header guide-arrival" style="background:#f59e0b"', rendered)
         self.assertIn("A cycling note", rendered)
         self.assertIn("&lt;safe&gt;", rendered)
         self.assertIn("Getting around", rendered)
