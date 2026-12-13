@@ -439,3 +439,16 @@ Important migration caveats:
 - The Seoul candidate remains in temporary CI staging. Existing published `docs/` outputs and legacy `trip.json` have not been replaced.
 
 Release status: the migration adapter and candidate build are implemented; candidate review and release approval are not complete. Japan-reference dashboard parity, guide typography/pagination parity, full responsive breakpoint coverage, iOS Safari PWA validation and explicit approval to switch published outputs remain open.
+
+
+### Responsive breakpoint regression checkpoint — 2026-12-13
+
+- CI run #148 (`49152279404`) passed all responsive checks on the migrated nine-day Seoul candidate.
+- Tested viewport widths: 390, 400, 500, 600, 700, 768, 900, 901 and 1365 px. No document-level horizontal overflow remained at these widths.
+- Verified mobile menu open state, contact dialog launch, Escape close, and synchronization between the mobile and desktop search inputs.
+- The 400 px issue was caused by the mobile search/header row flex sizing. The header now uses a constrained one-column mobile layout.
+- The 901 px issue was caused by the desktop navigation and search field competing for width. The 901–1100 px header now wraps into compact rows; the desktop search field is explicitly constrained.
+- Candidate screenshots at 390 px, 768 px, 901 px and desktop width were generated. Visual review shows the Seoul candidate cards remain readable at 390 px and the phase navigation remains scrollable.
+- The mobile filter controls were found to contain empty-looking SVGs despite valid SVG paths. Explicit SVG stroke attributes and a direct icon regression assertion have now been added; these two final changes are awaiting CI verification.
+
+Responsive browser tests are not a substitute for Safari/iOS testing. Installability, home-screen behavior, safe-area handling and offline launch on iOS remain unverified.
