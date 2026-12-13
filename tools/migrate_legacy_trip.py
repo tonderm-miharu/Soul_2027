@@ -131,8 +131,9 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
         }
         if task.get("date"):
             item["due_date"] = task["date"]
-        if task.get("priority") in {"low", "medium", "high", "urgent"}:
-            item["priority"] = task["priority"]
+        priority = {"med": "medium"}.get(task.get("priority"), task.get("priority"))
+        if priority in {"low", "medium", "high", "urgent"}:
+            item["priority"] = priority
         tasks.append(item)
     for day in days_source:
         for i, task in enumerate(day.get("tasks", []), 1):
