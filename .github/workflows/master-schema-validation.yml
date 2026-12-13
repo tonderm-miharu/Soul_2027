@@ -13,6 +13,10 @@ on:
       - 'requirements-dev.txt'
       - '.github/workflows/master-schema-validation.yml'
   workflow_dispatch:
+concurrency:
+  group: master-schema-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:
