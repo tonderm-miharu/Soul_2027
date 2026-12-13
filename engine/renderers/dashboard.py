@@ -176,7 +176,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
             + day_hotel
             + '<span class="expand-icon" aria-hidden="true">＋</span></button>'
             + f'<div id="details-{day_id}" class="day-details" hidden>'
-            + f'<section class="detail-section day-timeline"><h3>Schedule</h3><ul class="timeline">{timeline or "<li class=\\"timeline-empty\\">No schedule entries.</li>"}</ul></section>'
+            + '<section class="detail-section day-timeline"><h3>Schedule</h3><ul class="timeline">' + (timeline or '<li class="timeline-empty">No schedule entries.</li>') + '</ul></section>'
             + f'<section class="detail-section day-notes"><h3>Places & notes</h3><ul class="poi-list">{stops}{notes}</ul></section>'
             + (f'<p class="stay">{_e(stay_status.replace("_", " ").title())}</p>' if stay_status else "")
             + '</div></article>'
