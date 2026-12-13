@@ -578,6 +578,25 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 }}
 .progress-phase .phase-label {{ display: block; color: var(--phase-color, var(--accent)); font-size: 10px; font-weight: 700; }}
 .progress-phase .phase-days {{ display: block; color: var(--text-muted); font-size: 10px; }}
+@media (min-width: 601px) and (max-width: 900px) {{
+  .header-inner {{ display: block; padding: 12px 18px; }}
+  .header-top {{
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand countdown" "search search";
+    align-items: center; gap: 8px 14px; width: 100%; min-width: 0;
+    margin-bottom: 8px;
+  }}
+  .logo {{ grid-area: brand; min-width: 0; }}
+  .tz-mobile {{ display: none; }}
+  .mobile-search-wrapper {{ grid-area: search; display: flex; width: 100%; max-width: 100%; min-width: 0; }}
+  .mobile-search {{ display: block; width: 100% !important; min-width: 0 !important; box-sizing: border-box; }}
+  .countdown {{ grid-area: countdown; display: block; width: auto; min-width: 0; max-width: 100%; justify-self: end; white-space: nowrap; }}
+  .header-nav {{ display: block; width: 100%; min-width: 0; }}
+  .filter-row, .filter-buttons {{ display: flex; flex-wrap: wrap; min-width: 0; }}
+  .nav-right {{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; min-width: 0; margin-top: 8px; }}
+  .view-row {{ display: flex; flex-wrap: wrap; min-width: 0; }}
+  .search-wrapper {{ display: none !important; }}
+}}
 @media (max-width: 600px) {{
   .header-inner {{ display: block; padding: 12px 14px; }}
   .header-top {{ display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 8px; margin-bottom: 8px; width: 100%; min-width: 0; }}
