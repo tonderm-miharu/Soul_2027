@@ -128,6 +128,9 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-desktop.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.assertEqual(self.page.locator(".filter-row .filter-btn:not(.action-btn) .tag-icon").count(), 5)
+        all_filter = self.page.locator('.filter-btn[data-filter="all"] .filter-text')
+        self.assertTrue(all_filter.is_visible())
+        self.assertEqual(all_filter.inner_text(), "All")
         self.assertTrue(all(
             item["has_path"] and item["stroke"] and item["width"] > 0
             for item in self.page.locator(".filter-row .filter-btn:not(.action-btn) .tag-icon").evaluate_all(
