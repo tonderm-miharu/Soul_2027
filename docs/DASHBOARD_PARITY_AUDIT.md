@@ -170,7 +170,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### Notes, tasks and overview — verified (2026-12-13)
 - CI #49168760877 passed. Artifact 16699366419 visually reviewed: note-kind icons and colors, day-task checked state, weather detail and full expansion render correctly.
 - Overview now uses a phase timeline with phase color bar, date range, day count and unique places, matching the reference's information hierarchy. Browser assertions cover phase count, phase label/date/places and phase-color consistency. Overview screenshot inspected.
-- Remaining P2: secondary dialog visual/focus review, news empty/error/cache states and A4 print page-break comparison. Live weather refresh still needs a mocked live API response test; seasonal fallback verified.
+- Remaining P2: secondary dialog visual/focus review, news empty/error/cache states and A4 print page-break comparison. Mocked live weather refresh is now verified in CI #49169077879.
 
 
 ## Latest visual/CI checkpoint — 2026-12-13

@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-13 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest repository HEAD at checkpoint:** `791d5a36b0de3cce20013fa008ce9725a85aa605` — adds a fully-expanded weather/notes/tasks screenshot wait. **Latest fully CI-verified application/test commit:** `791d5a36b0de3cce20013fa008ce9725a85aa605`; validation [#49168760877](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49168760877) passed all jobs, including schema/semantic validation, migration, renderer tests, Chromium, PDF and staging checks. Pages deployment [#49168759280](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49168759280) also succeeded. Visual artifact `16699366419` reviewed: overview phase timeline, note markers, task checked state and seasonal weather fallback.  
+**Latest repository HEAD at checkpoint:** `232f7a733d66f3162e5c4dcf3ae8829d906ba625` — records live-weather lifecycle verification and remaining P2 work. **Latest fully CI-verified application/test commit:** `2f6d234167265a10b50efc3e682c7ee936eeda5e`; validation [#49169077879](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169077879) passed all jobs, including mocked live-weather refresh. Pages deployment [#49169283593](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169283593) succeeded on current documentation HEAD. Artifact `16699770059` visually reviewed: live forecast values update inline, expanded detail and weather dialog.  
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
@@ -25,13 +25,13 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes older pending/next/latest statements in the historical notes below. Always verify current GitHub HEAD and Actions before relying on it.
 
-- **Current main HEAD:** `791d5a36b0de3cce20013fa008ce9725a85aa605` — `Wait for full weather, note and task panel expansion before screenshot`.
-- **Latest fully CI-verified code/test state:** same commit, CI [#49168760877](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49168760877), all jobs passed. This run validates the accumulated dashboard renderer/test work including note-kind SVG markers, per-day task checkbox interaction and checked appearance, weather seasonal fallback, POI map links, complete-month calendar, timeline expansion, overview phase timeline and responsive layout checks.
-- **Latest Pages build/deployment:** [#49168759280](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49168759280), success. This is a deployment workflow result, not approval to replace/publish the Seoul candidate as the live product.
-- **Visual review:** artifact [16699366419](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49168760877) downloaded and inspected. `seoul-trip-overview.png`: four phase entries show canonical colors, phase date ranges, day counts and unique locations; date range formatting is compact and readable. `weather-notes-tasks.png`: weather fallback is visible in the expanded day; warning/tip note icons and colors render correctly; task checkbox checked state and strike-through are visible. `seoul-expanded-poi-notes.png` and `seoul-expanded-timeline.png` remain in the artifact set for regression context. Screenshots were inspected at desktop size; this specific visual review does not establish iOS/Safari device parity.
+- **Current main HEAD:** `232f7a733d66f3162e5c4dcf3ae8829d906ba625` — documentation checkpoint; latest application/test commit is `2f6d234167265a10b50efc3e682c7ee936eeda5e`.
+- **Latest fully CI-verified code/test state:** CI [#49169077879](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169077879) passed all jobs. Includes the mocked live Open-Meteo response test verifying one request and synchronized values in inline weather, expanded detail and weather dialog, in addition to prior seasonal fallback, POI, timeline, overview, notes/tasks and responsive checks.
+- **Latest Pages build/deployment:** [#49169283593](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169283593), success. This is a deployment workflow result, not approval to replace/publish the Seoul candidate as the live product.
+- **Visual review:** artifact [16699770059](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49169077879) downloaded and inspected. `weather-live-forecast.png` confirms two mocked forecast cards and matching live ranges/conditions in the dialog and inline/expanded detail. Artifact `16699366419` separately confirms the overview phase timeline, note-kind markers, fully expanded content and checked task treatment. Desktop screenshot review only; not iOS/Safari device parity.
 - **Overview phase timeline:** renderer commits `c6afaafe3e47700a5de3129b87abc691929fcaeb` and `2f25f3047a77564e18c46076e7e3a717678a8e72`; browser assertions check phase count, label, compact date range, location list and equality of overview/progress phase color tokens. CI #49168760877 passed; screenshot visually reviewed.
 - **Notes/tasks:** renderer commit `85c997491b8f315802c4424f40a1c1b687a7bd82`; test fixture/interaction follow-ups included `99ce39f5e083ba5175b35b2ed3358c39fda132c1`, `3f8fe3c61404139ce2438c3282231f30f04ec30d`, `49b8c619ee138b4fb48132ce4088030ae804a65a`, and screenshot synchronization commit `791d5a36b0de3cce20013fa008ce9725a85aa605`. Initial CI failures were test-fixture problems (missing required note IDs, then replacing canonical tasks); these were corrected. The latest run passed and the resulting screenshot confirms the expanded panel and checked state. Do not claim persistence across reload: only the visible checkbox interaction/checked styling is covered here.
-- **Earlier run cancellations:** intermediate validation runs were cancelled by newer pushes; the latest concurrency-controlled run #49168760877 completed successfully. Treat cancelled runs as superseded, not as application failures.
+- **Earlier run cancellations:** intermediate validation runs were cancelled by newer pushes; the latest relevant application validation #49169077879 completed successfully. Treat cancelled runs as superseded, not as application failures.
 - **Project guardrails remain unchanged:** Master Schema 1.0 approved; Japan 2026 reference fixtures immutable; Seoul 2027 is a staging pilot/sample, not approved for publication; never overwrite published `docs/` or legacy `trip.json` without explicit owner approval.
 
 ## Next actions — continue in this order
@@ -44,12 +44,12 @@ Suggested prompt for a new conversation:
 
 ### P1 — day-card information hierarchy
 5. Continue timeline category density/markers and visual comparison.
-6. Review weather live-provider lifecycle and fallback/error states; seasonal fallback has been tested and visually reviewed, but real live-provider refresh reliability is not proven by this fixture.
+6. Weather seasonal fallback and mocked live-response integration are now automated-tested and visually reviewed. Real provider uptime/network reliability and stale/error-cache behavior remain unverified.
 7. Refine POI/map affordances and missing-coordinate behavior; coordinate-based safe links are tested, broader provider choice/visual parity remains open.
 8. Compare note/task spacing and hierarchy to the reference. Typed note icons and checkbox checked appearance are now automated-tested and visually reviewed; cross-reload persistence is not verified.
 
 ### P2 — secondary surfaces and guide
-9. Review overview/dialog styling, keyboard/focus behavior and news loading/empty/error/cache states. Overview phase content and color tokens are now tested and visually reviewed; dialog parity is not complete.
+9. Test news empty-feed, provider-error and stale-cache fallback states; the successful feed and fresh-cache path are already tested. Review dialog focus restoration, backdrop dismissal and keyboard traversal.
 10. Complete A4 guide comparison: licensed local CJK fonts, typography, page composition, TOC references, page breaks and print preview.
 11. Complete a broader accessibility audit.
 
