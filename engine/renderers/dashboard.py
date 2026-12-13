@@ -110,7 +110,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
                 time_label = f'{time_label}–{item.get("end_time")}' if time_label else item.get("end_time")
             status = item.get("status", "")
             timeline_rows.append(
-                f'<li class="timeline-item type-{kind}"><time>{_e(time_label)}</time>'
+                f'<li class="timeline-item type-{kind}"><time class="timeline-time">{_e(time_label)}</time>'
                 f'<div class="timeline-content"><strong>{_e(item.get("text", ""))}</strong>'
                 + (f'<small>{_e(item.get("description"))}</small>' if item.get("description") else "")
                 + (f'<span class="timeline-status">{_e(status.replace("_", " ").title())}</span>' if status else "")
