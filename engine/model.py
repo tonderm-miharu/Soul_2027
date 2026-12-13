@@ -82,6 +82,7 @@ def build_model(data: dict[str, Any]) -> dict[str, Any]:
         "resolved_transports": resolved_transports,
         "links": links,
         "weather": source.get("weather", {}),
+        "news": source.get("news", {}),
         "guide": source.get("guide", {}),
         "provenance": source.get("provenance", {}),
         "indexes": {
@@ -110,6 +111,7 @@ def dashboard_context(model: dict[str, Any]) -> dict[str, Any]:
         "transport_segments": model["resolved_transports"],
         "links": model["links"],
         "weather": model["weather"],
+        "news": model.get("news", {}),
     }
 
 
