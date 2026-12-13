@@ -79,3 +79,11 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Keep the Japan reference fixtures immutable.
 - Do not replace published `docs/` outputs or legacy `trip.json` during parity work.
 - Keep each visual/functional claim labelled as implemented, automated-tested, visually-reviewed, or device-verified.
+
+
+### Calendar selection state — 2026-12-13
+- Added synchronized selected-day styling to the sidebar calendar and full calendar dialog. Clicking any day target marks all matching date cells selected, sets `aria-current="location"`, closes the dialog when applicable, and expands/scrolls to the corresponding itinerary card.
+- Corrected the calendar weekday CSS selector from the unused `.calendar-weekday` to the actual generated `.calendar-header` class.
+- Added Chromium assertions for synchronized selected state and accessible current-location marker.
+- Renderer commit: `3a9d8c0` (see Git history for full SHA); browser test commit: `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190`.
+- CI and screenshot review are pending; do not mark the change verified until both complete.
