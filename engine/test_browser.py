@@ -129,9 +129,9 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.assertEqual(self.page.locator(".filter-row .filter-btn:not(.action-btn) .tag-icon").count(), 5)
         self.assertTrue(all(
-            item["has_path"] and item["stroke"]
+            item["has_path"] and item["stroke"] and item["width"] > 0
             for item in self.page.locator(".filter-row .filter-btn:not(.action-btn) .tag-icon").evaluate_all(
-                "(els) => els.map(el => ({has_path: !!el.querySelector('path, circle, rect'), stroke: el.getAttribute('stroke')}))"
+                "(els) => els.map(el => ({has_path: !!el.querySelector('path, circle, rect'), stroke: el.getAttribute('stroke'), width: el.getBoundingClientRect().width}))"
             )
         ))
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-mobile.png"), full_page=True)
