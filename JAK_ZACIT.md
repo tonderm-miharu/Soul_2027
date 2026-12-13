@@ -1,3 +1,5 @@
+> **Poznámka ke stavu projektu (13. 12. 2026):** Tento návod popisuje původní/legacy generátor (`build.py`, `trip.json`, `docs/`). Nový Master Trip Engine 1.0 je popsán v [README.md](README.md) a jeho průběh v [docs/ENGINE_IMPLEMENTATION_PLAN.md](docs/ENGINE_IMPLEMENTATION_PLAN.md). Dokud nebude migrovaný kandidát výslovně schválen, neměň podle tohoto legacy návodu publikovaný web ani nepřepisuj zdrojová data. Legacy postup je zde ponechán pro zachování stávajícího workflow.
+
 # Jak začít s novým itinerářem
 
 Hlavní výstup je **`docs/itinerar.html`**: tmavý interaktivní dashboard podle japonského itineráře, s rozbalovacími kartami dnů, kalendářem, hledáním, filtry a mobilním menu. Magazínový `pruvodce.html` je jen doplněk pro tisk, otevřeš ho tlačítkem **PDF**. Oba soubory se generují ze stejných dat, stačí **Python 3.10+** bez dalších balíčků. Rozhraní, výchozí texty a ukázka jsou anglicky. Pro anglickou verzi piš také vlastní názvy a popisy v `trip.json` anglicky — generátor je nepřekládá.
