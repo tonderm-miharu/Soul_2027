@@ -24,6 +24,11 @@ class RendererTests(unittest.TestCase):
         self.assertIn("Arrive in the valley", self.dashboard)
         self.assertIn("data-task-id", self.dashboard)
         self.assertIn("localStorage", self.dashboard)
+        self.assertIn("@font-face", self.dashboard)
+        self.assertIn("./assets/fonts/inter.woff2", self.dashboard)
+        self.assertIn("./assets/fonts/oxanium.woff2", self.dashboard)
+        self.assertIn("./assets/fonts/DSEG7Classic-Bold.woff2", self.dashboard)
+        self.assertNotIn("fonts.googleapis.com", self.dashboard)
 
     def test_guide_is_printable_a4_and_uses_same_trip_days(self):
         self.assertIn("@page{size:A4", self.guide)
@@ -31,6 +36,8 @@ class RendererTests(unittest.TestCase):
         self.assertIn("Journey Overview", self.guide)
         self.assertIn("overview-phase", self.guide)
         self.assertIn("Noto Serif JP", self.guide)
+        self.assertIn("./assets/fonts/inter.woff2", self.guide)
+        self.assertNotIn("fonts.googleapis.com", self.guide)
         self.assertIn(".overview-page{page-break-after:always;break-after:page", self.guide)
         self.assertIn(".overview-stats{display:grid;grid-template-columns:repeat(4", self.guide)
         self.assertIn(".overview-phase{display:grid", self.guide)
