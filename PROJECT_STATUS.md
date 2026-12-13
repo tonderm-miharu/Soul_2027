@@ -25,7 +25,7 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes any older "pending", "next", or "latest" status statements in the historical notes below. When entries conflict, use this section and verify GitHub Actions.
 
-- Latest application/test commit: `da98ed8f28159da370e6d07eba8e3496c06bcabd` (adds a generated weather fixture and Chromium regression for seasonal fallback in inline day-card weather, expanded detail and weather dialog). Timeline full-expansion wait remains in the same test suite and passed in CI #49166780319.
+- Latest application/test commit: `319bf458937cfea3b77e45e82ad71a35b518de87` (weather fallback browser regression plus POI map-link and day-note assertions in migrated Seoul). Timeline full-expansion wait passed in CI #49166780319.
 - Renderer change: `c673156fc169c28e16d5ae86d8161b5d379c9d69`.
 - Latest fully CI-verified application/test commit: `ba6356ca4dde3b6aa15afc0a03ba920e4f951a37`; full validation [#49166780319](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49166780319) passed, including semantic, migration, renderer, Chromium, PDF and staging checks. Artifact `16698118312` was inspected: expanded timeline now displays the schedule and places columns fully, without clipping. Timeline expansion/screenshot synchronization is automated-tested and visually reviewed at desktop; the mobile dashboard screenshot was also inspected.
 - Complete-month calendar implementation: renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser test commit `d154f13865951a899653bf2e81b0744ca4544a13`. Calendar now renders every date in each trip month, including muted, non-clickable dates outside the itinerary. Active trip days remain clickable and retain canonical phase-color markers and synchronized selected state. Test verifies June 2027 contains all 30 dates, including 21 inactive dates before the June 22 pilot start.
@@ -391,3 +391,9 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - New Chromium test checks that the fallback high temperature appears inline, expanded day detail shows the range and seasonal badge, and the weather dialog shows date/location, temperature range, description and Seasonal reference label.
 - Test commit `da98ed8f28159da370e6d07eba8e3496c06bcabd`; CI #49167089090 in progress. Do not mark weather verified until it passes and the artifact is inspected.
 - Weather remains disabled in the canonical master example by default; no live weather or fallback values are invented for the pilot.
+
+
+### Weather and POI browser coverage — pending CI (2026-12-13)
+- First weather fixture attempt failed before tests because the test used a non-existent `guide.regions[].id` value (`central-europe`). Semantic validation correctly rejected the fixture; no product defect. Updated the test fixture to use the canonical guide region ID `guide-arrival` and kept location coordinates explicit.
+- Added migrated Seoul POI assertions: three stops on the arrival day, first map link uses Google Maps search, opens a new tab with `noopener`, and the day note is present. No source trip data changed.
+- Latest test commit `319bf458937cfea3b77e45e82ad71a35b518de87`; CI #49167259570 in progress. Inspect failures before treating weather/POI as verified.
