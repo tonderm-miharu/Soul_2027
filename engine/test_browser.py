@@ -51,6 +51,13 @@ class BrowserIntegrationTests(unittest.TestCase):
         }
         weather_data["locations"][0]["region_id"] = "guide-arrival"
         weather_data["locations"][0]["coordinates"] = {"latitude": 47.0, "longitude": 14.0}
+        weather_data["days"][0]["timeline"] = [
+            {"id": "timeline-transport", "time_label": "08:00", "text": "Train to the city", "type": "transport"},
+            {"id": "timeline-food", "time_label": "09:00", "text": "Breakfast stop", "type": "food"},
+            {"id": "timeline-sight", "time_label": "10:00", "text": "Visit the palace", "type": "sight"},
+            {"id": "timeline-work", "time_label": "12:00", "text": "Remote work break", "type": "work"},
+            {"id": "timeline-default", "time_label": "13:00", "text": "Uncategorised activity", "type": "other"},
+        ]
         weather_data["days"][0]["notes"] = [
             {"id": "weather-warning", "kind": "warning", "text": "Check local conditions before setting out"},
             {"id": "weather-tip", "kind": "tip", "text": "Carry a light layer"},
@@ -261,6 +268,9 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(detail.is_visible())
         self.assertIn("9–18°C", detail.inner_text())
         self.assertIn("seasonal average", detail.inner_text())
+        timeline = first_day.locator(".timeline")
+        for kind in ("transport", "food", "sight", "work", "default"):
+            self.assertTrue(timeline.locator(f".tl-dot.{kind}").is_visible(), kind)
         notes = first_day.locator(".notes-content .note-item")
         self.assertEqual(notes.count(), 2)
         self.assertTrue(notes.nth(0).locator(".note-marker .text-icon-warning").is_visible())
