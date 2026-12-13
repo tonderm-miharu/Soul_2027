@@ -360,3 +360,26 @@ Automated renderer/model tests cover the added phase context and overview conten
 ### Dashboard calendar date handling hardening
 
 The current-day highlight now constructs its date key from the browser's local year, month and day components instead of relying on locale-specific output from `toLocaleDateString('en-CA')`. This avoids depending on the browser's locale formatting when comparing canonical ISO dates. Regression tests assert the explicit local-date construction.
+
+### Japan 2026 baseline fixtures and visual-comparison harness — 2026-12-13
+
+Reference provenance is now pinned in the repository:
+- `engine/tests/reference/japan2026/itinerar.html` is the dashboard source from `tonderm-miharu/japan2026`, commit `3173b220e079ddd99bee845bb7ec4570c0f1fde8`, blob `4dc3211ab2a03691b71fa966e3a019b2fbc55f5a`.
+- `engine/tests/reference/japan2026/japan-travel-guide.html` is the corresponding editorial guide snapshot. The exact source commit and provenance are recorded in the fixture README.
+- The fixtures are comparison-only. They are not copied into generated trip output and are not runtime dependencies. They must not be edited to make candidate tests pass.
+
+Browser CI has been extended to serve the pinned reference alongside the candidate and capture:
+- Japan reference dashboard at desktop and mobile viewport sizes.
+- Japan reference guide as an A4 PDF.
+- Existing candidate dashboard desktop/mobile screenshots and candidate A4 PDF remain separate artifacts.
+
+The new screenshot harness is intended for visual review and does not claim that candidate and reference are already equivalent. Its first run is pending at the time of this checkpoint.
+
+Current parity gaps confirmed by source inspection:
+- Dashboard: reference uses the sticky progress/header composition, compact category filters and action navigation, richer day header/date box, weather icon/temperature inline, weather detail, per-day tasks, news surface and responsive navigation. The current engine has a simpler header/quick-navigation composition, generic day cards and a separate weather panel; no news module or equivalent responsive navigation is implemented.
+- Dashboard interaction: current engine has canonical-data search/tag filtering, phase navigation, calendar, overview, tasks, hotels, transport, contacts, links, map links, clocks, countdown, weather and reversible print expansion. The reference's exact task/news/map-provider and mobile navigation behaviors still need a line-by-line inventory and implementation decision.
+- Guide: authored contents, features, rich blocks, regional chapters, hotel spotlights and reference sections are supported, but exact Japan typography, CJK font packaging, visual composition, page breaks and printed pagination remain unverified. Noto Serif JP is named as a preferred family but is not yet bundled locally; the guide currently falls back to system CJK serif fonts.
+- Responsive parity: the candidate has not yet been compared against the reference at the original 400/500/600/700/900/901 px breakpoints.
+- Offline/PWA: browser integration tests cover service-worker precache and offline reload in Chromium, but iOS Safari Add to Home Screen, update lifecycle, project cache isolation and offline font/image completeness are not yet release-approved.
+
+Quality rule: a green unit/CI run proves only the checks actually executed. Japan dashboard parity, guide parity and offline release readiness remain open until the visual artifacts have been reviewed and the relevant browser checks have passed.
