@@ -274,3 +274,13 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Corrected the test to select the first card that actually contains a hotel name, while retaining the grid and width assertions against the first card. The test verifies that at least one hotel-bearing card exists before checking its title attribute.
 - Test correction commit: `f1b5ec3f3ea063ee8feaef45ab69a635e87cc58d`.
 - New validation must pass before the day-card refinement is marked verified. No production behavior was changed by this correction.
+
+
+## Calendar selection state — implementation submitted, verification pending (2026-12-13)
+
+- Added synchronized selected-day styling for the sidebar mini-calendar and full calendar dialog. Selecting a calendar day (or another day target) now marks all corresponding cells selected and sets `aria-current="location"`; the matching itinerary card is revealed, scrolled into view and expanded.
+- Fixed a selector mismatch: generated weekday headers use `.calendar-header`, while the stylesheet previously styled the unused `.calendar-weekday`.
+- Added Chromium regression assertions for selected state in both calendar instances and the accessible current-location marker.
+- Browser test commit: `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190`.
+- The day-card title test correction is in commit `f1b5ec3f3ea063ee8feaef45ab69a635e87cc58d`; validation [#49163905134](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49163905134) was in progress at the time of this update. The newer calendar commits will trigger another validation run.
+- Calendar change is not yet CI-verified or visually-reviewed. Next: verify current workflow, inspect desktop/mobile calendar states, then continue with P1 day-card details.
