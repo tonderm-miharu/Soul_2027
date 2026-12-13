@@ -134,3 +134,22 @@ Green CI does not prove pixel parity, accessibility completeness, live provider 
 ---
 
 **Maintenance rule:** Update this file before ending a substantial work session, after significant implementation/verification milestones and whenever next actions change. If interrupted mid-task, record the exact in-progress state and unverified assumptions rather than implying completion.
+
+
+## Continuity system installation — 2026-12-13
+
+The handoff system is now present in the repository:
+- `PROJECT_STATUS.md` — primary cross-session checkpoint.
+- `AGENTS.md` — agent instructions to read and maintain the checkpoint.
+- `README.md` — directs new sessions to the checkpoint.
+- `docs/ENGINE_IMPLEMENTATION_PLAN.md` — records why the checkpoint exists and the verified baseline.
+- `docs/DASHBOARD_PARITY_AUDIT.md` — corrected sticky-shell verification status and records the newer mobile-clock / All-filter automated checks.
+
+Documentation commits:
+- Status checkpoint: `b4fe7dc5a77fa2a48a25338ce022f8dbe23dd01c`
+- Agent instructions: `38ca0e08a4fd2ee1f99037894ec0a1cd5390fa57`
+- README entry point: `40c37dc4d212009b026e9680a9c96c2c69ccf96f`
+- Parity audit evidence update: `475de6ebaf154e22045cc77fc7d50df2081e91a9`
+- Implementation-plan handoff entry: `ff0e519aaffaa1d8b6936c5f951f8f509140081e`
+
+These were documentation-only commits. The last application/renderer validation baseline remains CI #49157990828 on application commit `9917d1774a3e8996d6e7638b9c39584487326a3e`. Documentation commits triggered GitHub Pages deployment runs; the latest deployment run was still pending at the time this note was written. No application behavior or published legacy output was intentionally changed by the handoff documentation.
