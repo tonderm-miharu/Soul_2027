@@ -739,7 +739,7 @@ if(newsCfg.enabled&&newsCfg.feed_url&&newsCfg.api_url){{
  const readCache=()=>{{try{{const c=JSON.parse(localStorage.getItem(cacheKey)||'null');return c&&Array.isArray(c.items)?c:null;}}catch(e){{return null;}}}};
  const loadNews=async()=>{{
   const cached=readCache();
-  if(cached&&Date.now()-cached.saved_at<cacheHours*3600000)renderNews(cached.items);
+  if(cached&&Date.now()-cached.saved_at<cacheHours*3600000){{renderNews(cached.items);return;}}
   try{{
    const url=new URL(newsCfg.api_url);url.searchParams.set('rss_url',newsCfg.feed_url);
    const response=await fetch(url.href,{{headers:{{'Accept':'application/json'}}}});
