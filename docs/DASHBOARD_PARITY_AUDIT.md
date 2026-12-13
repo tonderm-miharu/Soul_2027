@@ -113,3 +113,5 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### Timeline test fixture correction
 - First run #49165374886 failed because test expectations for June 2027 were applied to the master example's May 2027 fixture. Corrected the test to check May (31 total, 13 inactive dates) in the root fixture and June (30 total, 21 inactive dates) in the Seoul pilot fixture.
 - Test commit `9026863305d8345496f0beaa53e23fc7f4a9cf99`; corrected CI #49165520159 pending.
+
+- Follow-up: master example contains only two May dates (14–15), so the expected non-trip count is 29. The earlier 13-count correction was still inaccurate; corrected in test commit `d3737dcefa72bd2f977a5f0d532dfa797b014392`, CI #49165645645 pending.
