@@ -229,7 +229,7 @@ def render_guide(context: dict[str, Any]) -> str:
     toc_sections = "".join(
         f'<div class="toc-section"><h3>{_e(group)}</h3>'
         + "".join(
-            f'<div class="toc-item"><span>{_e(item.get("label", ""))}</span><span>{_e(item.get("page", ""))}</span></div>'
+            f'<div class="toc-item"><a href="#{_e(item.get("target_id", ""))}"><span>{_e(item.get("label", ""))}</span></a><span>{_e(item.get("page", ""))}</span></div>'
             for item in items
         )
         + '</div>'
