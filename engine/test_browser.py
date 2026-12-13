@@ -253,6 +253,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         task_checkbox.check()
         self.assertTrue(task_checkbox.is_checked())
         self.assertEqual(day_task.locator(".task-text").evaluate("(el) => getComputedStyle(el).textDecorationLine"), "line-through")
+        self.page.screenshot(path=str(self.artifacts / "weather-notes-tasks.png"), full_page=True)
         self.page.locator('.view-btn[data-open-dialog="weather-dialog"]').click()
         self.assertTrue(self.page.locator("#weather-dialog").evaluate("(el) => el.open"))
         card = self.page.locator("#weather-grid .weather-card").first
