@@ -40,7 +40,15 @@ def _map_url(location: dict[str, Any]) -> str:
     explicit = _safe_http_url(location.get("map_url"))
     if explicit:
         return explicit
-    query = location.get("map_query") or location.get("address") or location.get("name")
+    query = location.get("map_query") or location.get("address")
+    coordinates = location.get("coordinates") or {}
+    if not query and isinstance(coordinates, dict):
+        latitude = coordinates.get("latitude")
+        longitude = coordinates.get("longitude")
+        if isinstance(latitude, (int, float)) and isinstance(longitude, (int, float)):
+            query = f"{latitude},{longitude}"
+    if not query:
+        query = location.get("name")
     return "https://www.google.com/maps/search/?" + urlencode({"api": "1", "query": str(query)}) if query else ""
 
 
@@ -56,7 +64,7 @@ def _render_stop(stop: dict[str, Any]) -> str:
     actions = (f'<a href="{_e(reference_href)}" target="_blank" rel="noopener noreferrer" class="poi-detail-link">Details ↗</a>' if reference_href else "")
     return (
         '<div class="poi-entry">'
-        f'<a class="poi-link" href="{_e(map_href)}" target="_blank" rel="noopener noreferrer" title="Open {_e(name)} in map">'
+        f'<a class="poi-link" href="{_e(map_href)}" target="_blank" rel="noopener noreferrer" title="Open {_e(name)} in map" aria-label="Open {_e(name)} in map">'
         f'<span class="poi-icon" aria-hidden="true">⌖</span><span>{_e(name)}</span><small>Map ↗</small></a>'
         + (f'<small class="poi-meta">{_e(metadata)}</small>' if metadata else "")
         + "".join(f'<small class="poi-note">{_e(note)}</small>' for note in notes)
