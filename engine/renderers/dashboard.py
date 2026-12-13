@@ -570,6 +570,16 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .progress-strip {{ margin-bottom: 12px; }}
   main {{ margin-top: 12px; }}
 }}
+@media (min-width: 901px) and (max-width: 1100px) {{
+  .header-nav {{ display: block; min-width: 0; width: 100%; }}
+  .nav-buttons {{ display: block; width: 100%; min-width: 0; }}
+  .filter-row {{ margin: 0; flex-shrink: 1; }}
+  .nav-right {{ display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; min-width: 0; margin: 8px 0 0; }}
+  .view-row {{ display: flex; flex-wrap: wrap; min-width: 0; }}
+  .view-btn {{ padding: 6px 8px; font-size: 10px; }}
+  .search-wrapper {{ display: flex; flex: 1 1 160px; width: auto; max-width: 220px; min-width: 160px; }}
+  .nav-search {{ width: 100%; min-width: 0; }}
+}}
 </style></head>
 <body>
 <header>
