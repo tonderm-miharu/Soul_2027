@@ -1,0 +1,115 @@
+# Soul 2027 — Master Trip Engine
+
+Repository for the Seoul 2027 pilot of the reusable trip-dashboard and A4-guide engine.
+
+> **Current state:** the Master Trip Engine 1.0, canonical schema, migration adapter and staging renderers are implemented and covered by CI. The migrated Seoul candidate is **not yet approved for publication**. The existing docs output and legacy trip.json remain untouched by the new engine.
+
+## Project continuation / current status
+
+**For a new AI/chat session, start with [PROJECT_STATUS.md](PROJECT_STATUS.md).** It is the primary handoff checkpoint: verified state, latest CI baseline, guardrails and next concrete actions. Then read the implementation plan and dashboard parity audit linked there.
+
+## What is in this repository
+
+| Path | Purpose |
+|---|---|
+| schema/master-trip.schema.json | Canonical Master Trip Schema 1.0 (JSON Schema Draft 2020-12). |
+| schema/master-trip.example.json | Small, validated canonical example for tests and engine smoke builds. |
+| engine/ | Version-pinned local engine: validator, normalized model, dashboard renderer, A4 guide renderer, local assets and browser tests. |
+| tools/validate_master_trip.py | Structural and semantic validation of canonical trip data. |
+| tools/migrate_legacy_trip.py | Read-only adapter from the legacy trip format to Master Schema 1.0. |
+| tools/test_validate_master_trip.py | Semantic validator regression tests. |
+| engine/tests/reference/japan2026/ | Immutable, pinned Japan 2026 HTML references used for comparison. |
+| PROJECT_STATUS.md | Primary continuation checkpoint for new conversations/agents. |
+| AGENTS.md | Instructions for coding agents to read and maintain the checkpoint. |
+| docs/ENGINE_IMPLEMENTATION_PLAN.md | Approved architecture, release gates, decisions and detailed implementation history. |
+| trip.json, build.py, JAK_ZACIT.md | Existing legacy workflow. Kept in place while the new engine is being validated. |
+
+## Development setup
+
+Requirements: Python 3.12 for the CI-equivalent workflow. Install the development dependencies:
+
+~~~bash
+python -m pip install -r requirements-dev.txt
+python -m playwright install chromium
+~~~
+
+Validate the canonical example:
+
+~~~bash
+python tools/validate_master_trip.py schema/master-trip.example.json
+~~~
+
+Build the canonical example into a local staging directory:
+
+~~~bash
+python -m engine.build --trip schema/master-trip.example.json --output .build/example
+~~~
+
+The staging output contains:
+- itinerary.html — interactive dashboard,
+- guide.html — editorial A4 guide,
+- trip.canonical.json and build-model.json,
+- manifest.webmanifest, service-worker.js and copied local assets,
+- build-manifest.json with hashes and engine/schema versions.
+
+The build does not publish to docs/. A failed build leaves the previous staging output in place.
+
+## Preview the legacy Seoul data as a canonical candidate
+
+The current root trip.json is a legacy-format sample itinerary. The source itself marks it as sample content and its sample hotel as fictional. Do not treat it as a confirmed personal itinerary or booking list.
+
+Run the read-only migration and build:
+
+~~~bash
+python tools/migrate_legacy_trip.py trip.json \
+  --output .build/seoul-2027.canonical.json \
+  --report .build/seoul-2027-migration-report.json
+
+python -m engine.build \
+  --trip .build/seoul-2027.canonical.json \
+  --output .build/seoul-2027-candidate
+~~~
+
+The adapter:
+- does not modify trip.json,
+- preserves source wording and provenance,
+- does not infer confirmed bookings or exact transport departure/arrival times,
+- reports unmapped top-level fields and migration caveats.
+
+Review the migration report and generated dashboard/guide before considering any data migration final.
+
+## Tests
+
+Run the non-browser tests:
+
+~~~bash
+python -m unittest tools.test_validate_master_trip tools.test_migrate_legacy_trip engine.test_build engine.test_model engine.test_renderers -v
+~~~
+
+Run the Chromium integration suite:
+
+~~~bash
+BROWSER_ARTIFACT_DIR=.build/browser-artifacts python -m unittest engine.test_browser -v
+~~~
+
+The CI workflow .github/workflows/master-schema-validation.yml runs schema and semantic validation, the legacy migration candidate build, engine/renderer tests, Chromium interaction/responsive/print tests, offline service-worker tests and artifact uploads.
+
+## Reference and release policy
+
+- Japan 2026 HTML files under engine/tests/reference/japan2026/ are pinned comparison fixtures. Do not edit them to make a test pass.
+- The canonical trip document is the single source for dashboard and guide rendering.
+- Browser-local task completion and UI preferences must not mutate canonical trip data.
+- The engine and its assets must remain local; no CDN dependency is allowed at runtime.
+- Keep generated candidate outputs in staging until all release gates pass.
+- Do not replace docs/, overwrite the legacy trip.json, or switch the published site without explicit review and approval.
+
+## Open release gates
+
+1. Complete visual and interaction comparison with the Japan 2026 reference (dashboard header, phase/day navigation, calendar/sidebar, day-card metadata, weather/news and navigation).
+2. Finish A4 guide comparison, including local CJK font packaging, typography, contents references and page composition.
+3. Complete responsive review and accessibility checks beyond the current Chromium regression suite.
+4. Verify iOS Safari Add to Home Screen, standalone launch, safe-area layout, update lifecycle and offline launch on a real device.
+5. Review the migrated trip data and report; confirm that it is real approved content rather than the current sample.
+6. Obtain explicit release approval before publishing the candidate.
+
+The live implementation status and decision history are maintained in docs/ENGINE_IMPLEMENTATION_PLAN.md.

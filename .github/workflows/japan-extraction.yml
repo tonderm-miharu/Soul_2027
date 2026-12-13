@@ -1,0 +1,44 @@
+name: Japan 2026 read-only extraction
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/extract_japan_2026.py'
+      - 'tools/test_extract_japan_2026.py'
+      - 'tools/compare_japan_guide.py'
+      - '.github/workflows/japan-extraction.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Seoul pilot
+        uses: actions/checkout@v4
+      - name: Checkout pinned Japan source
+        uses: actions/checkout@v4
+        with:
+          repository: tonderm-miharu/japan2026
+          ref: 3173b220e079ddd99bee845bb7ec4570c0f1fde8
+          path: japan-source
+      - name: Verify source and run read-only extraction
+        run: |
+          python -m py_compile tools/extract_japan_2026.py
+          python -m unittest tools.test_extract_japan_2026
+          python tools/extract_japan_2026.py japan-source/itinerar.html --out migration/japan-2026
+      - name: Compare dashboard data with printable guide
+        run: |
+          python tools/compare_japan_guide.py \
+            --data migration/japan-2026/japan-2026-extracted.json \
+            --guide japan-source/japan-travel-guide.html \
+            --out migration/japan-2026/japan-2026-guide-diff.json
+      - name: Upload extraction reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: japan-2026-extraction
+          path: |
+            migration/japan-2026/japan-2026-extracted.json
+            migration/japan-2026/japan-2026-exceptions.json
+            migration/japan-2026/japan-2026-guide-diff.json
