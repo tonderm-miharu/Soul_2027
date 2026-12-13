@@ -256,3 +256,11 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Renderer commit: `fbb8444fa2195c4ea2b2c0835e80575d4a2b57a6`.
 - Test commit / current application HEAD: `1f57c9d1c71ce4eb60641e2e8446813d1d5c4366`.
 - CI must pass and the new desktop/tablet/mobile screenshots must be visually inspected before this refinement is marked verified.
+
+
+### Day-card mobile safeguard — pending CI
+- The desktop/tablet four-column day-card grid is explicitly reverted to the reference's compact flex treatment at widths up to 600 px; the hotel metadata column remains hidden on mobile as intended.
+- Added a Chromium assertion at 390 px for flex layout and hidden hotel metadata.
+- Renderer commit: `ca06ae13f259f0b0d71872866785e68ddde921eb`.
+- Test commit / current application HEAD: `be2ecc64985cb1de71e3a9d2fbf811ac2fe4cec1`.
+- This supersedes the earlier pending day-card validation commit; verify the newest workflow before visual approval.
