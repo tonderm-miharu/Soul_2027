@@ -207,3 +207,22 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Test commit / current main HEAD at checkpoint: `3f87128fd21661b241d775e5b3d4e3bc18485228`.
 - Validation workflow [#49159578727](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49159578727) was still in progress at the time of this checkpoint, currently on `Install Chromium for browser integration tests`. The new layout has **not** yet been CI-verified or visually inspected. Do not mark it complete until both checks are done.
 - Next: wait for #49159578727; if green, download and inspect `seoul-dashboard-mobile.png` and desktop/tablet artifacts. If the alignment assertion fails, inspect actual bounding boxes and adjust the grid rather than weakening the test.
+
+
+## Responsive header follow-up — 2026-12-13
+
+### Compact mobile header: verified
+- On 390 px mobile, the header now uses two aligned rows: brand + search, then clocks + countdown; filter/action navigation follows.
+- Chromium geometry assertions for those alignments passed in CI [#49159583355](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49159583355), completed successfully on commit `3f87128fd21661b241d775e5b3d4e3bc18485228`.
+- Downloaded and visually inspected artifact `16695425860`, including `seoul-dashboard-mobile.png`. The two-row layout is visually confirmed at 390 px. Tablet screenshot from this artifact showed a separate issue: at 768 px the sidebar is hidden and the timezone clocks were also hidden.
+
+### Tablet clocks: implementation pending verification
+- Added a 601–900 px tablet-specific header grid: brand + countdown in row one, timezone clocks + search in row two. Added a 768 px Chromium assertion that clocks are visible and align with search.
+- Renderer commit: `dfc3e2850c32f8456a99a039e18c938728731f62`.
+- Test commit / current main HEAD at this checkpoint: `6c57d1f10312a24cb033173a209eb0cde46f3c9d`.
+- Validation runs [#49159820876](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49159820876) and [#49159825572](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49159825572) were still in progress at checkpoint time. The tablet change is not yet marked automated-tested or visually-reviewed.
+- Next: verify the latest run(s); if successful, inspect the new 768 px screenshot and check no horizontal overflow. If it fails, adjust tablet CSS based on actual rendered bounds.
+
+### Validation baseline
+- Last fully successful validation before the tablet change: [#49159583355](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49159583355), commit `3f87128fd21661b241d775e5b3d4e3bc18485228`.
+- The current HEAD is newer than that green baseline; do not describe the current HEAD as fully green until #49159825572 (or a newer run on the current HEAD) completes successfully.
