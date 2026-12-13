@@ -323,6 +323,31 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertIn("Live forecast", card.inner_text())
         self.page.screenshot(path=str(self.artifacts / "weather-live-forecast.png"), full_page=True)
 
+    def test_news_empty_state_is_explained_in_sidebar_and_dialog(self):
+        response = {"status": "ok", "items": []}
+        self.page.route(
+            "https://api.rss2json.com/**",
+            lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(response)),
+        )
+        self.page.goto(self.base_url + "/news/itinerary.html", wait_until="networkidle")
+        empty_text = "No recent headlines are available."
+        self.assertIn(empty_text, self.page.locator("#news-list").inner_text())
+        self.page.locator('[data-open-dialog="news-dialog"]').click()
+        self.assertIn(empty_text, self.page.locator("#news-modal-list").inner_text())
+        self.page.screenshot(path=str(self.artifacts / "news-empty-state.png"), full_page=True)
+
+    def test_news_provider_error_has_recoverable_state(self):
+        self.page.route(
+            "https://api.rss2json.com/**",
+            lambda route: route.fulfill(status=503, content_type="application/json", body='{"status":"error"}'),
+        )
+        self.page.goto(self.base_url + "/news/itinerary.html", wait_until="networkidle")
+        error_text = "News feed is temporarily unavailable."
+        self.assertIn(error_text, self.page.locator("#news-list").inner_text())
+        self.page.locator('[data-open-dialog="news-dialog"]').click()
+        self.assertIn(error_text, self.page.locator("#news-modal-list").inner_text())
+        self.page.screenshot(path=str(self.artifacts / "news-error-state.png"), full_page=True)
+
     def test_optional_news_feed_loads_and_uses_local_cache(self):
         requests = []
         response = {
@@ -444,12 +469,11 @@ class BrowserIntegrationTests(unittest.TestCase):
             )
         ))
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-mobile.png"), full_page=True)
-        self.page.locator("#menuBtn").click()
-        self.assertEqual(self.page.locator("#menuBtn").get_attribute("aria-expanded"), "true")
-        self.assertTrue(self.page.locator("#menuDropdown").evaluate("(el) => el.classList.contains('open')"))
-        self.page.locator('#menuDropdown [data-open-dialog="contacts-dialog"]').click()
+        contacts_button = self.page.locator('.view-btn[data-open-dialog="contacts-dialog"]')
+        contacts_button.click()
         self.assertTrue(self.page.locator("#contacts-dialog").evaluate("(el) => el.open"))
         self.page.keyboard.press("Escape")
+        self.assertTrue(contacts_button.evaluate("(el) => document.activeElement === el"))
         self.page.locator("#searchHeader").fill("DMZ")
         self.assertEqual(self.page.locator("#search").input_value(), "DMZ")
         self.page.locator("#searchHeader").fill("")
