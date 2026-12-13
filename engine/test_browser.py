@@ -127,11 +127,22 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(labels.first.is_visible())
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-desktop.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
+        self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-mobile.png"), full_page=True)
+        overflow = self.page.evaluate("""() => Array.from(document.querySelectorAll('body *')).map(el => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return {tag: el.tagName, id: el.id, className: String(el.className || ''), right: Math.round(r.right), left: Math.round(r.left), width: Math.round(r.width), scrollWidth: el.scrollWidth, overflowX: s.overflowX};
+        }).filter(x => x.right > innerWidth + 1 && x.width > 0).sort((a,b) => b.right-a.right).slice(0, 20)""")
+        (self.artifacts / "seoul-mobile-overflow.json").write_text(json.dumps({
+            "document_width": self.page.evaluate("document.documentElement.scrollWidth"),
+            "viewport_width": self.page.evaluate("window.innerWidth"),
+            "offenders": overflow,
+        }, indent=2), encoding="utf-8")
         self.assertLessEqual(
             self.page.evaluate("document.documentElement.scrollWidth"),
             self.page.evaluate("window.innerWidth"),
+            msg=json.dumps(overflow, ensure_ascii=False),
         )
-        self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-mobile.png"), full_page=True)
         self.page.goto(self.base_url + "/seoul/guide.html", wait_until="networkidle")
         pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(pdf.startswith(b"%PDF"))
