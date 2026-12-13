@@ -60,9 +60,9 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertFalse(self.page.locator("#day-day-01").evaluate("(el) => el.hidden"))
         self.page.locator('.view-btn[data-open-dialog="tasks-dialog"]').click()
         self.assertTrue(self.page.locator("#tasks-dialog").evaluate("(el) => el.open"))
-        self.page.locator('[data-task-id="task-map"]').check()
+        self.page.locator('#tasks-dialog [data-task-id="task-map"]').check()
         self.page.reload(wait_until="networkidle")
-        self.assertTrue(self.page.locator('[data-task-id="task-map"]').is_checked())
+        self.assertTrue(self.page.locator('#tasks-dialog [data-task-id="task-map"]').is_checked())
         for view in ("hotels", "transport", "contacts", "links"):
             self.page.locator(f'.view-btn[data-open-dialog="{view}-dialog"]').click()
             self.assertTrue(self.page.locator(f"#{view}-dialog").evaluate("(el) => el.open"))
