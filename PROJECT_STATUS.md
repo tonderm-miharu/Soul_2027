@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-13 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest verified application HEAD before this documentation change:** `9917d1774a3e8996d6e7638b9c39584487326a3e` — `Assert universal filter label visibility`  
+**Latest repository HEAD at checkpoint:** `584c64a495a029282b594b356ae3bddc92f1c50f` — documentation checkpoint. **Latest fully CI-verified application commit:** `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190` — synchronized calendar selection.  
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
@@ -35,6 +35,14 @@ Suggested prompt for a new conversation:
 **Approved contract:** Master Trip Schema 1.0, approved 2026-12-11. Do not reopen approved architecture without a concrete defect or new requirement.
 
 ## Current verified state
+
+### Latest dashboard parity checkpoint — 2026-12-13
+
+- **Day-card metadata grid:** verified. Renderer commit `fbb8444fa2195c4ea2b2c0835e80575d4a2b57a6`; mobile safeguard commit `ca06ae13f259f0b0d71872866785e68ddde921eb`; browser test correction `f1b5ec3f3ea063ee8feaef45ab69a635e87cc58d`. CI [#49163905134](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49163905134) passed, including Chromium and staging smoke test. Inspected artifact `16695439326`: desktop and tablet use the metadata grid; mobile retains compact flex cards and no visible accommodation column. The test originally failed because the first arrival day legitimately has no hotel; the assertion now targets the first hotel-bearing card.
+- **Calendar selected state:** verified. Renderer commit `cc15eb6455e0b31dfd51d52030192582652afab4`; browser test commit `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190`. CI [#49164030890](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164030890) passed all semantic, migration, renderer, Chromium, PDF and staging checks. Calendar selections now synchronize between sidebar and dialog, visibly mark the selected day, set `aria-current="location"`, and reveal/expand the corresponding day card. Also corrected the weekday CSS selector to match generated `.calendar-header` markup. Inspected artifact `16697013119`: desktop shows selected date styling, tablet header remains aligned, and mobile retains compact cards.
+- **Pages deployment:** [#49164038764](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164038764) succeeded. This is separate from application validation.
+- **Current validation status:** application code through `f27afd06` is green. Later commits update only the handoff/audit documentation; verify current HEAD and latest Actions before making further changes.
+
 
 ### Foundation and data pipeline
 - Master Schema 1.0 JSON Schema and canonical example implemented.
@@ -284,3 +292,13 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Browser test commit: `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190`.
 - The day-card title test correction is in commit `f1b5ec3f3ea063ee8feaef45ab69a635e87cc58d`; validation [#49163905134](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49163905134) was in progress at the time of this update. The newer calendar commits will trigger another validation run.
 - Calendar change is not yet CI-verified or visually-reviewed. Next: verify current workflow, inspect desktop/mobile calendar states, then continue with P1 day-card details.
+
+
+## Next actions (resume here)
+
+1. Continue P0 parity review of sidebar/calendar composition: compare month grouping, selected/today styling, sidebar density and responsive behavior against Japan 2026. Calendar selection now works; this item is visual refinement, not missing navigation.
+2. Refine day-card metadata and timeline presentation only where the canonical schema contains equivalent fields. Keep Japan-specific hotel/provider/payment/weather assumptions out.
+3. Review timeline, weather, POI/map affordances, notes and per-day tasks (P1) with browser tests and screenshots.
+4. Review dialog styling/keyboard/focus, overview and optional news states (P2).
+5. Review A4 guide typography, page breaks and print preview against reference. Chromium PDF generation passes, but full editorial/typographic parity is not established.
+6. Keep published Seoul output and legacy `trip.json` unchanged pending explicit release approval.
