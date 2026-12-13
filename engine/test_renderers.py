@@ -214,5 +214,26 @@ class RendererTests(unittest.TestCase):
         self.assertNotIn("alert(1)", rendered)
 
 
+    def test_note_visibility_is_respected_by_each_renderer(self):
+        data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        data["days"][0]["notes"] = [
+            {"id": "note-dashboard", "text": "DASHBOARD ONLY NOTE", "visibility": "dashboard"},
+            {"id": "note-guide", "text": "GUIDE ONLY NOTE", "visibility": "guide"},
+            {"id": "note-both", "text": "SHARED NOTE", "visibility": "both"},
+            {"id": "note-internal", "text": "INTERNAL NOTE", "visibility": "internal"}
+        ]
+        model = build_model(data)
+        dashboard = render_dashboard(dashboard_context(model))
+        guide = render_guide(guide_context(model))
+        self.assertIn("DASHBOARD ONLY NOTE", dashboard)
+        self.assertIn("SHARED NOTE", dashboard)
+        self.assertNotIn("GUIDE ONLY NOTE", dashboard)
+        self.assertNotIn("INTERNAL NOTE", dashboard)
+        self.assertIn("GUIDE ONLY NOTE", guide)
+        self.assertIn("SHARED NOTE", guide)
+        self.assertNotIn("DASHBOARD ONLY NOTE", guide)
+        self.assertNotIn("INTERNAL NOTE", guide)
+
+
 if __name__ == "__main__":
     unittest.main()
