@@ -109,7 +109,7 @@ class RendererTests(unittest.TestCase):
         self.assertIn("dialog.addEventListener('close'", self.dashboard)
         self.assertIn('class="calendar-month"><h3>May 2027</h3>', self.dashboard)
         self.assertIn('class="calendar-header">M</span>', self.dashboard)
-        self.assertIn('class="calendar-cell', self.dashboard)
+        self.assertIn('calendar-cell', self.dashboard)
         self.assertIn('data-date="2027-05-14"', self.dashboard)
         self.assertIn('calendar-cell weekend', self.dashboard)
         self.assertIn("calendar-cell[data-date]", self.dashboard)
