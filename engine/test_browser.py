@@ -98,8 +98,8 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(self.page.locator('#calendar-dialog [data-day-target="day-01"]').evaluate("el => el.classList.contains('selected')"))
         self.assertEqual(self.page.locator("#day-day-01 .day-toggle").get_attribute("aria-expanded"), "true")
         month_grid = self.page.locator("#sidebarCalendar .calendar-month").first
-        self.assertEqual(month_grid.locator(".calendar-cell").count(), 30)
-        self.assertEqual(month_grid.locator(".calendar-outside").count(), 21)
+        self.assertEqual(month_grid.locator(".calendar-cell").count(), 31)
+        self.assertEqual(month_grid.locator(".calendar-outside").count(), 13)
         self.assertEqual(month_grid.locator(".calendar-outside").first.inner_text(), "1")
         self.assertEqual(month_grid.locator(".calendar-outside").first.locator("a").count(), 0)
         self.assertEqual(month_grid.locator('[data-day-target="day-01"]').count(), 1)
@@ -219,6 +219,9 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(self.migration_report["day_count"], 9)
         self.assertEqual(self.migration_report["phase_count"], 4)
         self.page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
+        seoul_month = self.page.locator("#sidebarCalendar .calendar-month").first
+        self.assertEqual(seoul_month.locator(".calendar-cell").count(), 30)
+        self.assertEqual(seoul_month.locator(".calendar-outside").count(), 21)
         self.assertEqual(self.page.locator(".day-card").count(), 9)
         first_day_card = self.page.locator(".day-card").first
         phase_color = self.page.locator(".progress-phase").first.evaluate("el => getComputedStyle(el).getPropertyValue('--phase-color').trim()")
