@@ -569,6 +569,12 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .mobile-search-wrapper {{ display: flex; width: 100%; max-width: 280px; min-width: 0; margin: 0; }}
   .mobile-search {{ display: block; width: 100% !important; max-width: 100%; min-width: 0 !important; box-sizing: border-box; }}
   .countdown {{ display: block; width: 100%; min-width: 0; margin: 0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .filter-buttons {{ display: flex; flex-wrap: wrap; gap: 4px; }}
+  .filter-btn[data-filter="ho"],
+  .filter-btn[data-filter="bike"],
+  .filter-btn[data-filter="onsen"],
+  .filter-btn[data-filter="meet"] {{ display: flex !important; }}
+  .filter-btn.action-btn {{ display: none !important; }}
   .filter-btn .tag-icon {{ display: block; width: 26px; height: 26px; stroke: #9ca3af; stroke-width: 2; fill: none; }}
   .header-nav {{ min-width: 0; overflow-x: auto; }}
   .progress-strip {{ margin-bottom: 12px; }}
