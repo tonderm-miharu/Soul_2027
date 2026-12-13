@@ -76,7 +76,11 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
             details = hotel if isinstance(hotel, dict) else {"name": hotel}
             name = str(details.get("name") or hotel).strip()
             hotel_dates.setdefault(name, []).append(day["date"])
-            hotel_details[name] = details
+            hotel_details.setdefault(name, {})
+            hotel_details[name].update({
+                key: value for key, value in details.items()
+                if value not in (None, "")
+            })
 
     accommodations, stays, day_stay = [], [], {}
     for name, dates in hotel_dates.items():
