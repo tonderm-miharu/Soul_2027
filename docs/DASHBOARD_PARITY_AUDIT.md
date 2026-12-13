@@ -87,3 +87,10 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Added Chromium assertions for synchronized selected state and accessible current-location marker.
 - Renderer commit: `3a9d8c0` (see Git history for full SHA); browser test commit: `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190`.
 - CI and screenshot review are pending; do not mark the change verified until both complete.
+
+
+### Calendar phase-color parity — pending verification
+- Calendar cells now receive the canonical phase color from their associated day and display a narrow phase-color marker. The selected-day outline remains independent and visually dominant.
+- Browser test compares the calendar cell phase token to the corresponding day-card token and checks the pseudo-element marker.
+- Renderer commit `4ac2304c9491b4bffde3d451cb056d9ee73b8797`; test commit `9b86d0686096ed962af67ea049a7277afbf5fa50`.
+- CI #49164323095 and screenshot review are pending.
