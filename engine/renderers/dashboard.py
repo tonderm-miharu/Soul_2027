@@ -533,6 +533,17 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 <style>
 /* Engine-specific corrections layered over the pinned reference design tokens. */
 .progress-strip {{ background: #0a0a0a; }}
+.progress-phases {{ display: flex; align-items: stretch; justify-content: center; gap: 5px; min-width: max-content; width: 100%; }}
+.progress-phase {{ flex: 1 1 0; width: auto; min-width: 90px; min-height: 38px; }}
+.progress-phase .phase-label {{ display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }}
+.progress-phase .phase-days {{ display: block; flex: none; white-space: nowrap; line-height: 1.25; }}
+@media (max-width: 900px) {{
+  .progress-strip {{ justify-content: flex-start; }}
+  .progress-phases {{ justify-content: flex-start; width: max-content; min-width: max-content; }}
+  .progress-phase {{ flex: 0 0 auto; min-width: 82px; }}
+  .progress-phase .phase-label {{ font-size: 9px; }}
+  .progress-phase .phase-days {{ font-size: 9px; }}
+}}
 .progress-phase {{
   appearance: none; -webkit-appearance: none; display: flex; flex-direction: column;
   align-items: stretch; justify-content: center; gap: 3px; min-width: 90px;
