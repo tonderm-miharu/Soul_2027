@@ -54,6 +54,8 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.locator("#search").fill("")
         self.page.locator('.filter[data-tag="all"]').click()
         self.assertFalse(self.page.locator("#day-day-01").evaluate("(el) => el.hidden"))
+        self.page.locator('[data-open-dialog="tasks-dialog"]').click()
+        self.assertTrue(self.page.locator("#tasks-dialog").evaluate("(el) => el.open"))
         self.page.locator('[data-task-id="task-map"]').check()
         self.page.reload(wait_until="networkidle")
         self.assertTrue(self.page.locator('[data-task-id="task-map"]').is_checked())
