@@ -9,6 +9,7 @@ import html
 import json
 from datetime import date
 from typing import Any
+from urllib.parse import urlencode, urlsplit
 
 
 def _e(value: Any) -> str:
@@ -18,6 +19,49 @@ def _e(value: Any) -> str:
 def _json_script(value: Any) -> str:
     # Prevent a user-authored string from terminating the script element.
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def _safe_http_url(value: Any) -> str:
+    """Accept only absolute HTTP(S) links; reject executable and malformed schemes."""
+    raw = str(value or "").strip()
+    try:
+        parsed = urlsplit(raw)
+        if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
+            return ""
+        if parsed.username is not None or parsed.password is not None:
+            return ""
+        return raw
+    except ValueError:
+        return ""
+
+
+def _map_url(location: dict[str, Any]) -> str:
+    explicit = _safe_http_url(location.get("map_url"))
+    if explicit:
+        return explicit
+    query = location.get("map_query") or location.get("address") or location.get("name")
+    return "https://www.google.com/maps/search/?" + urlencode({"api": "1", "query": str(query)}) if query else ""
+
+
+def _render_stop(stop: dict[str, Any]) -> str:
+    location = stop.get("location") or {}
+    name = location.get("name", "Stop")
+    category = stop.get("category", "")
+    status = stop.get("status", "")
+    note = stop.get("note") or location.get("description", "")
+    map_href = _map_url(location)
+    reference_href = _safe_http_url(stop.get("url"))
+    metadata = " · ".join(part for part in (category, status.replace("_", " ").title() if status else "") if part)
+    actions = (f'<a href="{_e(map_href)}" target="_blank" rel="noopener noreferrer">Map ↗</a>' if map_href else "")
+    if reference_href:
+        actions += f' <a href="{_e(reference_href)}" target="_blank" rel="noopener noreferrer">Details ↗</a>'
+    return (
+        f'<li class="stop-item"><strong>{_e(name)}</strong>'
+        + (f'<small>{_e(metadata)}</small>' if metadata else "")
+        + (f'<small>{_e(note)}</small>' if note else "")
+        + (f'<span class="stop-actions">{actions}</span>' if actions else "")
+        + '</li>'
+    )
 
 
 def render_dashboard(context: dict[str, Any]) -> str:
@@ -46,13 +90,14 @@ def render_dashboard(context: dict[str, Any]) -> str:
             for item in day.get("timeline", [])
         )
         notes = "".join('<li>' + _e(n.get("text", n.get("content", "")) if isinstance(n, dict) else n) + '</li>' for n in day.get("notes", []))
-        stops = "".join(
-            '<li>' + _e((stop.get("location") or {}).get("name", stop.get("title", "Stop"))) + '</li>'
-            for stop in day.get("stops", [])
-        )
+        stops = "".join(_render_stop(stop) for stop in day.get("stops", []))
         tags_text = " ".join(day.get("tag_ids", []))
+        search_terms = [day.get("title", ""), location.get("name", ""), tags_text]
+        search_terms.extend((stop.get("location") or {}).get("name", "") for stop in day.get("stops", []))
+        search_terms.extend(item.get("text", "") for item in day.get("timeline", []))
+        day_search = " ".join(str(term) for term in search_terms if term).casefold()
         day_cards.append(
-            f'<article id="day-{_e(day.get("id"))}" class="day-card" data-phase="{_e(day.get("phase_id", ""))}" data-search="{_e(" ".join([day.get("title",""), location.get("name",""), tags_text])) .lower()}" data-tags="{_e(tags_text)}">'
+            f'<article id="day-{_e(day.get("id"))}" class="day-card" data-phase="{_e(day.get("phase_id", ""))}" data-search="{_e(day_search)}" data-tags="{_e(tags_text)}">'
             f'<button class="day-toggle" aria-expanded="false"><span class="day-number">{int(day.get("number", 0)):02d}</span>'
             f'<span class="day-heading"><strong>{_e(day.get("title", "Untitled day"))}</strong>'
             f'<small>{_e(day.get("date", ""))} · {_e(location.get("name", ""))}</small></span>'
@@ -115,7 +160,8 @@ def render_dashboard(context: dict[str, Any]) -> str:
             due = task.get("due_date", "")
             metadata = " · ".join(part for part in (task.get("category", ""), due, priority.replace("_", " ").title()) if part)
             description = f'<small>{_e(task.get("description"))}</small>' if task.get("description") else ""
-            link = f'<a href="{_e(task.get("url"))}" target="_blank" rel="noopener noreferrer">Open reference ↗</a>' if task.get("url") else ""
+            task_url = _safe_http_url(task.get("url"))
+            link = f'<a href="{_e(task_url)}" target="_blank" rel="noopener noreferrer">Open reference ↗</a>' if task_url else ""
             rows.append(
                 f'<label class="task task-{_e(priority)}" data-canonical-status="{_e(status)}">'
                 f'<input type="checkbox" data-task-id="{_e(task.get("id"))}" data-default-done="{str(status == "done").lower()}">'
@@ -137,10 +183,22 @@ def render_dashboard(context: dict[str, Any]) -> str:
         f'<div class="clock" data-timezone="{_e(clock.get("time_zone", ""))}"><small>{_e(clock.get("label", "Time"))}</small><strong>--:--</strong></div>'
         for clock in clocks
     )
-    hotel_items = "".join(
-        f'<article class="data-row"><strong>{_e(item.get("name", ""))}</strong><span>{_e(item.get("type", ""))} · {_e(item.get("phone", ""))}</span><span>{_e(item.get("website", ""))}</span></article>'
-        for item in accommodations
-    )
+    hotel_rows = []
+    for item in accommodations:
+        website = _safe_http_url(item.get("website"))
+        map_href = _safe_http_url(item.get("map_url"))
+        actions = []
+        if website:
+            actions.append(f'<a href="{_e(website)}" target="_blank" rel="noopener noreferrer">Website ↗</a>')
+        if map_href:
+            actions.append(f'<a href="{_e(map_href)}" target="_blank" rel="noopener noreferrer">Map ↗</a>')
+        hotel_rows.append(
+            f'<article class="data-row"><strong>{_e(item.get("name", ""))}</strong>'
+            f'<span>{_e(item.get("type", ""))} · {_e(item.get("phone", ""))}</span>'
+            + (f'<span class="data-actions">{" · ".join(actions)}</span>' if actions else "")
+            + '</article>'
+        )
+    hotel_items = "".join(hotel_rows)
     accommodation_by_id = {item.get("id"): item for item in accommodations}
     stay_items = "".join(
         f'<article class="data-row"><strong>{_e((accommodation_by_id.get(item.get("accommodation_id")) or {}).get("name", "Accommodation"))}</strong>'
@@ -148,18 +206,56 @@ def render_dashboard(context: dict[str, Any]) -> str:
         f'<span>Booking: {_e(item.get("booking_status", "unknown"))} · Payment: {_e(item.get("payment_status", "unknown"))}</span></article>'
         for item in stays
     )
-    contact_items = "".join(
-        f'<article class="data-row"><strong>{_e(item.get("name", ""))}</strong><span>{_e(item.get("role", item.get("organization", "")))}</span><span>{_e(item.get("phone", ""))} {_e(item.get("email", ""))}</span></article>'
-        for item in contacts
-    )
-    transport_items = "".join(
-        f'<article class="data-row"><strong>{_e(item.get("mode", "").replace("_", " ").title())}: {_e((item.get("from_location") or {}).get("name", item.get("from_location_id", "")))} → {_e((item.get("to_location") or {}).get("name", item.get("to_location_id", "")))}</strong><span>{_e(item.get("operator", ""))} {_e(item.get("service_number", ""))}</span><span>{_e((item.get("departure") or {}).get("local_datetime", ""))} → {_e((item.get("arrival") or {}).get("local_datetime", ""))}</span></article>'
-        for item in transports
-    )
-    link_items = "".join(
-        f'<a class="data-row link-row" href="{_e(item.get("url", "#"))}" target="_blank" rel="noopener noreferrer"><strong>{_e(item.get("label", ""))}</strong><span>{_e(item.get("category", ""))} · {_e(item.get("description", ""))}</span></a>'
-        for item in links
-    )
+    contact_rows = []
+    for item in contacts:
+        actions = []
+        if item.get("phone"):
+            actions.append(f'<a href="tel:{_e(item.get("phone"))}">Call</a>')
+        if item.get("email"):
+            actions.append(f'<a href="mailto:{_e(item.get("email"))}">Email</a>')
+        contact_url = _safe_http_url(item.get("url"))
+        if contact_url:
+            actions.append(f'<a href="{_e(contact_url)}" target="_blank" rel="noopener noreferrer">Website ↗</a>')
+        contact_rows.append(
+            f'<article class="data-row"><strong>{_e(item.get("name", ""))}</strong>'
+            f'<span>{_e(item.get("role", item.get("organization", "")))}</span>'
+            + (f'<span>{_e(item.get("phone", ""))} · {_e(item.get("email", ""))}</span>' if item.get("phone") or item.get("email") else "")
+            + (f'<span class="data-actions">{" · ".join(actions)}</span>' if actions else "")
+            + (f'<small>{_e(item.get("notes", ""))}</small>' if item.get("notes") else "")
+            + '</article>'
+        )
+    contact_items = "".join(contact_rows)
+    transport_rows = []
+    for item in transports:
+        origin = item.get("from_location") or {}
+        destination = item.get("to_location") or {}
+        ticket_url = _safe_http_url(item.get("url"))
+        actions = []
+        for label, place in (("Origin map", origin), ("Destination map", destination)):
+            map_href = _map_url(place)
+            if map_href:
+                actions.append(f'<a href="{_e(map_href)}" target="_blank" rel="noopener noreferrer">{label} ↗</a>')
+        if ticket_url:
+            actions.append(f'<a href="{_e(ticket_url)}" target="_blank" rel="noopener noreferrer">Booking ↗</a>')
+        transport_rows.append(
+            f'<article class="data-row"><strong>{_e(item.get("mode", "").replace("_", " ").title())}: {_e(origin.get("name", item.get("from_location_id", "")))} → {_e(destination.get("name", item.get("to_location_id", "")))}</strong>'
+            f'<span>{_e(item.get("operator", ""))} {_e(item.get("service_number", ""))}</span>'
+            f'<span>{_e((item.get("departure") or {}).get("local_datetime", ""))} → {_e((item.get("arrival") or {}).get("local_datetime", ""))}</span>'
+            + (f'<span>{_e(item.get("booking_status", "").replace("_", " ").title())}</span>' if item.get("booking_status") else "")
+            + (f'<small>{_e(item.get("notes", ""))}</small>' if item.get("notes") else "")
+            + (f'<span class="data-actions">{" · ".join(actions)}</span>' if actions else "")
+            + '</article>'
+        )
+    transport_items = "".join(transport_rows)
+    link_rows = []
+    for item in links:
+        safe_url = _safe_http_url(item.get("url"))
+        content = f'<strong>{_e(item.get("label", ""))}</strong><span>{_e(item.get("category", ""))} · {_e(item.get("description", ""))}</span>'
+        if safe_url:
+            link_rows.append(f'<a class="data-row link-row" href="{_e(safe_url)}" target="_blank" rel="noopener noreferrer">{content}</a>')
+        else:
+            link_rows.append(f'<article class="data-row">{content}<small>Link unavailable: only HTTP(S) links are supported.</small></article>')
+    link_items = "".join(link_rows)
     task_status_counts = {status: sum(1 for task in tasks if task.get("status", "open") == status) for status in ("open", "in_progress", "done", "cancelled")}
     unique_locations = {((day.get("location") or {}).get("id") or (day.get("location") or {}).get("name")) for day in days if (day.get("location") or {}).get("id") or (day.get("location") or {}).get("name")}
     phase_summaries = "".join(
@@ -209,7 +305,7 @@ header{{position:sticky;top:0;z-index:5;background:#0a0a0aeF;backdrop-filter:blu
 main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 20px}}h1{{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 8px}}.sub{{color:var(--muted)}}
 .filters{{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}}button{{font:inherit;cursor:pointer}}.filter{{background:var(--card);color:var(--dim);border:1px solid var(--border);padding:7px 13px;border-radius:99px}}.filter.active{{background:var(--accent);border-color:var(--accent);color:#07111f}}
 .day-list{{display:grid;gap:10px}}.day-card{{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}}.day-toggle{{display:flex;align-items:center;gap:16px;width:100%;padding:16px;background:transparent;color:inherit;border:0;text-align:left}}.day-toggle:hover{{background:var(--hover)}}.day-number{{font:700 22px/1 Oxanium,system-ui;color:var(--accent);min-width:34px}}.day-heading{{display:grid;gap:3px;flex:1}}.day-heading small,.day-meta{{color:var(--muted);font-size:12px}}.day-details{{padding:0 22px 20px 68px;display:grid;grid-template-columns:1fr 1fr;gap:20px}}.day-details h3{{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.day-details ul{{padding-left:18px;color:var(--dim)}}.day-details li{{margin:6px 0}}.day-details time{{color:var(--accent);display:inline-block;min-width:88px;font-variant-numeric:tabular-nums}}.stay{{color:var(--muted);font-size:12px}}
- .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 18px Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.link-row:hover{{border-color:var(--accent)}}.quick-nav{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}}.quick-nav button{{background:var(--card);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:8px 12px}}dialog{{width:min(760px,calc(100% - 28px));max-height:82vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px}}dialog::backdrop{{background:#000b}}.dialog-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--card);padding:2px 0 12px}}.dialog-close{{background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:6px 10px}}.calendar-list{{display:grid;gap:20px}}.calendar-month h3{{font-size:14px;color:var(--text);margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid var(--border)}}.calendar-grid{{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}}.calendar-weekday{{text-align:center;color:var(--muted);font-size:11px;padding:3px}}.calendar-empty{{min-height:48px}}.calendar-cell{{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--text);text-decoration:none;overflow:hidden}}.calendar-cell strong{{font-size:13px;color:var(--accent)}}.calendar-cell small{{display:block;max-width:100%;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}.calendar-cell.weekend{{background:#20242b}}.calendar-cell.today{{outline:2px solid #fff;outline-offset:1px}}.calendar-cell:hover{{border-color:var(--accent);background:#242a33}}@media(max-width:520px){{.calendar-grid{{gap:3px}}.calendar-cell,.calendar-empty{{min-height:43px}}.calendar-cell small{{font-size:8px}}}}.weather-toolbar{{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}}.weather-toolbar button{{background:var(--hover);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:7px 11px}}.weather-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:12px}}.weather-card{{display:grid;gap:4px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.weather-card strong{{color:var(--text)}}.weather-card small,.weather-status{{color:var(--muted);font-size:11px}}.weather-temp{{font-size:19px;color:var(--accent);font-weight:700}}.weather-live{{color:#34d399}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;align-items:flex-start;padding:10px 0;color:var(--dim);border-bottom:1px solid var(--border)}}.task input{{accent-color:var(--accent);margin-top:4px}}.task-content{{display:grid;gap:3px;min-width:0}}.task-content strong{{font-size:13px;color:var(--text)}}.task-content small,.task-content a{{font-size:11px;color:var(--muted)}}.task-content a{{width:max-content;color:var(--accent)}}.task-urgent .task-meta,.task-high .task-meta{{color:#fbbf24}}.task-group h3,.overview-section h3{{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.task-group+.task-group{{margin-top:18px}}.overview-section{{margin-top:18px}}.overview-status{{display:flex;gap:8px;flex-wrap:wrap}}.overview-status span{{padding:6px 9px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--dim);font-size:12px}}.overview-phases{{padding-left:20px;color:var(--dim)}}.overview-phases li{{padding:5px 0}}.overview-phases li span{{float:right;color:var(--muted);font-size:12px}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
+ .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 18px Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.data-actions,.stop-actions{{display:flex;gap:10px;flex-wrap:wrap}}.data-actions a,.stop-actions a{{color:var(--accent);font-size:11px;text-decoration:none}}.data-actions a:hover,.stop-actions a:hover{{text-decoration:underline}}.stop-item{{margin:8px 0}}.stop-item strong,.stop-item small,.stop-item .stop-actions{{display:block}}.stop-item small{{color:var(--muted);font-size:11px}}.link-row:hover{{border-color:var(--accent)}}.quick-nav{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}}.quick-nav button{{background:var(--card);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:8px 12px}}dialog{{width:min(760px,calc(100% - 28px));max-height:82vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px}}dialog::backdrop{{background:#000b}}.dialog-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--card);padding:2px 0 12px}}.dialog-close{{background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:6px 10px}}.calendar-list{{display:grid;gap:20px}}.calendar-month h3{{font-size:14px;color:var(--text);margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid var(--border)}}.calendar-grid{{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}}.calendar-weekday{{text-align:center;color:var(--muted);font-size:11px;padding:3px}}.calendar-empty{{min-height:48px}}.calendar-cell{{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--text);text-decoration:none;overflow:hidden}}.calendar-cell strong{{font-size:13px;color:var(--accent)}}.calendar-cell small{{display:block;max-width:100%;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}.calendar-cell.weekend{{background:#20242b}}.calendar-cell.today{{outline:2px solid #fff;outline-offset:1px}}.calendar-cell:hover{{border-color:var(--accent);background:#242a33}}@media(max-width:520px){{.calendar-grid{{gap:3px}}.calendar-cell,.calendar-empty{{min-height:43px}}.calendar-cell small{{font-size:8px}}}}.weather-toolbar{{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}}.weather-toolbar button{{background:var(--hover);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:7px 11px}}.weather-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:12px}}.weather-card{{display:grid;gap:4px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.weather-card strong{{color:var(--text)}}.weather-card small,.weather-status{{color:var(--muted);font-size:11px}}.weather-temp{{font-size:19px;color:var(--accent);font-weight:700}}.weather-live{{color:#34d399}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;align-items:flex-start;padding:10px 0;color:var(--dim);border-bottom:1px solid var(--border)}}.task input{{accent-color:var(--accent);margin-top:4px}}.task-content{{display:grid;gap:3px;min-width:0}}.task-content strong{{font-size:13px;color:var(--text)}}.task-content small,.task-content a{{font-size:11px;color:var(--muted)}}.task-content a{{width:max-content;color:var(--accent)}}.task-urgent .task-meta,.task-high .task-meta{{color:#fbbf24}}.task-group h3,.overview-section h3{{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.task-group+.task-group{{margin-top:18px}}.overview-section{{margin-top:18px}}.overview-status{{display:flex;gap:8px;flex-wrap:wrap}}.overview-status span{{padding:6px 9px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--dim);font-size:12px}}.overview-phases{{padding-left:20px;color:var(--dim)}}.overview-phases li{{padding:5px 0}}.overview-phases li span{{float:right;color:var(--muted);font-size:12px}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
 [hidden]{{display:none!important}}@media(max-width:650px){{.header-inner{{padding:13px 16px}}main{{padding:0 14px}}.day-meta{{display:none}}.day-details{{padding-left:18px;grid-template-columns:1fr}}.trip-dates{{display:none}}}}
 @media print{{header{{position:static}}.quick-nav,.filters,.panel,header input[type=search],dialog{{display:none!important}}.day-details{{display:grid!important}}.day-toggle{{padding:9px;color:#111}}body{{background:white;color:#111}}.day-card{{break-inside:avoid;border-color:#ccc;background:white;color:#111}}.day-heading small,.day-meta{{color:#555}}}}
 </style></head>
