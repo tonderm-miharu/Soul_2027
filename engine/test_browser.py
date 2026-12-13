@@ -19,7 +19,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.output = Path(cls.temp.name) / "site"
         build(ROOT / "schema" / "master-trip.example.json", cls.output)
-        legacy_path = ROOT.parent / "trip.json"
+        legacy_path = ROOT / "trip.json"
         legacy_bytes = legacy_path.read_bytes()
         canonical, cls.migration_report = migrate(json.loads(legacy_bytes.decode("utf-8")), legacy_bytes, Path("trip.json"))
         canonical_path = Path(cls.temp.name) / "seoul-2027.canonical.json"
