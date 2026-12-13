@@ -61,9 +61,9 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
 
     raw_tags = sorted({tag for day in days_source for tag in day.get("tags", [])})
     tag_info = {
-        "flight": ("Flight", "plane"), "ho": ("Home office", "laptop"),
-        "meet": ("Tour / meeting", "users"), "bike": ("Cycling", "bike"),
-        "onsen": ("Spa / sauna", "waves"), "car": ("Car", "car"),
+        "flight": ("Flight", "plane"), "ho": ("Home office", "home"),
+        "meet": ("Tour / meeting", "meet"), "bike": ("Cycling", "bike"),
+        "onsen": ("Spa / sauna", "onsen"), "car": ("Car", "car"),
     }
     tags = [{"id": tag, "label": tag_info.get(tag, (tag.title(), "tag"))[0],
              "icon": tag_info.get(tag, ("", "tag"))[1], "filter_visible": True} for tag in raw_tags]
