@@ -145,7 +145,8 @@ class RendererTests(unittest.TestCase):
         data["locations"][0]["region_id"] = "guide-arrival"
         data["locations"][0]["coordinates"] = {"latitude": 47.2, "longitude": 13.1}
         rendered = render_dashboard(dashboard_context(build_model(data)))
-        self.assertIn('id="weather-panel"', rendered)
+        self.assertIn('id="weather-dialog"', rendered)
+        self.assertIn('id="weather-grid"', rendered)
         self.assertIn("Mild spring weather", rendered)
         self.assertIn("api.open-meteo.com/v1/forecast", rendered)
         self.assertIn("trip:'+cfg.trip_id+':weather:v1", rendered)
