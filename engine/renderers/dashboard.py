@@ -8,6 +8,7 @@ import calendar
 import html
 import json
 from datetime import date
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode, urlsplit
 
@@ -327,18 +328,31 @@ def render_dashboard(context: dict[str, Any]) -> str:
             )
         return f'<section class="task-group"><h3>{_e(heading)}</h3>{"".join(rows)}</section>'
     task_items = render_task_group(dated_tasks, "By date") + render_task_group(undated_tasks, "No fixed date")
-    tag_buttons = '<button class="filter active" data-tag="all">All days</button>' + "".join(
-        f'<button class="filter" data-tag="{_e(tag.get("id"))}">{_e(tag.get("label", tag.get("id")))}</button>'
+    tag_buttons = '<button class="filter-btn active" data-tag="all" data-filter="all"><span class="filter-text">All</span></button>' + "".join(
+        f'<button class="filter-btn" data-tag="{_e(tag.get("id"))}" data-filter="{_e(tag.get("id"))}" title="{_e(tag.get("label", tag.get("id")))}">'
+        f'<span class="filter-text">{_e(tag.get("label", tag.get("id")))}</span></button>'
         for tag in tags if isinstance(tag, dict)
     )
     phase_strip = "".join(
-        f'<button class="phase" data-phase-target="{_e(phase.get("id"))}" style="--phase-color:{_e(phase.get("color", accent))}">'
-        f'<span>{_e(phase.get("label", phase.get("id", "")))}</span><i>{len(phase.get("days", []))} days</i></button>'
+        f'<button class="progress-phase" data-phase="{_e(phase.get("id"))}" data-phase-target="{_e(phase.get("id"))}" style="--phase-color:{_e(phase.get("color", accent))}">'
+        f'<span class="phase-label">{_e(phase.get("label", phase.get("id", "")))}</span>'
+        f'<span class="phase-days">{len(phase.get("days", []))} days</span></button>'
         for phase in phases
     )
     clock_items = "".join(
-        f'<div class="clock" data-timezone="{_e(clock.get("time_zone", ""))}"><small>{_e(clock.get("label", "Time"))}</small><strong>--:--</strong></div>'
+        f'<div class="tz-block" data-timezone="{_e(clock.get("time_zone", ""))}">'
+        f'<span class="tz-label">{_e(clock.get("label", "Time"))}</span><span class="tz-time">--:--</span></div>'
         for clock in clocks
+    )
+    news_config = context.get("news", {}) or {}
+    news_title = _e(news_config.get("title", "Trip News"))
+    news_url = _safe_http_url(news_config.get("source_url"))
+    news_sidebar = (
+        f'<section class="sidebar-news" id="sidebarNews"><div class="sidebar-news-header">'
+        f'<span aria-hidden="true">▤</span>{news_title}<span class="sidebar-news-badge"></span></div>'
+        f'<div class="news-list"><div class="news-offline">News is optional and is not configured for this trip.</div></div>'
+        + (f'<a href="{_e(news_url)}" target="_blank" rel="noopener noreferrer" class="news-more">Open news source ↗</a>' if news_url else "")
+        + '</section>'
     )
     hotel_rows = []
     for item in accommodations:
@@ -438,6 +452,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
             "coordinates": (day.get("weather_location") or {}).get("coordinates")
         } for day in days
     ]
+    reference_css = (Path(__file__).resolve().parents[1] / "assets" / "japan2026-dashboard.css").read_text(encoding="utf-8")
     payload = _json_script({
         "trip_id": trip.get("id", "trip"), "start_date": trip.get("start_date", ""),
         "tasks": [t.get("id") for t in tasks],
@@ -470,18 +485,66 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
  .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 17px DSEG7,Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.data-actions,.stop-actions{{display:flex;gap:10px;flex-wrap:wrap}}.data-actions a,.stop-actions a{{color:var(--accent);font-size:11px;text-decoration:none}}.data-actions a:hover,.stop-actions a:hover{{text-decoration:underline}}.stop-item{{margin:8px 0}}.stop-item strong,.stop-item small,.stop-item .stop-actions{{display:block}}.stop-item small{{color:var(--muted);font-size:11px}}.link-row:hover{{border-color:var(--accent)}}.quick-nav{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}}.quick-nav button{{background:var(--card);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:8px 12px}}dialog{{width:min(760px,calc(100% - 28px));max-height:82vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px}}dialog::backdrop{{background:#000b}}.dialog-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--card);padding:2px 0 12px}}.dialog-close{{background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:6px 10px}}.calendar-list{{display:grid;gap:20px}}.calendar-month h3{{font-size:14px;color:var(--text);margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid var(--border)}}.calendar-grid{{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}}.calendar-weekday{{text-align:center;color:var(--muted);font-size:11px;padding:3px}}.calendar-empty{{min-height:48px}}.calendar-cell{{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--text);text-decoration:none;overflow:hidden}}.calendar-cell strong{{font-size:13px;color:var(--accent)}}.calendar-cell small{{display:block;max-width:100%;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}.calendar-cell.weekend{{background:#20242b}}.calendar-cell.today{{outline:2px solid #fff;outline-offset:1px}}.calendar-cell:hover{{border-color:var(--accent);background:#242a33}}@media(max-width:520px){{.calendar-grid{{gap:3px}}.calendar-cell,.calendar-empty{{min-height:43px}}.calendar-cell small{{font-size:8px}}}}.weather-icon{{width:20px;height:20px;fill:none;stroke:var(--wi-color,#fbbf24);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}}.wi-sun{{--wi-color:#f59e0b}}.wi-partly{{--wi-color:#d8c08a}}.wi-cloudy,.wi-fog{{--wi-color:var(--muted)}}.wi-rain{{--wi-color:#60a5fa}}.wi-snow{{--wi-color:#93c5fd}}.wi-storm{{--wi-color:#a78bfa}}.wi-flight{{--wi-color:var(--dim)}}.weather-inline{{display:inline-flex;align-items:center;gap:5px;margin-left:7px;vertical-align:middle;color:var(--dim);font-size:11px;font-weight:600;white-space:nowrap}}.weather-inline-temp{{color:var(--text)}}.weather-detail{{display:flex;align-items:center;gap:14px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;margin-bottom:14px;grid-column:1/-1}}.weather-detail-icon .weather-icon{{width:42px;height:42px}}.weather-detail-info{{display:grid;gap:3px}}.weather-detail-temp{{font-size:18px;font-weight:700}}.weather-detail-desc{{font-size:11px;color:var(--muted)}}.weather-badge{{font-size:9px;padding:3px 6px;border-radius:4px;background:var(--hover);color:var(--muted);font-weight:500;vertical-align:middle}}.weather-live{{background:#064e3b;color:#6ee7b7}}.weather-avg{{background:#303030;color:#bbb}}.weather-toolbar{{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}}.weather-toolbar button{{background:var(--hover);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:7px 11px}}.weather-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:12px}}.weather-card{{display:grid;gap:4px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.weather-card strong{{color:var(--text)}}.weather-card small,.weather-status{{color:var(--muted);font-size:11px}}.weather-temp{{font-size:19px;color:var(--accent);font-weight:700}}.weather-live{{color:#34d399}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;align-items:flex-start;padding:10px 0;color:var(--dim);border-bottom:1px solid var(--border)}}.task input{{accent-color:var(--accent);margin-top:4px}}.task-content{{display:grid;gap:3px;min-width:0}}.task-content strong{{font-size:13px;color:var(--text)}}.task-content small,.task-content a{{font-size:11px;color:var(--muted)}}.task-content a{{width:max-content;color:var(--accent)}}.task-urgent .task-meta,.task-high .task-meta{{color:#fbbf24}}.task-group h3,.overview-section h3{{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.task-group+.task-group{{margin-top:18px}}.overview-section{{margin-top:18px}}.overview-status{{display:flex;gap:8px;flex-wrap:wrap}}.overview-status span{{padding:6px 9px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--dim);font-size:12px}}.overview-phases{{padding-left:20px;color:var(--dim)}}.overview-phases li{{padding:5px 0}}.overview-phases li span{{float:right;color:var(--muted);font-size:12px}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
 [hidden]{{display:none!important}}@media(max-width:650px){{.header-inner{{padding:13px 16px}}main{{padding:0 14px}}.day-tags,.day-hotel{{display:none}}.day-number{{min-width:42px;min-height:42px}}.day-n{{font-size:19px}}.day-details{{padding:16px;grid-template-columns:1fr}}.timeline-item{{grid-template-columns:72px minmax(0,1fr)}}.trip-dates{{display:none}}}}
 @media print{{header{{position:static}}.quick-nav,.filters,.panel,header input[type=search],dialog{{display:none!important}}.day-details{{display:grid!important}}.day-toggle{{padding:9px;color:#111}}body{{background:white;color:#111}}.day-card{{break-inside:avoid;border-color:#ccc;background:white;color:#111}}.day-heading small,.day-meta{{color:#555}}}}
-</style></head>
+</style><style>{reference_css}</style></head>
 <body>
-<header><div class="header-inner"><div class="brand">{title}<span> / TRIP</span></div><div class="trip-dates">{dates}</div><div class="quick-nav"><button type="button" data-open-dialog="overview-dialog">Overview</button><button type="button" data-open-dialog="calendar-dialog">Calendar</button><button type="button" data-open-dialog="tasks-dialog">Tasks</button><button type="button" data-open-dialog="hotels-dialog">Hotels</button><button type="button" data-open-dialog="transport-dialog">Transport</button><button type="button" data-open-dialog="contacts-dialog">Contacts</button><button type="button" data-open-dialog="links-dialog">Links</button><button type="button" id="print-itinerary">Print</button></div><input id="search" type="search" placeholder="Search days, places, tags…" aria-label="Search itinerary"></div></header>
-<main><section class="intro"><h1>{title}</h1><div class="sub">{dates} · {_e(len(days))} days</div></section>
-<div class="clocks" aria-label="Local times">{clock_items}</div>
-<nav class="progress-strip" aria-label="Trip phases">{phase_strip}</nav>
-<nav class="filters" aria-label="Filter days">{tag_buttons}</nav>
-<section class="day-list" id="days" aria-label="Daily itinerary">{''.join(day_cards) or '<p>No days in this trip yet.</p>'}</section>
-{('<section class="panel" id="weather-panel"><div class="weather-toolbar"><h2>Weather</h2><button type="button" id="weather-refresh">Refresh forecast</button></div><p class="weather-status" id="weather-status">Seasonal outlook</p><div class="weather-grid" id="weather-grid"></div><small>Forecast by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · CC BY 4.0. Forecast availability depends on location and date.</small></section>') if weather_enabled else ''}
-
-
+<header>
+<div class="header-inner">
+  <div class="header-top">
+    <div class="logo"><svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#ddd" stroke-width="2"/><circle cx="50" cy="50" r="22" fill="#bc002d"/></svg><h1>{title}</h1></div>
+    <div class="tz-mobile" id="tzMobile">{clock_items}</div>
+    <div class="mobile-search-wrapper"><input type="search" class="mobile-search" id="searchHeader" placeholder="Search…" aria-label="Search itinerary"><button type="button" class="search-clear" aria-label="Clear search">&times;</button></div>
+    <span class="countdown" id="countdown">{dates} · {_e(len(days))} days</span>
+  </div>
+  <div class="header-nav">
+    <div class="nav-buttons">
+      <div class="filter-row"><div class="filter-buttons">
+        {tag_buttons}
+        <button class="filter-btn action-btn" type="button" data-open-dialog="tasks-dialog"><span class="filter-text">Tasks</span></button>
+        <button class="filter-btn action-btn" type="button" data-open-dialog="hotels-dialog"><span class="filter-text">Hotels</span></button>
+        <button class="filter-btn action-btn" type="button" data-open-dialog="links-dialog"><span class="filter-text">Links</span></button>
+      </div></div>
+      <div class="nav-right">
+        <div class="view-row">
+          <button class="view-btn" type="button" data-open-dialog="calendar-dialog"><span>Calendar</span></button>
+          <button class="view-btn" type="button" data-open-dialog="tasks-dialog"><span>Tasks</span></button>
+          <button class="view-btn" type="button" data-open-dialog="hotels-dialog"><span>Hotels</span></button>
+          <button class="view-btn" type="button" data-open-dialog="contacts-dialog"><span>Contacts</span></button>
+          <button class="view-btn" type="button" data-open-dialog="transport-dialog"><span>Transport</span></button>
+          <button class="view-btn" type="button" data-open-dialog="weather-dialog"><span>Weather</span></button>
+          <button class="view-btn view-btn-highlight" type="button" data-open-dialog="overview-dialog"><span>Summary</span></button>
+          <button class="view-btn" type="button" id="print-itinerary"><span>PDF</span></button>
+          <button class="view-btn" type="button" data-open-dialog="links-dialog"><span>Links</span></button>
+        </div>
+        <div class="search-wrapper"><input type="search" class="nav-search" id="search" placeholder="Search…" aria-label="Search itinerary"><button type="button" class="search-clear" aria-label="Clear search">&times;</button></div>
+      </div>
+      <div class="menu-container">
+        <button class="nav-btn" id="menuBtn" type="button" aria-expanded="false" aria-label="More actions"><span class="nav-btn-icon">☰</span></button>
+        <div class="menu-dropdown" id="menuDropdown">
+          <button class="menu-item" type="button" data-open-dialog="news-dialog"><span>News</span></button>
+          <button class="menu-item" type="button" data-open-dialog="contacts-dialog"><span>Contacts</span></button>
+          <button class="menu-item" type="button" data-open-dialog="transport-dialog"><span>Transport</span></button>
+          <button class="menu-item" type="button" data-open-dialog="weather-dialog"><span>Weather</span></button>
+          <button class="menu-item" type="button" id="menu-print"><span>PDF</span></button>
+          <button class="menu-item menu-item-highlight" type="button" data-open-dialog="overview-dialog"><span>Summary</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+<nav class="progress-strip" aria-label="Trip phases"><div class="progress-phases">{phase_strip}</div></nav>
+<main>
+  <aside class="sidebar">
+    <div class="sidebar-timezone">{clock_items}</div>
+    <div class="sidebar-calendar" id="sidebarCalendar">{calendar_items or '<p class="news-empty">Calendar is not configured.</p>'}</div>
+    {news_sidebar}
+  </aside>
+  <section class="days" id="days" aria-label="Daily itinerary">{''.join(day_cards) or '<p>No days in this trip yet.</p>'}</section>
 </main>
+<footer class="app-footer">Generated from canonical trip data · Engine {_e(context.get("engine_version", "1.0.0"))}</footer>
+
+<dialog id="news-dialog" aria-labelledby="news-title"><div class="dialog-head"><h2 id="news-title">{news_title}</h2><button class="dialog-close" type="button">Close</button></div><p class="news-offline">News is optional and is not configured for this trip.</p>{(f'<p><a href="{_e(news_url)}" target="_blank" rel="noopener noreferrer">Open news source ↗</a></p>') if news_url else ''}</dialog>
+<dialog id="weather-dialog" aria-labelledby="weather-title"><div class="dialog-head"><h2 id="weather-title">Weather forecast</h2><button class="dialog-close" type="button">Close</button></div><div class="weather-toolbar"><p class="weather-status" id="weather-status">Seasonal outlook</p><button type="button" id="weather-refresh">Refresh forecast</button></div><div class="weather-grid" id="weather-grid"></div><small>Forecast by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · CC BY 4.0.</small></dialog>
 <dialog id="overview-dialog" aria-labelledby="overview-title"><div class="dialog-head"><h2 id="overview-title">Trip overview</h2><button class="dialog-close" type="button">Close</button></div>{overview_stats}<p class="sub">{dates}</p></dialog>
 <dialog id="calendar-dialog" aria-labelledby="calendar-title"><div class="dialog-head"><h2 id="calendar-title">Trip calendar</h2><button class="dialog-close" type="button">Close</button></div><div class="calendar-list">{calendar_items or '<p>No days available.</p>'}</div></dialog>
 <dialog id="tasks-dialog" aria-labelledby="tasks-title"><div class="dialog-head"><h2 id="tasks-title">Important tasks</h2><button class="dialog-close" type="button">Close</button></div>{task_items or '<p class="sub">No tasks.</p>'}</dialog>
