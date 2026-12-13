@@ -235,5 +235,25 @@ class RendererTests(unittest.TestCase):
         self.assertNotIn("INTERNAL NOTE", guide)
 
 
+    def test_dashboard_day_cards_render_tag_timeline_and_hotel_context(self):
+        data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        data["presentation"]["tags"][0].update({"icon": "🚲", "color": "#22c55e"})
+        data["days"][1]["subtitle"] = "A relaxed day on two wheels"
+        data["days"][1]["timeline"] = [{
+            "id": "timeline-train", "time_label": "09:30",
+            "text": "Train to the valley", "description": "Reserved seat",
+            "type": "transport", "status": "confirmed"
+        }]
+        rendered = render_dashboard(dashboard_context(build_model(data)))
+        self.assertIn('class="day-tags"', rendered)
+        self.assertIn("🚲", rendered)
+        self.assertIn("#22c55e", rendered)
+        self.assertIn("A relaxed day on two wheels", rendered)
+        self.assertIn("timeline-item type-transport", rendered)
+        self.assertIn("Reserved seat", rendered)
+        self.assertIn("Confirmed", rendered)
+        self.assertIn("Sample guesthouse", rendered)
+
+
 if __name__ == "__main__":
     unittest.main()
