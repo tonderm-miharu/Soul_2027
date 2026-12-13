@@ -273,7 +273,10 @@ class BrowserIntegrationTests(unittest.TestCase):
                 first_card = self.page.locator(".day-card").first
                 self.assertEqual(first_card.locator(".day-head").evaluate("el => getComputedStyle(el).display"), "grid")
                 self.assertLessEqual(first_card.locator(".day-hotel").evaluate("el => el.getBoundingClientRect().width"), 171)
-                self.assertEqual(first_card.locator(".hotel-name").get_attribute("title"), first_card.locator(".hotel-name").inner_text())
+                # The first day may be a flight/arrival day with no accommodation.
+                hotel_name = self.page.locator(".day-card .hotel-name").first
+                self.assertGreater(self.page.locator(".day-card .hotel-name").count(), 0)
+                self.assertEqual(hotel_name.get_attribute("title"), hotel_name.inner_text())
                 self.page.screenshot(path=str(self.artifacts / f"seoul-dashboard-{width}.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
         first_card = self.page.locator(".day-card").first
