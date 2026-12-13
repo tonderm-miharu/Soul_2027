@@ -131,6 +131,10 @@ class BrowserIntegrationTests(unittest.TestCase):
         all_filter = self.page.locator('.filter-btn[data-filter="all"] .filter-text')
         self.assertTrue(all_filter.is_visible())
         self.assertEqual(all_filter.inner_text(), "All")
+        self.assertGreaterEqual(
+            self.page.locator('.filter-btn[data-filter="all"]').evaluate("(el) => el.getBoundingClientRect().width"),
+            40,
+        )
         self.assertTrue(all(
             item["has_path"] and item["stroke"] and item["width"] > 0
             for item in self.page.locator(".filter-row .filter-btn:not(.action-btn) .tag-icon").evaluate_all(
