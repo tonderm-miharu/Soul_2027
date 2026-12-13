@@ -105,7 +105,13 @@ self.addEventListener("fetch", event => {{
         "scope": "./",
         "display": "standalone",
         "background_color": "#0a0a0a",
-        "theme_color": "#0a0a0a"
+        "theme_color": "#0a0a0a",
+        "icons": [{
+            "src": "./assets/icons/travel-itinerary.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }]
     }
     return worker, json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
 
@@ -161,7 +167,7 @@ def build(trip_path: Path, output_path: Path) -> Path:
         worker_text, web_manifest = offline_assets(data["trip"]["id"], engine_version, asset_paths)
         dashboard_html = dashboard_html.replace(
             "</head>",
-            '<link rel="manifest" href="./manifest.webmanifest"></head>',
+            '<link rel="icon" type="image/svg+xml" href="./assets/icons/travel-itinerary.svg"><link rel="manifest" href="./manifest.webmanifest"></head>',
         ).replace(
             "</body>",
             '<script>if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("./service-worker.js").catch(() => {});</script></body>',
