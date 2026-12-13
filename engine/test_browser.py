@@ -76,6 +76,8 @@ class BrowserIntegrationTests(unittest.TestCase):
             "(el) => [...el.children].map(child => child.classList.contains('progress-strip') ? 'progress' : child.tagName.toLowerCase())"
         )
         self.assertEqual(order, ["progress", "header"])
+        self.assertTrue(self.page.locator('.filter-btn[data-filter="all"] .filter-text').is_visible())
+        self.assertEqual(self.page.locator('.filter-btn[data-filter="all"] .filter-text').inner_text(), "All")
         self.assertEqual(
             shell.evaluate("(el) => getComputedStyle(el).position"),
             "sticky",
