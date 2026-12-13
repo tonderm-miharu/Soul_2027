@@ -97,6 +97,12 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertNotEqual(self.page.locator('#sidebarCalendar [data-day-target="day-01"]').evaluate("el => getComputedStyle(el, '::after').backgroundColor"), "rgba(0, 0, 0, 0)")
         self.assertTrue(self.page.locator('#calendar-dialog [data-day-target="day-01"]').evaluate("el => el.classList.contains('selected')"))
         self.assertEqual(self.page.locator("#day-day-01 .day-toggle").get_attribute("aria-expanded"), "true")
+        month_grid = self.page.locator("#sidebarCalendar .calendar-month").first
+        self.assertEqual(month_grid.locator(".calendar-cell").count(), 30)
+        self.assertEqual(month_grid.locator(".calendar-outside").count(), 21)
+        self.assertEqual(month_grid.locator(".calendar-outside").first.inner_text(), "1")
+        self.assertEqual(month_grid.locator(".calendar-outside").first.locator("a").count(), 0)
+        self.assertEqual(month_grid.locator('[data-day-target="day-01"]').count(), 1)
         self.page.locator("#search").fill("text that cannot match")
         self.assertTrue(self.page.locator("#day-day-01").evaluate("(el) => el.hidden"))
         self.page.locator("#search").fill("")
