@@ -556,3 +556,12 @@ Remaining parity/release work:
 - The previous CI #172 screenshot exposed a nested `.progress-phases` wrapper that caused the day buttons to stack vertically. The wrapper was removed, and CI #180 passed the updated browser test asserting the flat structure and day navigation interaction.
 - Inspected the generated A4 guide PDF (11 pages) against the 42-page Japan 2026 reference. The cover, contents, overview and day-card styles render; however, Seoul sample guide region headings were invisible because the reference CSS only defines colored header backgrounds for Japan-specific region classes. A fallback background based on each guide region's color (or slate fallback) has now been added, with a renderer test. CI #186 passed with this fix.
 - The candidate PDF is an 11-page sample itinerary. Page count is not comparable to the 42-page Japan reference because the content volume differs significantly. A full editorial parity assessment remains open.
+
+
+### Dashboard footer and non-Japan guide theme cleanup — 2026-12-13
+
+- Removed a second legacy footer that duplicated the engine/version footer at the bottom of the dashboard.
+- Added a renderer regression requiring exactly one footer element and the expected engine footer class.
+- Added a neutral per-region background fallback in the A4 guide for phase IDs that do not match the Japan-specific theme palette; known Japan theme classes remain unchanged.
+- CI run #183 (`49155345239`) passed the footer renderer change, CI run #184 (`49155358408`) passed the guide theme fallback, and CI run #185 (`49155365957`) passed the footer regression together with the complete migration/browser/build workflow.
+- Reviewed the run #185 desktop screenshot: one footer remains and the day-level phase strip is horizontal. The sample data still does not represent a complete real Seoul trip.
