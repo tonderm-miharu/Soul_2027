@@ -16,5 +16,6 @@ Operating rules:
 7. Distinguish implemented, automated-tested, visually-reviewed and device-verified. A passing CI run is not a visual review.
 8. After each meaningful work unit, update `PROJECT_STATUS.md` with exact commit SHAs, workflow run IDs/results, artifact IDs/review state and the next concrete action. Update the parity audit and implementation plan when relevant.
 9. Keep documentation-only commits distinct from application-code validation and Pages deployment.
+10. Batch all source/test changes for one logical task into a single commit (or the fewest practical commits). Each push touching `engine/**` triggers CI; avoid rapid one-file commits that create overlapping runs and notification bursts. The validation workflow uses concurrency cancellation to keep only the latest in-progress main-branch run.
 
 If a conversation or session ends unexpectedly, resume from the current checkpoint in `PROJECT_STATUS.md`; do not restart the architecture or repeat completed work.
