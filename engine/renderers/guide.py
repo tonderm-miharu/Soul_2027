@@ -132,7 +132,12 @@ def render_guide(context: dict[str, Any]) -> str:
         dates = region.get("date_label") or (
             f'{_date(first, "%b %d")} – {_date(last, "%b %d")}' if first and last else ""
         )
-        theme = _e(region.get("theme_class") or str(region.get("id", "")).replace("region-", ""))
+        theme_name = str(region.get("theme_class") or str(region.get("id", "")).replace("region-", ""))
+        theme = _e(theme_name)
+        known_themes = {"osaka", "kyoto", "biwa", "shimanami", "kyushu", "tokyo", "okinawa"}
+        header_style = "" if theme_name in known_themes else (
+            f' style="background:{_e(region.get("color", "#334155"))}"'
+        )
         local_name = region.get("title_local") or region.get("kanji") or ""
         cards = "".join(_render_day(day) for day in region_days)
         callouts = _render_blocks(region.get("callouts", []))
@@ -146,7 +151,7 @@ def render_guide(context: dict[str, Any]) -> str:
                 )
         region_chapters.append(
             f'<div class="region-page" id="{_e(region.get("id"))}">'
-            f'<div class="region-header {theme}"><div class="region-title-block">'
+            f'<div class="region-header {theme}"{header_style}><div class="region-title-block">'
             f'<div class="region-kanji">{_e(local_name)}</div><div class="region-name">{_e(region.get("title", region.get("id", "")))}</div>'
             f'</div><div class="region-dates">{_e(dates)}</div></div>'
             f'<div class="region-content">'
