@@ -26,6 +26,17 @@ class BrowserIntegrationTests(unittest.TestCase):
         canonical_path.write_text(json.dumps(canonical, ensure_ascii=False), encoding="utf-8")
         cls.seoul_output = cls.output / "seoul"
         build(canonical_path, cls.seoul_output)
+        news_data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        news_data["news"] = {
+            "enabled": True, "title": "Local headlines", "provider": "rss2json",
+            "feed_url": "https://example.com/feed.xml",
+            "api_url": "https://api.rss2json.com/v1/api.json",
+            "source_url": "https://example.com/news", "cache_hours": 6, "max_items": 3,
+        }
+        news_path = Path(cls.temp.name) / "news-trip.json"
+        news_path.write_text(json.dumps(news_data, ensure_ascii=False), encoding="utf-8")
+        cls.news_output = cls.output / "news"
+        build(news_path, cls.news_output)
         reference_dir = ROOT / "engine" / "tests" / "reference" / "japan2026"
         shutil.copyfile(reference_dir / "itinerar.html", cls.output / "japan-reference.html")
         shutil.copyfile(reference_dir / "japan-travel-guide.html", cls.output / "japan-guide-reference.html")
@@ -114,6 +125,31 @@ class BrowserIntegrationTests(unittest.TestCase):
         reference_pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(reference_pdf.startswith(b"%PDF"))
         (self.artifacts / "japan-reference-guide-a4.pdf").write_bytes(reference_pdf)
+
+    def test_optional_news_feed_loads_and_uses_local_cache(self):
+        requests = []
+        response = {
+            "status": "ok",
+            "items": [
+                {"title": "Seoul transit update", "link": "https://example.com/news/1",
+                 "pubDate": "2027-06-22", "description": "<p>Line 2 service update</p>"},
+                {"title": "Museum opening hours", "link": "https://example.com/news/2",
+                 "pubDate": "2027-06-23", "description": "Extended evening hours"},
+            ],
+        }
+        def handle(route):
+            requests.append(route.request.url)
+            route.fulfill(status=200, content_type="application/json", body=json.dumps(response))
+        self.page.route("https://api.rss2json.com/**", handle)
+        self.page.goto(self.base_url + "/news/itinerary.html", wait_until="networkidle")
+        self.page.wait_for_selector("#news-list .news-item")
+        self.assertEqual(self.page.locator("#news-list .news-item").count(), 2)
+        self.assertIn("Seoul transit update", self.page.locator("#news-list").inner_text())
+        self.assertEqual(self.page.locator("#news-list .news-item a").first.get_attribute("href"), "https://example.com/news/1")
+        self.page.evaluate("document.getElementById('news-dialog').showModal()")
+        self.assertIn("Museum opening hours", self.page.locator("#news-modal-list").inner_text())
+        self.page.reload(wait_until="networkidle")
+        self.assertEqual(len(requests), 1, "Fresh RSS cache should prevent a second provider request")
 
     def test_migrated_seoul_candidate_dashboard_and_guide(self):
         self.assertEqual(self.migration_report["day_count"], 9)
