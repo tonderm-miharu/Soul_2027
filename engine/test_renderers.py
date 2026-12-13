@@ -89,7 +89,8 @@ class RendererTests(unittest.TestCase):
         data["links"] = [{"id": "map-1", "label": "Offline map", "url": "https://example.com/map", "category": "Maps"}]
         model = build_model(data)
         rendered = render_dashboard(dashboard_context(model))
-        self.assertIn('data-phase-target="arrival"', rendered)
+        self.assertIn('class="progress-phase" data-phase="arrival"', rendered)
+        self.assertIn('class="day-block" data-day-target="day-01"', rendered)
         self.assertIn('data-timezone="Europe/Vienna"', rendered)
         self.assertIn("Local host", rendered)
         self.assertIn("Booking: confirmed", rendered)
