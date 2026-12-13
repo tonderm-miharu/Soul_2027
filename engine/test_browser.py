@@ -571,6 +571,12 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertGreater(pdf.count(b"/Type /Page"), 5)
         (self.artifacts / "seoul-guide-a4.pdf").write_bytes(pdf)
 
+    def test_guide_cover_dates_use_editorial_month_format(self):
+        self.page.goto(self.base_url + "/guide.html", wait_until="networkidle")
+        self.assertEqual(self.page.locator(".cover-dates").inner_text(), "May 14–15, 2027")
+        self.page.goto(self.base_url + "/seoul/guide.html", wait_until="networkidle")
+        self.assertEqual(self.page.locator(".cover-dates").inner_text(), "June 22–30, 2027")
+
     def test_service_worker_precache_and_offline_navigation(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         self.page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller", timeout=10000)

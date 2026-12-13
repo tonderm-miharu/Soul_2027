@@ -18,6 +18,19 @@ def _date(value: Any, fmt: str) -> str:
         return ""
 
 
+def _cover_date_label(start: Any, end: Any) -> str:
+    try:
+        first = date.fromisoformat(str(start))
+        last = date.fromisoformat(str(end))
+    except (TypeError, ValueError):
+        return f"{start or ''} – {end or ''}".strip(" –")
+    if first.year == last.year and first.month == last.month:
+        return f"{first.strftime('%B')} {first.day}–{last.day}, {last.year}"
+    if first.year == last.year:
+        return f"{first.strftime('%B')} {first.day} – {last.strftime('%B')} {last.day}, {last.year}"
+    return f"{first.strftime('%B')} {first.day}, {first.year} – {last.strftime('%B')} {last.day}, {last.year}"
+
+
 def _render_blocks(blocks: list[dict[str, Any]]) -> str:
     rendered = []
     for block in blocks:
@@ -260,7 +273,7 @@ def render_guide(context: dict[str, Any]) -> str:
     title = _e(cover.get("title", trip.get("title", "Travel guide")))
     local_title = _e(cover.get("title_local") or trip.get("title_local") or "旅")
     subtitle = _e(cover.get("subtitle", trip.get("subtitle", "")))
-    date_label = _e(cover.get("date_label") or f'{trip.get("start_date", "")} – {trip.get("end_date", "")}')
+    date_label = _e(cover.get("date_label") or _cover_date_label(trip.get("start_date"), trip.get("end_date")))
     highlights = overview.get("highlights", [])
     cover_features = "".join(f'<div class="cover-feature">{_e(item)}</div>' for item in highlights)
     cover_html = (
