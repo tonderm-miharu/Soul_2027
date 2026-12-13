@@ -96,9 +96,9 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - CI #49164323095 passed; artifact 16697381154 visually reviewed at desktop, tablet and mobile sizes.
 
 
-### Complete-month calendar refinement — pending CI (2026-12-13)
+### Complete-month calendar refinement — verified (2026-12-13)
 - Replaced blank placeholders for dates outside the trip with muted, non-interactive day numbers. Trip dates remain clickable and carry canonical phase markers; selected state remains synchronized across sidebar and dialog.
 - Reduced calendar cell height toward the Japan reference's compact month grid.
 - Renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser regression commit `d154f13865951a899653bf2e81b0744ca4544a13`.
 - Test asserts a complete June 2027 grid (30 dates), 21 non-trip dates before the June 22 start, and preserved active day target.
-- CI #49165057069 pending; inspect screenshots before marking visual parity verified.
+- CI #49165057069 passed; artifact 16697488537 visually inspected at desktop, tablet and mobile sizes.
