@@ -103,6 +103,24 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(month_grid.locator(".calendar-outside").first.inner_text(), "1")
         self.assertEqual(month_grid.locator(".calendar-outside").first.locator("a").count(), 0)
         self.assertEqual(month_grid.locator('[data-day-target="day-01"]').count(), 1)
+        first_day = self.page.locator("#day-day-01")
+        first_day.locator(".day-toggle").click()
+        timeline = first_day.locator(".timeline")
+        self.assertTrue(timeline.is_visible())
+        self.assertEqual(timeline.locator(".tl-item").count(), 1)
+        self.assertTrue(timeline.locator(".tl-dot.default").is_visible())
+        self.assertTrue(timeline.locator(".tl-time").is_visible())
+        self.assertTrue(timeline.locator(".tl-text").is_visible())
+        category_colors = self.page.evaluate("""() => ["transport", "food", "sight", "work"].map(kind => {
+          const marker = document.createElement("span");
+          marker.className = "tl-dot " + kind;
+          document.body.appendChild(marker);
+          const color = getComputedStyle(marker).backgroundColor;
+          marker.remove();
+          return color;
+        })""")
+        self.assertEqual(len(set(category_colors)), 4)
+        self.page.screenshot(path=str(self.artifacts / "seoul-expanded-timeline.png"), full_page=False)
         self.page.locator("#search").fill("text that cannot match")
         self.assertTrue(self.page.locator("#day-day-01").evaluate("(el) => el.hidden"))
         self.page.locator("#search").fill("")
