@@ -1,4 +1,5 @@
 """Chromium integration tests for generated itinerary and guide outputs."""
+import json
 import os
 import shutil
 import tempfile
@@ -9,6 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from engine.build import build
+from tools.migrate_legacy_trip import migrate
 ROOT = Path(__file__).resolve().parents[1]
 
 class BrowserIntegrationTests(unittest.TestCase):
@@ -17,6 +19,13 @@ class BrowserIntegrationTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.output = Path(cls.temp.name) / "site"
         build(ROOT / "schema" / "master-trip.example.json", cls.output)
+        legacy_path = ROOT.parent / "trip.json"
+        legacy_bytes = legacy_path.read_bytes()
+        canonical, cls.migration_report = migrate(json.loads(legacy_bytes.decode("utf-8")), legacy_bytes, Path("trip.json"))
+        canonical_path = Path(cls.temp.name) / "seoul-2027.canonical.json"
+        canonical_path.write_text(json.dumps(canonical, ensure_ascii=False), encoding="utf-8")
+        cls.seoul_output = cls.output / "seoul"
+        build(canonical_path, cls.seoul_output)
         reference_dir = ROOT / "engine" / "tests" / "reference" / "japan2026"
         shutil.copyfile(reference_dir / "itinerar.html", cls.output / "japan-reference.html")
         shutil.copyfile(reference_dir / "japan-travel-guide.html", cls.output / "japan-guide-reference.html")
@@ -105,6 +114,29 @@ class BrowserIntegrationTests(unittest.TestCase):
         reference_pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(reference_pdf.startswith(b"%PDF"))
         (self.artifacts / "japan-reference-guide-a4.pdf").write_bytes(reference_pdf)
+
+    def test_migrated_seoul_candidate_dashboard_and_guide(self):
+        self.assertEqual(self.migration_report["day_count"], 9)
+        self.assertEqual(self.migration_report["phase_count"], 4)
+        self.page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
+        self.assertEqual(self.page.locator(".day-card").count(), 9)
+        labels = self.page.locator(".progress-phase .phase-label")
+        self.assertEqual(labels.count(), 4)
+        self.assertIn("Arrival", labels.all_text_contents())
+        self.assertIn("Palaces", labels.all_text_contents())
+        self.assertTrue(labels.first.is_visible())
+        self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-desktop.png"), full_page=True)
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.assertLessEqual(
+            self.page.evaluate("document.documentElement.scrollWidth"),
+            self.page.evaluate("window.innerWidth"),
+        )
+        self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-mobile.png"), full_page=True)
+        self.page.goto(self.base_url + "/seoul/guide.html", wait_until="networkidle")
+        pdf = self.page.pdf(format="A4", print_background=True)
+        self.assertTrue(pdf.startswith(b"%PDF"))
+        self.assertGreater(pdf.count(b"/Type /Page"), 5)
+        (self.artifacts / "seoul-guide-a4.pdf").write_bytes(pdf)
 
     def test_service_worker_precache_and_offline_navigation(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
