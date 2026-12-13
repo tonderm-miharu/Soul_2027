@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-13 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest repository HEAD at checkpoint:** `584c64a495a029282b594b356ae3bddc92f1c50f` — documentation checkpoint. **Latest fully CI-verified application commit:** `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190` — synchronized calendar selection.  
+**Latest repository HEAD at checkpoint:** `9401c56b25b5319db7c2515381aad2a5b8915770` — implementation-plan checkpoint. **Latest fully CI-verified application commit:** `9b86d0686096ed962af67ea049a7277afbf5fa50` — calendar phase-color markers.  
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
@@ -304,11 +304,11 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 6. Keep published Seoul output and legacy `trip.json` unchanged pending explicit release approval.
 
 
-## Calendar phase-color refinement — pending CI (2026-12-13)
+## Calendar phase-color refinement — verified (2026-12-13)
 
 - Added canonical phase-color markers to calendar cells in both the sidebar and dialog. Each date cell receives the same `--day-phase-color` as its corresponding day card and renders a small color bar; no Japan-specific or manually inferred color is introduced.
 - Added a Chromium assertion that the calendar cell's phase token matches the corresponding canonical day-card token and that the marker is rendered.
 - Renderer commit: `4ac2304c9491b4bffde3d451cb056d9ee73b8797`.
 - Browser test commit / current application HEAD: `9b86d0686096ed962af67ea049a7277afbf5fa50`.
-- Validation [#49164323095](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164323095) is in progress. Do not mark the phase-color refinement as verified until the run passes and the new desktop/mobile screenshots are inspected.
-- Latest fully verified application commit remains `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190` (CI #49164030890).
+- Validation [#49164323095](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164323095) passed all semantic, migration, renderer, Chromium, PDF and staging checks. Downloaded and visually inspected artifact `16697381154`; desktop calendar phase markers and selected-day outline are visible, and mobile overflow report confirms document width 390 px with no offenders.
+- Latest fully verified application commit is `9b86d0686096ed962af67ea049a7277afbf5fa50` (CI #49164323095).
