@@ -51,8 +51,8 @@ class BrowserIntegrationTests(unittest.TestCase):
         weather_data["locations"][0]["region_id"] = "guide-arrival"
         weather_data["locations"][0]["coordinates"] = {"latitude": 47.0, "longitude": 14.0}
         weather_data["days"][0]["notes"] = [
-            {"kind": "warning", "text": "Check local conditions before setting out"},
-            {"kind": "tip", "text": "Carry a light layer"},
+            {"id": "weather-warning", "kind": "warning", "text": "Check local conditions before setting out"},
+            {"id": "weather-tip", "kind": "tip", "text": "Carry a light layer"},
         ]
         weather_data["tasks"] = [{
             "id": "weather-check", "text": "Review the forecast before departure",
