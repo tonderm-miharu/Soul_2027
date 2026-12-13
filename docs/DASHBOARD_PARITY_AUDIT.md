@@ -115,3 +115,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Test commit `9026863305d8345496f0beaa53e23fc7f4a9cf99`; corrected CI #49165520159 pending.
 
 - Follow-up: master example contains only two May dates (14–15), so the expected non-trip count is 29. The earlier 13-count correction was still inaccurate; corrected in test commit `d3737dcefa72bd2f977a5f0d532dfa797b014392`, CI #49165645645 pending.
+
+
+### Timeline screenshot synchronization — pending CI
+- Previous CI #49165645645 passed, but artifact 16698101171 did not visibly show the expanded timeline despite the basic locator assertions. Updated the browser test to wait for the animated `.day-body` to exceed 40px and reach opacity 1, then assert visible event text before capture.
+- Test commit `9a918f9da5b10518d6b5c71a424c8a775ef4d9cf`; CI #49166129009 pending; visual review still required.
