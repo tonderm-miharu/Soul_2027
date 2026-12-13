@@ -41,14 +41,19 @@ def replace_directory(staged: Path, target: Path) -> None:
         shutil.rmtree(backup)
 
 
-def offline_assets(trip_id: str, engine_version: str) -> tuple[str, str]:
-    """Return a trip-scoped offline service worker and web app manifest."""
+def offline_assets(trip_id: str, engine_version: str, asset_paths: list[str] | None = None) -> tuple[str, str]:
+    """Return a trip-scoped offline worker and manifest with all pinned assets precached."""
     cache_version = f"{trip_id}-{engine_version}"
+    precache = [
+        "./itinerary.html", "./guide.html", "./manifest.webmanifest", "./trip.canonical.json",
+        *[f"./{path}" for path in (asset_paths or [])],
+    ]
+    precache_json = json.dumps(precache, ensure_ascii=False)
     worker = f"""// Generated per trip and engine version; never deletes unrelated origin caches.
 const SCOPE = self.registration.scope;
 const PREFIX = "trip-engine:" + SCOPE + ":{cache_version}:";
 const CACHE = PREFIX + "offline";
-const PRECACHE = ["./itinerary.html", "./guide.html", "./manifest.webmanifest", "./trip.canonical.json"];
+const PRECACHE = {precache_json};
 const HOME = new URL("./itinerary.html", SCOPE).href;
 
 self.addEventListener("install", event => {{
@@ -144,7 +149,16 @@ def build(trip_path: Path, output_path: Path) -> Path:
         )
         dashboard_html = render_dashboard(dashboard_context(renderer_model))
         guide_html = render_guide(guide_context(renderer_model))
-        worker_text, web_manifest = offline_assets(data["trip"]["id"], engine_version)
+        assets_source = ENGINE_DIR / "assets"
+        if assets_source.is_dir():
+            shutil.copytree(assets_source, temporary / "assets")
+        asset_files = sorted(
+            path for path in (temporary / "assets").rglob("*")
+            if path.is_file()
+        ) if (temporary / "assets").is_dir() else []
+        asset_paths = [path.relative_to(temporary).as_posix() for path in asset_files]
+        asset_hashes = {path.relative_to(temporary).as_posix(): sha256(path) for path in asset_files}
+        worker_text, web_manifest = offline_assets(data["trip"]["id"], engine_version, asset_paths)
         dashboard_html = dashboard_html.replace(
             "</head>",
             '<link rel="manifest" href="./manifest.webmanifest"></head>',
@@ -169,7 +183,8 @@ def build(trip_path: Path, output_path: Path) -> Path:
             "renderer_model_sha256": sha256(model_file),
             "dashboard_sha256": sha256(dashboard_file),
             "guide_sha256": sha256(guide_file),
-            "outputs": ["trip.canonical.json", "build-model.json", "itinerary.html", "guide.html", "service-worker.js", "manifest.webmanifest"],
+            "asset_sha256": asset_hashes,
+            "outputs": ["trip.canonical.json", "build-model.json", "itinerary.html", "guide.html", "service-worker.js", "manifest.webmanifest", *asset_paths],
             "renderers": {"dashboard": "foundation", "editorial_guide": "foundation"},
             "parity_status": "not_yet_compared_to_japan_2026",
         }
