@@ -195,6 +195,15 @@ class BrowserIntegrationTests(unittest.TestCase):
               return {tag: el.tagName, id: el.id, className: String(el.className || ''), left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width)};
             }).filter(x => x.right > innerWidth + 1 && x.width > 0).sort((a,b) => b.right-a.right).slice(0, 10)""")
             self.assertLessEqual(actual_width, width, msg=f"Horizontal overflow at {width}px: {actual_width}px; {json.dumps(offenders)}")
+            if width == 768:
+                header_rects = self.page.evaluate("""() => ['.logo', '.mobile-search-wrapper', '.countdown'].map(selector => {
+                  const r = document.querySelector(selector).getBoundingClientRect();
+                  return {selector, left: r.left, right: r.right, top: r.top, bottom: r.bottom};
+                })""")
+                for i, first in enumerate(header_rects):
+                    for second in header_rects[i + 1:]:
+                        overlaps = first["left"] < second["right"] and first["right"] > second["left"] and first["top"] < second["bottom"] and first["bottom"] > second["top"]
+                        self.assertFalse(overlaps, msg=f"Tablet header overlap: {first} / {second}")
             if width in (768, 901):
                 self.page.screenshot(path=str(self.artifacts / f"seoul-dashboard-{width}.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
