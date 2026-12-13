@@ -238,6 +238,14 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(inline.is_visible())
         self.assertIn("18°C", inline.inner_text())
         first_day.locator(".day-toggle").click()
+        self.page.wait_for_function("""() => {
+          const body = document.querySelector("#day-day-01 .day-body");
+          const inner = body?.querySelector(".day-body-inner");
+          return !!body && !!inner && body.getBoundingClientRect().height > 150 &&
+            inner.getBoundingClientRect().height > 100 &&
+            inner.scrollHeight <= inner.clientHeight + 1 &&
+            getComputedStyle(body).opacity === "1";
+        }""", timeout=10000)
         detail = first_day.locator("#weather-detail-day-01")
         self.assertTrue(detail.is_visible())
         self.assertIn("9–18°C", detail.inner_text())
