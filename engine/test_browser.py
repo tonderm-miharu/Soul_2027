@@ -156,6 +156,8 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(self.migration_report["phase_count"], 4)
         self.page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
         self.assertEqual(self.page.locator(".day-card").count(), 9)
+        self.assertIn("approx. 150 000 KRW / night", self.page.content())
+        self.assertIn("Breakfast", self.page.content())
         labels = self.page.locator(".progress-phase .phase-label")
         self.assertEqual(labels.count(), 4)
         self.assertIn("Arrival", labels.all_text_contents())
