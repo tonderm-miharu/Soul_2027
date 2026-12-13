@@ -250,7 +250,7 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
             "fallback": {"strategy": "none", "defaults": []},
         },
         "guide": {
-            "cover": {"subtitle": trip["subtitle"], "feature_labels": source.get("highlights", [])},
+            "cover": {"title_local": "서울", "subtitle": trip["subtitle"], "feature_labels": source.get("highlights", [])},
             "overview": {"highlights": source.get("highlights", [])},
             "features": features, "regions": regions,
         },
