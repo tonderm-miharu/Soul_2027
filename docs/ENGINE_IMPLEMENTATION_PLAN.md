@@ -565,3 +565,11 @@ Remaining parity/release work:
 - Added a neutral per-region background fallback in the A4 guide for phase IDs that do not match the Japan-specific theme palette; known Japan theme classes remain unchanged.
 - CI run #183 (`49155345239`) passed the footer renderer change, CI run #184 (`49155358408`) passed the guide theme fallback, and CI run #185 (`49155365957`) passed the footer regression together with the complete migration/browser/build workflow.
 - Reviewed the run #185 desktop screenshot: one footer remains and the day-level phase strip is horizontal. The sample data still does not represent a complete real Seoul trip.
+
+
+### Post-fix PDF inspection — 2026-12-13
+
+- Reopened the actual 11-page PDF from CI #186 after the theme fallback passed. The previously invisible regional heading is now clearly visible: page 6 shows GETTING THERE on a slate-blue header and page 7 shows OLD SEOUL; both include the correct date range, intro and day cards.
+- This verifies the region-header fallback visually for the migrated sample, in addition to the passing renderer test.
+- CI #185 also confirms the duplicate legacy footer was removed; the current dashboard should display a single engine footer.
+- GitHub Pages deployment run #324 (`49155567411`) is currently building/deploying the latest main revision. Do not treat the public URL as updated until the deploy job reports success.
