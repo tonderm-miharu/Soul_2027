@@ -387,8 +387,8 @@ def render_dashboard(context: dict[str, Any]) -> str:
             day_title = str(day.get("title", ""))
             phase_days.append(
                 f'<button type="button" class="day-block" data-day-target="{_e(day_id)}" '
-                f'data-day-date="{_e(day_date)}" title="{_e(day_date + " · " + day_title)}">'
-                f'{_e(day_number)}</button>'
+                f'data-day-date="{_e(day_date)}" aria-label="{_e("Day " + str(day_number) + ": " + day_title)}" '
+                f'title="{_e(day_date + " · " + day_title)}">{_e(day_number)}</button>'
             )
         phase_groups.append(
             ( '<div class="phase-separator" aria-hidden="true"></div>' if phase_index else "" )
@@ -909,6 +909,11 @@ document.querySelectorAll('[data-day-target]').forEach(link=>link.addEventListen
  const card=document.getElementById('day-'+id);if(card){{card.hidden=false;card.scrollIntoView({{behavior:'smooth',block:'start'}});if(!card.classList.contains('expanded'))card.querySelector('.day-toggle')?.click();}}
 }}));
 const nowLocal=new Date();const todayKey=nowLocal.getFullYear()+'-'+String(nowLocal.getMonth()+1).padStart(2,'0')+'-'+String(nowLocal.getDate()).padStart(2,'0');
+document.querySelectorAll('.day-block[data-day-date]').forEach(block=>{{
+ const date=block.dataset.dayDate||'';
+ if(date&&date<todayKey)block.classList.add('complete');
+ if(date===todayKey){{block.classList.add('current');block.setAttribute('aria-current','date');}}
+}});
 document.querySelectorAll('.calendar-cell[data-date]').forEach(cell=>{{if(cell.dataset.date===todayKey)cell.classList.add('today');}});
 const toggleDay=toggle=>{{
  const card=toggle.closest('.day-card');if(!card)return;
