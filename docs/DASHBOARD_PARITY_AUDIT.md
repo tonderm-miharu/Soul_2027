@@ -89,8 +89,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - CI and screenshot review are pending; do not mark the change verified until both complete.
 
 
-### Calendar phase-color parity — pending verification
+### Calendar phase-color parity — verified
 - Calendar cells now receive the canonical phase color from their associated day and display a narrow phase-color marker. The selected-day outline remains independent and visually dominant.
 - Browser test compares the calendar cell phase token to the corresponding day-card token and checks the pseudo-element marker.
 - Renderer commit `4ac2304c9491b4bffde3d451cb056d9ee73b8797`; test commit `9b86d0686096ed962af67ea049a7277afbf5fa50`.
-- CI #49164323095 and screenshot review are pending.
+- CI #49164323095 passed; artifact 16697381154 visually reviewed at desktop, tablet and mobile sizes.
