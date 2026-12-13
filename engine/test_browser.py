@@ -354,7 +354,7 @@ class BrowserIntegrationTests(unittest.TestCase):
 
     def test_news_stale_cache_is_used_when_provider_fails(self):
         requests = []
-        self.page.add_init_script("""(() => {
+        self.page.add_init_script("""
           localStorage.setItem("trip:sample-trip:news:v1", JSON.stringify({
             saved_at: Date.now() - 7 * 60 * 60 * 1000,
             items: [{
@@ -364,12 +364,13 @@ class BrowserIntegrationTests(unittest.TestCase):
               description: "Previously fetched service update"
             }]
           }));
-        })();""")
+        """)
         def handle(route):
             requests.append(route.request.url)
             route.fulfill(status=503, content_type="application/json", body='{"status":"error"}')
         self.page.route("https://api.rss2json.com/**", handle)
         self.page.goto(self.base_url + "/news/itinerary.html", wait_until="networkidle")
+        self.assertIsNotNone(self.page.evaluate("localStorage.getItem('trip:sample-trip:news:v1')"))
         self.assertEqual(len(requests), 1)
         self.assertIn("Cached transit advisory", self.page.locator("#news-list").inner_text())
         self.page.set_viewport_size({"width": 390, "height": 844})
