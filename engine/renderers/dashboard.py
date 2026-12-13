@@ -158,6 +158,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
     tokens = theme.get("tokens", {}) if isinstance(theme, dict) else {}
     accent = theme.get("accent", tokens.get("accent", "#60a5fa"))
     tags_by_id = {tag.get("id"): tag for tag in tags if isinstance(tag, dict)}
+    phase_colors = {str(phase.get("id")): phase.get("color", accent) for phase in phases if isinstance(phase, dict)}
     day_cards = []
     for day in days:
         location = day.get("location") or {}
@@ -220,6 +221,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
 
         day_number = int(day.get("number", 0))
         day_id = _e(day.get("id"))
+        day_phase_color = phase_colors.get(str(day.get("phase_id", "")), accent)
         stay_status = stay.get("booking_status", "")
         stay_price = stay.get("price") if isinstance(stay.get("price"), dict) else {}
         stay_price_label = stay_price.get("display_override", "")
@@ -297,7 +299,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
         day_stops_html = f'<div class="poi-list">{stops}</div>' if stops else '<p class="empty-detail">No places listed.</p>'
         day_timeline_html = f'<div class="timeline">{timeline}</div>' if timeline else '<p class="empty-detail">No schedule entries.</p>'
         day_cards.append(
-            f'<article id="day-{day_id}" class="day-card" data-phase="{_e(day.get("phase_id", ""))}" data-search="{_e(day_search)}" data-tags="{_e(tags_text)}">'
+            f'<article id="day-{day_id}" class="day-card" data-phase="{_e(day.get("phase_id", ""))}" style="--day-phase-color:{_e(day_phase_color)}" data-search="{_e(day_search)}" data-tags="{_e(tags_text)}">'
             f'<div class="day-head day-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="details-{day_id}">'
             f'<div class="{day_box_class}"><span class="day-n">{_e(day_date_label)}</span><span class="day-dow">{_e(weekday_label)}</span></div>'
             f'<div class="day-info"><h3>{_e(location.get("name") or day.get("title", "Untitled day"))}{weather_inline}</h3>'
@@ -577,6 +579,9 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 }}
 /* Keep the universal filter discoverable on desktop as well as mobile. */
 .filter-btn[data-filter="all"] .filter-text {{ display: inline-block !important; }}
+/* Carry each canonical phase color into its day marker, as in the reference dashboard. */
+.day-card .day-num-box {{ background:var(--day-phase-color,var(--hover)) !important; color:#fff !important; }}
+.day-card .day-num-box .day-dow {{ color:rgba(255,255,255,.82) !important; }}
 .news-item {{ padding: 8px 0; border-bottom: 1px solid var(--border); display: grid; gap: 4px; }}
 .news-item a,.news-item span {{ color: var(--text); font-size: 11px; font-weight: 600; text-decoration: none; }}
 .news-item a:hover {{ color: var(--accent); }}
