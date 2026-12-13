@@ -237,3 +237,22 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Corrected the later/overriding tablet block to use the intended grid areas `"brand countdown" "clocks search"`, explicitly display clocks, and align search with clocks. The regression test remains unchanged; no assertion was weakened or removed.
 - Fix commit: `7ef397de70cc4fbada220514fa459215ac381f58`.
 - New validation for this fix is expected from the commit trigger and must be checked before claiming the tablet fix passes. Inspect the new 768 px screenshot and ensure there is no horizontal overflow.
+
+
+## Tablet header verified; day-card metadata refinement started — 2026-12-13
+
+### Tablet header: verified
+- Corrective renderer commit `7ef397de70cc4fbada220514fa459215ac381f58` passed the full Master Schema validation workflow [#49160319975](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49160319975), including Chromium integration and staging smoke test.
+- Downloaded browser artifact `16695771764` and inspected `seoul-dashboard-768.png`, `seoul-dashboard-901.png`, and the desktop screenshot.
+- At 768 px, timezone clocks and search are on the same row; header elements do not overlap. At 901 px, desktop/sidebar composition is active.
+- Mobile overflow report in the same artifact: document width 390 px, viewport 390 px, offenders empty.
+- Pages build/deploy run [#49160333442](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49160333442) succeeded for the checkpoint documentation commit. This is separate from application validation.
+
+### Day-card metadata refinement: implementation submitted, CI pending
+- Visual comparison with the Japan 2026 reference showed the candidate hotel metadata area was narrower than the reference pattern and its icon row was not explicitly right-aligned.
+- Updated the candidate day-card header to a four-column grid (date, flexible day information, hotel metadata, expand control), widened the metadata column to 170 px, and aligned the tag/icon row to the right.
+- Added a title attribute to the hotel name so truncated text remains inspectable on hover/accessibility tooling; no booking/provider/payment values were invented.
+- Added Chromium assertions for grid layout, metadata width, and full hotel-name title at 768 px and 901 px.
+- Renderer commit: `fbb8444fa2195c4ea2b2c0835e80575d4a2b57a6`.
+- Test commit / current application HEAD: `1f57c9d1c71ce4eb60641e2e8446813d1d5c4366`.
+- CI must pass and the new desktop/tablet/mobile screenshots must be visually inspected before this refinement is marked verified.
