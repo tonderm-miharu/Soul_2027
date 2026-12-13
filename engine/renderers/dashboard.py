@@ -581,7 +581,10 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   main {{ margin-top: 12px; }}
 }}
 @media (max-width: 900px) {{
-  .filter-btn[data-filter="all"] .filter-text {{ display: inline !important; font-size: 9px; }}
+  .filter-btn[data-filter="all"] {{ display: flex !important; flex: 0 0 auto; min-width: 42px; justify-content: center; padding: 6px 8px; }}
+  .filter-btn[data-filter="all"] .filter-text {{ display: inline-block !important; font-size: 9px; white-space: nowrap; }}
+  .filter-btn {{ padding: 6px 8px; }}
+  .filter-btn .tag-icon {{ width: 22px; height: 22px; }}
 }}
 @media (min-width: 901px) and (max-width: 1100px) {{
   .header-nav {{ display: block; min-width: 0; width: 100%; }}
