@@ -241,6 +241,19 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.evaluate("() => document.fonts.ready")
         self.assertTrue(self.page.evaluate("() => document.fonts.check('16px Inter')"))
         self.context.set_offline(False)
+        root_cache_keys = self.page.evaluate("() => caches.keys()")
+        self.page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
+        self.page.wait_for_function(
+            "navigator.serviceWorker && navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.includes('/seoul/')",
+            timeout=10000,
+        )
+        seoul_cache_keys = self.page.evaluate("() => caches.keys()")
+        self.assertTrue(any("/seoul/" in key for key in seoul_cache_keys))
+        self.assertTrue(all(key in seoul_cache_keys for key in root_cache_keys))
+        self.context.set_offline(True)
+        self.page.reload(wait_until="domcontentloaded")
+        self.assertIn("seoul 2027", self.page.locator("h1").inner_text().casefold())
+        self.context.set_offline(False)
 
 if __name__ == "__main__":
     unittest.main()
