@@ -291,7 +291,9 @@ def render_dashboard(context: dict[str, Any]) -> str:
             f'<div class="day-head day-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="details-{day_id}">'
             f'<div class="{day_box_class}"><span class="day-n">{_e(day_date_label)}</span><span class="day-dow">{_e(weekday_label)}</span></div>'
             f'<div class="day-info"><h3>{_e(location.get("name") or day.get("title", "Untitled day"))}{weather_inline}</h3>'
-            f'<p>{_e(day.get("title", "Untitled day"))}</p></div>'
+            f'<p>{_e(day.get("title", "Untitled day"))}</p>'
+            + (f'<small class="day-subtitle">{_e(day.get("subtitle"))}</small>' if day.get("subtitle") else "")
+            + '</div>'
             + day_hotel
             + '<span class="expand-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div>'
             + f'<div id="details-{day_id}" class="day-body"><div class="day-body-inner">'
