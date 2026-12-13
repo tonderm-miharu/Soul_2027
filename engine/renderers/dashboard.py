@@ -575,6 +575,8 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .search-wrapper {{ display: flex; flex: 0 0 140px !important; width: 140px !important; max-width: 140px !important; min-width: 140px !important; }}
   .nav-search {{ display: block; flex: 0 0 140px !important; width: 140px !important; max-width: 140px !important; min-width: 140px !important; box-sizing: border-box !important; }}
 }}
+/* Keep the universal filter discoverable on desktop as well as mobile. */
+.filter-btn[data-filter="all"] .filter-text {{ display: inline-block !important; }}
 .news-item {{ padding: 8px 0; border-bottom: 1px solid var(--border); display: grid; gap: 4px; }}
 .news-item a,.news-item span {{ color: var(--text); font-size: 11px; font-weight: 600; text-decoration: none; }}
 .news-item a:hover {{ color: var(--accent); }}
