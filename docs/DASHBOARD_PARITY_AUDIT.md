@@ -160,3 +160,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### POI, notes and tasks — visual review/refinement
 - Artifact 16697979349 from successful CI #49167798046 was inspected: expanded POIs and notes are visible; weather fallback dialog also reviewed. Coordinate-based map links and accessibility assertions passed.
 - New renderer commit 85c997491b8f315802c4424f40a1c1b687a7bd82 adds semantic note markers and improved day-task checkbox visual/focus/checked states; CI #49168046089 pending.
+
+
+### Notes and per-day tasks — pending CI
+- Added typed SVG note markers and improved day-task checkbox accessibility/checked appearance in renderer commit 85c997491b8f315802c4424f40a1c1b687a7bd82.
+- First run failed before tests because test fixture note objects omitted required IDs. Corrected fixture in commit 99ce39f5e083ba5175b35b2ed3358c39fda132c1. CI #49168172295 pending.

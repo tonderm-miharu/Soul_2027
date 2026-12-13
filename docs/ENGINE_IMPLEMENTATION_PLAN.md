@@ -730,3 +730,7 @@ Remaining parity/release work:
 ### POI/weather verification and notes/tasks refinement — 2026-12-13
 - CI #49167798046 passed. Artifact 16697979349 visually reviewed for expanded POI/notes and weather fallback. POI/map and seasonal fallback browser assertions passed.
 - Renderer/test commit 85c997491b8f315802c4424f40a1c1b687a7bd82 adds note-kind icons and improves day-task checkbox accessibility and checked state. CI #49168046089 pending.
+
+
+### Notes and per-day tasks — 2026-12-13
+- Renderer/test change 85c997491b8f315802c4424f40a1c1b687a7bd82 adds semantic note markers and accessible task checkbox styling. Initial fixture was invalid because notes lacked required IDs; fixed in 99ce39f5e083ba5175b35b2ed3358c39fda132c1. CI #49168172295 pending.

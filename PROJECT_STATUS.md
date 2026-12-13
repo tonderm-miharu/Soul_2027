@@ -25,7 +25,7 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes any older "pending", "next", or "latest" status statements in the historical notes below. When entries conflict, use this section and verify GitHub Actions.
 
-- Latest application/test commit: `85c997491b8f315802c4424f40a1c1b687a7bd82` (adds typed note markers and styled day-task checkbox state). CI #49168046089 pending.
+- Latest application/test commit: `99ce39f5e083ba5175b35b2ed3358c39fda132c1` (adds required IDs to test-only note objects). Renderer change 85c997491b8f315802c4424f40a1c1b687a7bd82 remains under validation.
 - Renderer change: `c673156fc169c28e16d5ae86d8161b5d379c9d69`.
 - Latest fully CI-verified application/test commit: `ec8fa30ebd69e128950e687aed183c0aa4247f03`; full validation [#49167653485](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49167653485) passed, including semantic, migration, renderer, Chromium, PDF and staging checks. It contains timeline full-expansion assertions, seasonal weather fallback coverage, POI map-link behavior and day-note checks. Earlier timeline screenshot artifact `16698118312` was visually inspected: expanded Schedule and Places content is fully visible without clipping.
 - Complete-month calendar implementation: renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser test commit `d154f13865951a899653bf2e81b0744ca4544a13`. Calendar now renders every date in each trip month, including muted, non-clickable dates outside the itinerary. Active trip days remain clickable and retain canonical phase-color markers and synchronized selected state. Test verifies June 2027 contains all 30 dates, including 21 inactive dates before the June 22 pilot start.
@@ -428,3 +428,9 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Weather fallback dialog screenshot 16697979349 was also inspected; seasonal fallback cards show the configured temperature range, description and attribution. Live forecast refresh remains unverified because the master test dates are outside the 16-day horizon.
 - New renderer commit 85c997491b8f315802c4424f40a1c1b687a7bd82 adds reference-style SVG markers for info/tip/warning/highlight/reminder notes and preserves semantic kind classes. Day-task checkboxes now have visible green accent, keyboard focus outline and checked-text treatment. Generated weather fixture includes test-only notes and a task to exercise these elements.
 - CI #49168046089 pending; verify note icons, task interaction and persistence/checked appearance before marking complete.
+
+
+### Notes and per-day task presentation — pending CI (2026-12-13)
+- Renderer change 85c997491b8f315802c4424f40a1c1b687a7bd82 adds reference-style SVG markers for note kinds and improves native day-task checkbox color, keyboard focus and checked-text treatment.
+- First CI #49168046089 failed during fixture setup because note objects lacked schema-required stable IDs; no browser test executed and no renderer defect was identified. Added IDs to the test-only note fixture in commit 99ce39f5e083ba5175b35b2ed3358c39fda132c1.
+- CI #49168172295 is running. It should verify warning/tip icons, checkbox interaction and checked text style. Do not mark the changes complete until CI and screenshot review pass.
