@@ -4,6 +4,10 @@ Repository for the Seoul 2027 pilot of the reusable trip-dashboard and A4-guide 
 
 > **Current state:** the Master Trip Engine 1.0, canonical schema, migration adapter and staging renderers are implemented and covered by CI. The migrated Seoul candidate is **not yet approved for publication**. The existing docs output and legacy trip.json remain untouched by the new engine.
 
+## Project continuation / current status
+
+**For a new AI/chat session, start with [PROJECT_STATUS.md](PROJECT_STATUS.md).** It is the primary handoff checkpoint: verified state, latest CI baseline, guardrails and next concrete actions. Then read the implementation plan and dashboard parity audit linked there.
+
 ## What is in this repository
 
 | Path | Purpose |
@@ -15,7 +19,9 @@ Repository for the Seoul 2027 pilot of the reusable trip-dashboard and A4-guide 
 | tools/migrate_legacy_trip.py | Read-only adapter from the legacy trip format to Master Schema 1.0. |
 | tools/test_validate_master_trip.py | Semantic validator regression tests. |
 | engine/tests/reference/japan2026/ | Immutable, pinned Japan 2026 HTML references used for comparison. |
-| docs/ENGINE_IMPLEMENTATION_PLAN.md | Approved architecture, release gates, decisions and current implementation log. |
+| PROJECT_STATUS.md | Primary continuation checkpoint for new conversations/agents. |
+| AGENTS.md | Instructions for coding agents to read and maintain the checkpoint. |
+| docs/ENGINE_IMPLEMENTATION_PLAN.md | Approved architecture, release gates, decisions and detailed implementation history. |
 | trip.json, build.py, JAK_ZACIT.md | Existing legacy workflow. Kept in place while the new engine is being validated. |
 
 ## Development setup
