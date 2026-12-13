@@ -139,3 +139,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### Weather fallback lifecycle regression — pending CI
 - Added a separate generated test fixture with explicit weather enablement, location coordinates and a May seasonal fallback. Chromium test checks inline day-card weather, expanded detail and the weather dialog's fallback values/label. Source master fixture and Seoul pilot remain unchanged.
 - Test commit da98ed8f28159da370e6d07eba8e3496c06bcabd; CI #49167089090 pending.
+
+
+### Weather fallback and POI map-link tests — pending CI
+- Weather browser fixture now uses a real canonical guide-region ID (`guide-arrival`) after semantic validation rejected an invented region ID. It exercises seasonal fallback values in inline card, expanded details and weather dialog.
+- Migrated Seoul browser test now asserts three POIs, safe Google Maps link behavior, and visible day notes. Commit 319bf458937cfea3b77e45e82ad71a35b518de87; CI #49167259570 pending.
