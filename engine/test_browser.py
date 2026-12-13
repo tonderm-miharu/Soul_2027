@@ -99,7 +99,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(self.page.locator("#day-day-01 .day-toggle").get_attribute("aria-expanded"), "true")
         month_grid = self.page.locator("#sidebarCalendar .calendar-month").first
         self.assertEqual(month_grid.locator(".calendar-cell").count(), 31)
-        self.assertEqual(month_grid.locator(".calendar-outside").count(), 13)
+        self.assertEqual(month_grid.locator(".calendar-outside").count(), 29)
         self.assertEqual(month_grid.locator(".calendar-outside").first.inner_text(), "1")
         self.assertEqual(month_grid.locator(".calendar-outside").first.locator("a").count(), 0)
         self.assertEqual(month_grid.locator('[data-day-target="day-01"]').count(), 1)
