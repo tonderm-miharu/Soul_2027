@@ -43,12 +43,12 @@ class BrowserIntegrationTests(unittest.TestCase):
             "fallback": {
                 "strategy": "seasonal_region_month",
                 "defaults": [{
-                    "region_id": "central-europe", "month": 5,
+                    "region_id": "guide-arrival", "month": 5,
                     "description": "Mild and partly cloudy", "min_temp_c": 9, "max_temp_c": 18,
                 }],
             },
         }
-        weather_data["locations"][0]["region_id"] = "central-europe"
+        weather_data["locations"][0]["region_id"] = "guide-arrival"
         weather_data["locations"][0]["coordinates"] = {"latitude": 47.0, "longitude": 14.0}
         weather_path = Path(cls.temp.name) / "weather-trip.json"
         weather_path.write_text(json.dumps(weather_data, ensure_ascii=False), encoding="utf-8")
