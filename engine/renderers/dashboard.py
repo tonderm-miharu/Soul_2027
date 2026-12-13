@@ -532,6 +532,8 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 </style><style>{reference_css}</style>
 <style>
 /* Engine-specific corrections layered over the pinned reference design tokens. */
+.search-wrapper {{ flex: 0 1 180px; width: 180px; max-width: 180px; min-width: 130px; }}
+.nav-search {{ display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }}
 .progress-strip {{ background: #0a0a0a; }}
 .progress-phases {{ display: flex !important; align-items: stretch; justify-content: center; gap: 5px; min-width: max-content; width: 100%; }}
 .progress-phases > .progress-phase {{ display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; flex: 1 1 0; width: auto; min-width: 90px; min-height: 38px; font-size: 10px !important; line-height: 1.25; white-space: normal; }}
