@@ -78,6 +78,40 @@ def _render_note(note: Any) -> str:
     return f'<li class="note-item note-{kind}">{_e(value)}</li>'
 
 
+def _weather_icon_svg(description: Any, region_id: str = "") -> str:
+    """Small inline SVG weather icon; no remote icon or font dependency."""
+    value = str(description or "").casefold()
+    if region_id == "transit" or "flight" in value:
+        kind = "flight"
+    elif any(word in value for word in ("thunder", "storm", "hail")):
+        kind = "storm"
+    elif any(word in value for word in ("snow", "sleet")):
+        kind = "snow"
+    elif any(word in value for word in ("rain", "drizzle", "shower")):
+        kind = "rain"
+    elif any(word in value for word in ("fog", "mist")):
+        kind = "fog"
+    elif "partly" in value or "variable" in value:
+        kind = "partly"
+    elif any(word in value for word in ("cloud", "overcast")):
+        kind = "cloudy"
+    elif any(word in value for word in ("sun", "clear")):
+        kind = "sun"
+    else:
+        kind = "partly"
+    paths = {
+        "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+        "partly": '<path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2"/><circle cx="12" cy="10" r="4"/><path d="M18 18H6a4 4 0 010-8h.29a6 6 0 0111.42 0H18a4 4 0 010 8z"/>',
+        "cloudy": '<path d="M18 18H6a4 4 0 010-8h.29a6 6 0 0111.42 0H18a4 4 0 010 8z"/>',
+        "rain": '<path d="M16 13v8M8 13v8M12 15v8"/><path d="M20 16.58A5 5 0 0018 7h-1.26A8 8 0 104 15.25"/>',
+        "snow": '<path d="M20 17.58A5 5 0 0018 8h-1.26A8 8 0 104 16.25"/><path d="M8 20h.01M12 21h.01M16 20h.01M12 17h.01"/>',
+        "storm": '<path d="M19 16.9A5 5 0 0018 7h-1.26a8 8 0 10-11.62 9"/><path d="M13 11l-4 6h5l-1 5"/>',
+        "fog": '<path d="M4 14h16M4 10h16M4 18h16"/>',
+        "flight": '<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5v5.5l-2 1.5v1.5l3.5-1 3.5 1v-1.5l-2-1.5v-5.5l8 2.5z"/>'
+    }
+    return f'<svg class="weather-icon wi-{kind}" viewBox="0 0 24 24" aria-hidden="true">{paths[kind]}</svg>'
+
+
 def render_dashboard(context: dict[str, Any]) -> str:
     trip = context["trip"]
     days = context["days"]
@@ -90,6 +124,9 @@ def render_dashboard(context: dict[str, Any]) -> str:
     contacts = context.get("contacts", [])
     transports = context.get("transport_segments", [])
     links = context.get("links", [])
+    weather = context.get("weather", {}) or {}
+    weather_enabled = bool(weather.get("enabled"))
+    weather_defaults = ((weather.get("fallback") or {}).get("defaults") or [])
     theme = context.get("presentation", {}).get("theme", {})
     tokens = theme.get("tokens", {}) if isinstance(theme, dict) else {}
     accent = theme.get("accent", tokens.get("accent", "#60a5fa"))
@@ -159,6 +196,50 @@ def render_dashboard(context: dict[str, Any]) -> str:
         day_number = int(day.get("number", 0))
         day_id = _e(day.get("id"))
         stay_status = stay.get("booking_status", "")
+        try:
+            day_date = date.fromisoformat(day.get("date", ""))
+            day_date_label = day_date.strftime("%d.%m")
+            weekday_label = day_date.strftime("%a")
+            weather_month = day_date.month
+        except (TypeError, ValueError):
+            day_date_label = str(day.get("date", ""))
+            weekday_label = ""
+            weather_month = 0
+        weather_location = day.get("weather_location") or location
+        weather_region = weather_location.get("region_id") or day.get("region_id") or ""
+        weather_fallback = next((
+            item for item in weather_defaults
+            if item.get("region_id") == weather_region and item.get("month") == weather_month
+        ), None)
+        weather_inline = ""
+        weather_detail = ""
+        if weather_enabled:
+            inline_icon = _weather_icon_svg(
+                weather_fallback.get("description", "") if weather_fallback else "",
+                weather_region
+            ) if weather_fallback else ""
+            inline_temp = (
+                f'{round(weather_fallback["max_temp_c"])}°C'
+                if weather_fallback and weather_fallback.get("max_temp_c") is not None else ""
+            )
+            weather_inline = (
+                f'<span class="weather-inline" id="weather-inline-{day_id}" data-weather-day="{day_id}" '
+                f'title="{_e(weather_fallback.get("description", "Weather forecast") if weather_fallback else "Weather forecast")}">'
+                f'{inline_icon}<span class="weather-inline-temp">{_e(inline_temp)}</span></span>'
+            )
+            if weather_fallback:
+                low = weather_fallback.get("min_temp_c")
+                high = weather_fallback.get("max_temp_c")
+                temp_label = f'{round(low)}–{round(high)}°C' if low is not None and high is not None else "Seasonal outlook"
+                weather_detail = (
+                    f'<div class="weather-detail" id="weather-detail-{day_id}" data-weather-detail="{day_id}">'
+                    f'<span class="weather-detail-icon">{_weather_icon_svg(weather_fallback.get("description", ""), weather_region)}</span>'
+                    f'<div class="weather-detail-info"><div class="weather-detail-temp">{_e(temp_label)} '
+                    f'<span class="weather-badge weather-avg">seasonal average</span></div>'
+                    f'<div class="weather-detail-desc">{_e(weather_fallback.get("description", "Seasonal outlook"))}</div></div></div>'
+                )
+            else:
+                weather_detail = f'<div class="weather-detail" id="weather-detail-{day_id}" data-weather-detail="{day_id}" hidden></div>'
         day_hotel = (
             f'<span class="day-hotel"><strong>{_e(accommodation.get("name", ""))}</strong>'
             + (f'<small>{_e(stay_status.replace("_", " ").title())}</small>' if stay_status else "")
@@ -169,13 +250,14 @@ def render_dashboard(context: dict[str, Any]) -> str:
         day_cards.append(
             f'<article id="day-{day_id}" class="day-card" data-phase="{_e(day.get("phase_id", ""))}" data-search="{_e(day_search)}" data-tags="{_e(tags_text)}">'
             f'<button class="day-toggle" aria-expanded="false" aria-controls="details-{day_id}">'
-            f'<span class="day-number"><span class="day-n">{day_number:02d}</span></span>'
-            f'<span class="day-heading"><strong>{_e(day.get("title", "Untitled day"))}</strong>'
-            f'<small>{_e(day.get("date", ""))} · {_e(location.get("name", ""))}</small>{subtitle}</span>'
+            f'<span class="day-num-box"><span class="day-n">{_e(day_date_label)}</span><span class="day-dow">{_e(weekday_label)}</span></span>'
+            f'<span class="day-info"><h3>{_e(location.get("name") or day.get("title", "Untitled day"))}{weather_inline}</h3>'
+            f'<p>{_e(day.get("title", "Untitled day"))}{(" – " + _e(day.get("subtitle"))) if day.get("subtitle") else ""}</p></span>'
             + (f'<span class="day-tags">{day_tags_html}</span>' if day_tags_html else "")
             + day_hotel
-            + '<span class="expand-icon" aria-hidden="true">＋</span></button>'
+            + '<span class="expand-icon" aria-hidden="true">⌄</span></button>'
             + f'<div id="details-{day_id}" class="day-details" hidden>'
+            + weather_detail
             + '<section class="detail-section day-timeline"><h3>Schedule</h3><ul class="timeline">' + (timeline or '<li class="timeline-empty">No schedule entries.</li>') + '</ul></section>'
             + f'<section class="detail-section day-notes"><h3>Places & notes</h3><ul class="poi-list">{stops}{notes}</ul></section>'
             + (f'<p class="stay">{_e(stay_status.replace("_", " ").title())}</p>' if stay_status else "")
@@ -347,8 +429,6 @@ def render_dashboard(context: dict[str, Any]) -> str:
         f'<span>{task_status_counts["done"]} done</span><span>{task_status_counts["cancelled"]} cancelled</span></div></section>'
         f'<section class="overview-section"><h3>Journey phases</h3><ol class="overview-phases">{phase_summaries or "<li>No phases defined.</li>"}</ol></section>'
     )
-    weather = context.get("weather", {}) or {}
-    weather_enabled = bool(weather.get("enabled"))
     weather_days = [
         {
             "id": day.get("id"), "date": day.get("date"),
@@ -386,8 +466,8 @@ header{{position:sticky;top:0;z-index:5;background:#0a0a0aeF;backdrop-filter:blu
 .trip-dates{{color:var(--muted);font-size:12px}}input[type=search]{{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:11px 13px;min-width:min(280px,80vw)}}
 main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 20px}}h1{{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 8px}}.sub{{color:var(--muted)}}
 .filters{{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}}button{{font:inherit;cursor:pointer}}.filter{{background:var(--card);color:var(--dim);border:1px solid var(--border);padding:7px 13px;border-radius:99px}}.filter.active{{background:var(--accent);border-color:var(--accent);color:#07111f}}
-.day-list{{display:grid;gap:10px}}.day-card{{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .18s,background .18s}}.day-card:hover{{border-color:#3a3a3a}}.day-toggle{{display:flex;align-items:center;gap:15px;width:100%;min-height:78px;padding:14px 16px;background:transparent;color:inherit;border:0;text-align:left}}.day-toggle:hover{{background:var(--hover)}}.day-toggle:focus-visible{{outline:2px solid var(--accent);outline-offset:-3px}}.day-number{{display:grid;place-items:center;min-width:48px;min-height:48px;background:var(--hover);border-radius:8px;color:var(--accent)}}.day-n{{font:700 22px/1 Oxanium,system-ui;font-variant-numeric:tabular-nums}}.day-heading{{display:grid;gap:3px;flex:1;min-width:0}}.day-heading strong{{font-size:15px;line-height:1.3}}.day-heading small,.day-subtitle{{color:var(--muted);font-size:11px}}.day-subtitle{{font-style:italic}}.day-tags{{display:flex;gap:6px;align-items:center;flex-wrap:wrap}}.day-tag{{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid var(--border);border-radius:99px;color:var(--tag-color,var(--dim));font-size:10px;white-space:nowrap}}.day-tag-icon{{font-size:12px}}.day-hotel{{display:grid;gap:2px;max-width:145px;text-align:right}}.day-hotel strong{{font-size:11px;color:var(--text);font-weight:600}}.day-hotel small{{font-size:9px;color:var(--muted)}}.expand-icon{{color:var(--muted);font-size:18px;transition:transform .18s}}.day-toggle[aria-expanded="true"] .expand-icon{{transform:rotate(45deg)}}.day-details{{padding:18px 22px 20px 80px;display:grid;grid-template-columns:1fr 1fr;gap:22px;border-top:1px solid var(--border)}}.detail-section{{min-width:0}}.day-details h3{{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);margin:0 0 12px;padding-bottom:7px;border-bottom:1px solid var(--border)}}.day-details ul{{padding:0;margin:0;list-style:none;color:var(--dim)}}.day-details li{{margin:0}}.timeline{{display:grid;gap:0}}.timeline-item{{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:8px 0 8px 12px;border-left:1px solid var(--border);position:relative}}.timeline-item:before{{content:"";position:absolute;left:-4px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--accent)}}.timeline-time{{font:10px Oxanium,system-ui;color:var(--accent);font-variant-numeric:tabular-nums}}.timeline-content{{display:grid;gap:3px}}.timeline-content strong{{font-size:12px;color:var(--text);font-weight:500}}.timeline-content small{{font-size:11px;color:var(--muted)}}.timeline-status{{width:max-content;padding:2px 6px;border-radius:4px;background:var(--hover);color:var(--muted);font-size:9px}}.timeline-empty{{font-size:11px;color:var(--muted);padding:8px 0}}.poi-list{{display:grid;gap:10px}}.stop-item{{display:grid;gap:3px;padding:8px 0;border-bottom:1px solid var(--border)}}.stop-item strong{{font-size:12px;color:var(--text)}}.stop-item small{{color:var(--muted);font-size:11px;line-height:1.45}}.stop-actions{{display:flex;gap:10px;flex-wrap:wrap}}.note-item{{padding:5px 0 5px 12px;position:relative;color:var(--dim);font-size:11px}}.note-item:before{{content:"›";position:absolute;left:0;color:var(--accent)}}.note-warning{{color:#fca5a5}}.note-warning:before{{color:#ef4444}}.note-tip{{color:#86efac}}.note-tip:before{{color:#22c55e}}.note-highlight{{color:var(--text);font-weight:600}}.stay{{grid-column:1/-1;color:var(--muted);font-size:11px}}
- .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 17px DSEG7,Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.data-actions,.stop-actions{{display:flex;gap:10px;flex-wrap:wrap}}.data-actions a,.stop-actions a{{color:var(--accent);font-size:11px;text-decoration:none}}.data-actions a:hover,.stop-actions a:hover{{text-decoration:underline}}.stop-item{{margin:8px 0}}.stop-item strong,.stop-item small,.stop-item .stop-actions{{display:block}}.stop-item small{{color:var(--muted);font-size:11px}}.link-row:hover{{border-color:var(--accent)}}.quick-nav{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}}.quick-nav button{{background:var(--card);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:8px 12px}}dialog{{width:min(760px,calc(100% - 28px));max-height:82vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px}}dialog::backdrop{{background:#000b}}.dialog-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--card);padding:2px 0 12px}}.dialog-close{{background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:6px 10px}}.calendar-list{{display:grid;gap:20px}}.calendar-month h3{{font-size:14px;color:var(--text);margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid var(--border)}}.calendar-grid{{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}}.calendar-weekday{{text-align:center;color:var(--muted);font-size:11px;padding:3px}}.calendar-empty{{min-height:48px}}.calendar-cell{{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--text);text-decoration:none;overflow:hidden}}.calendar-cell strong{{font-size:13px;color:var(--accent)}}.calendar-cell small{{display:block;max-width:100%;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}.calendar-cell.weekend{{background:#20242b}}.calendar-cell.today{{outline:2px solid #fff;outline-offset:1px}}.calendar-cell:hover{{border-color:var(--accent);background:#242a33}}@media(max-width:520px){{.calendar-grid{{gap:3px}}.calendar-cell,.calendar-empty{{min-height:43px}}.calendar-cell small{{font-size:8px}}}}.weather-toolbar{{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}}.weather-toolbar button{{background:var(--hover);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:7px 11px}}.weather-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:12px}}.weather-card{{display:grid;gap:4px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.weather-card strong{{color:var(--text)}}.weather-card small,.weather-status{{color:var(--muted);font-size:11px}}.weather-temp{{font-size:19px;color:var(--accent);font-weight:700}}.weather-live{{color:#34d399}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;align-items:flex-start;padding:10px 0;color:var(--dim);border-bottom:1px solid var(--border)}}.task input{{accent-color:var(--accent);margin-top:4px}}.task-content{{display:grid;gap:3px;min-width:0}}.task-content strong{{font-size:13px;color:var(--text)}}.task-content small,.task-content a{{font-size:11px;color:var(--muted)}}.task-content a{{width:max-content;color:var(--accent)}}.task-urgent .task-meta,.task-high .task-meta{{color:#fbbf24}}.task-group h3,.overview-section h3{{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.task-group+.task-group{{margin-top:18px}}.overview-section{{margin-top:18px}}.overview-status{{display:flex;gap:8px;flex-wrap:wrap}}.overview-status span{{padding:6px 9px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--dim);font-size:12px}}.overview-phases{{padding-left:20px;color:var(--dim)}}.overview-phases li{{padding:5px 0}}.overview-phases li span{{float:right;color:var(--muted);font-size:12px}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
+.day-list{{display:grid;gap:10px}}.day-card{{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .18s,background .18s}}.day-card:hover{{border-color:#3a3a3a}}.day-toggle{{display:flex;align-items:center;gap:15px;width:100%;min-height:78px;padding:14px 16px;background:transparent;color:inherit;border:0;text-align:left}}.day-toggle:hover{{background:var(--hover)}}.day-toggle:focus-visible{{outline:2px solid var(--accent);outline-offset:-3px}}.day-num-box{{display:grid;place-items:center;align-content:center;gap:4px;min-width:54px;min-height:58px;background:var(--hover);border-radius:8px;color:var(--accent);flex-shrink:0}}.day-n{{font:700 18px/1 Oxanium,system-ui;font-variant-numeric:tabular-nums}}.day-dow{{font:600 9px/1 Inter,system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}}.day-info{{display:grid;gap:3px;flex:1;min-width:0}}.day-info h3{{font-size:15px;line-height:1.3;margin:0;color:var(--text)}}.day-info p{{font-size:11px;margin:0;color:var(--muted)}}.day-info small,.day-subtitle{{color:var(--muted);font-size:11px}}.day-subtitle{{font-style:italic}}.day-tags{{display:flex;gap:6px;align-items:center;flex-wrap:wrap}}.day-tag{{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid var(--border);border-radius:99px;color:var(--tag-color,var(--dim));font-size:10px;white-space:nowrap}}.day-tag-icon{{font-size:12px}}.day-hotel{{display:grid;gap:2px;max-width:145px;text-align:right}}.day-hotel strong{{font-size:11px;color:var(--text);font-weight:600}}.day-hotel small{{font-size:9px;color:var(--muted)}}.expand-icon{{color:var(--muted);font-size:18px;transition:transform .18s}}.day-toggle[aria-expanded="true"] .expand-icon{{transform:rotate(45deg)}}.day-details{{padding:18px 22px 20px 80px;display:grid;grid-template-columns:1fr 1fr;gap:22px;border-top:1px solid var(--border)}}.detail-section{{min-width:0}}.day-details h3{{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);margin:0 0 12px;padding-bottom:7px;border-bottom:1px solid var(--border)}}.day-details ul{{padding:0;margin:0;list-style:none;color:var(--dim)}}.day-details li{{margin:0}}.timeline{{display:grid;gap:0}}.timeline-item{{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:8px 0 8px 12px;border-left:1px solid var(--border);position:relative}}.timeline-item:before{{content:"";position:absolute;left:-4px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--accent)}}.timeline-time{{font:10px Oxanium,system-ui;color:var(--accent);font-variant-numeric:tabular-nums}}.timeline-content{{display:grid;gap:3px}}.timeline-content strong{{font-size:12px;color:var(--text);font-weight:500}}.timeline-content small{{font-size:11px;color:var(--muted)}}.timeline-status{{width:max-content;padding:2px 6px;border-radius:4px;background:var(--hover);color:var(--muted);font-size:9px}}.timeline-empty{{font-size:11px;color:var(--muted);padding:8px 0}}.poi-list{{display:grid;gap:10px}}.stop-item{{display:grid;gap:3px;padding:8px 0;border-bottom:1px solid var(--border)}}.stop-item strong{{font-size:12px;color:var(--text)}}.stop-item small{{color:var(--muted);font-size:11px;line-height:1.45}}.stop-actions{{display:flex;gap:10px;flex-wrap:wrap}}.note-item{{padding:5px 0 5px 12px;position:relative;color:var(--dim);font-size:11px}}.note-item:before{{content:"›";position:absolute;left:0;color:var(--accent)}}.note-warning{{color:#fca5a5}}.note-warning:before{{color:#ef4444}}.note-tip{{color:#86efac}}.note-tip:before{{color:#22c55e}}.note-highlight{{color:var(--text);font-weight:600}}.stay{{grid-column:1/-1;color:var(--muted);font-size:11px}}
+ .progress-strip{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;margin:0 0 18px}}.phase{{flex:1;min-width:110px;text-align:left;background:var(--card);color:var(--dim);border:1px solid var(--border);border-top:3px solid var(--phase-color);border-radius:8px;padding:8px 10px}}.phase span,.phase i{{display:block}}.phase span{{font-size:12px;font-weight:700}}.phase i{{font-size:10px;color:var(--muted);font-style:normal}}.clocks{{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 16px}}.clock{{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;min-width:100px}}.clock small,.clock strong{{display:block}}.clock small{{font-size:10px;color:var(--muted)}}.clock strong{{font:700 17px DSEG7,Oxanium,system-ui;font-variant-numeric:tabular-nums}}.data-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}}.data-row{{display:grid;gap:3px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:12px;text-decoration:none;overflow-wrap:anywhere}}.data-row strong{{color:var(--text);font-size:14px}}.data-actions,.stop-actions{{display:flex;gap:10px;flex-wrap:wrap}}.data-actions a,.stop-actions a{{color:var(--accent);font-size:11px;text-decoration:none}}.data-actions a:hover,.stop-actions a:hover{{text-decoration:underline}}.stop-item{{margin:8px 0}}.stop-item strong,.stop-item small,.stop-item .stop-actions{{display:block}}.stop-item small{{color:var(--muted);font-size:11px}}.link-row:hover{{border-color:var(--accent)}}.quick-nav{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}}.quick-nav button{{background:var(--card);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:8px 12px}}dialog{{width:min(760px,calc(100% - 28px));max-height:82vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px}}dialog::backdrop{{background:#000b}}.dialog-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--card);padding:2px 0 12px}}.dialog-close{{background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:6px 10px}}.calendar-list{{display:grid;gap:20px}}.calendar-month h3{{font-size:14px;color:var(--text);margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid var(--border)}}.calendar-grid{{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}}.calendar-weekday{{text-align:center;color:var(--muted);font-size:11px;padding:3px}}.calendar-empty{{min-height:48px}}.calendar-cell{{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--text);text-decoration:none;overflow:hidden}}.calendar-cell strong{{font-size:13px;color:var(--accent)}}.calendar-cell small{{display:block;max-width:100%;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}.calendar-cell.weekend{{background:#20242b}}.calendar-cell.today{{outline:2px solid #fff;outline-offset:1px}}.calendar-cell:hover{{border-color:var(--accent);background:#242a33}}@media(max-width:520px){{.calendar-grid{{gap:3px}}.calendar-cell,.calendar-empty{{min-height:43px}}.calendar-cell small{{font-size:8px}}}}.weather-icon{{width:20px;height:20px;fill:none;stroke:var(--wi-color,#fbbf24);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}}.wi-sun{{--wi-color:#f59e0b}}.wi-partly{{--wi-color:#d8c08a}}.wi-cloudy,.wi-fog{{--wi-color:var(--muted)}}.wi-rain{{--wi-color:#60a5fa}}.wi-snow{{--wi-color:#93c5fd}}.wi-storm{{--wi-color:#a78bfa}}.wi-flight{{--wi-color:var(--dim)}}.weather-inline{{display:inline-flex;align-items:center;gap:5px;margin-left:7px;vertical-align:middle;color:var(--dim);font-size:11px;font-weight:600;white-space:nowrap}}.weather-inline-temp{{color:var(--text)}}.weather-detail{{display:flex;align-items:center;gap:14px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;margin-bottom:14px;grid-column:1/-1}}.weather-detail-icon .weather-icon{{width:42px;height:42px}}.weather-detail-info{{display:grid;gap:3px}}.weather-detail-temp{{font-size:18px;font-weight:700}}.weather-detail-desc{{font-size:11px;color:var(--muted)}}.weather-badge{{font-size:9px;padding:3px 6px;border-radius:4px;background:var(--hover);color:var(--muted);font-weight:500;vertical-align:middle}}.weather-live{{background:#064e3b;color:#6ee7b7}}.weather-avg{{background:#303030;color:#bbb}}.weather-toolbar{{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}}.weather-toolbar button{{background:var(--hover);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:7px 11px}}.weather-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:12px}}.weather-card{{display:grid;gap:4px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.weather-card strong{{color:var(--text)}}.weather-card small,.weather-status{{color:var(--muted);font-size:11px}}.weather-temp{{font-size:19px;color:var(--accent);font-weight:700}}.weather-live{{color:#34d399}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;align-items:flex-start;padding:10px 0;color:var(--dim);border-bottom:1px solid var(--border)}}.task input{{accent-color:var(--accent);margin-top:4px}}.task-content{{display:grid;gap:3px;min-width:0}}.task-content strong{{font-size:13px;color:var(--text)}}.task-content small,.task-content a{{font-size:11px;color:var(--muted)}}.task-content a{{width:max-content;color:var(--accent)}}.task-urgent .task-meta,.task-high .task-meta{{color:#fbbf24}}.task-group h3,.overview-section h3{{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.task-group+.task-group{{margin-top:18px}}.overview-section{{margin-top:18px}}.overview-status{{display:flex;gap:8px;flex-wrap:wrap}}.overview-status span{{padding:6px 9px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--dim);font-size:12px}}.overview-phases{{padding-left:20px;color:var(--dim)}}.overview-phases li{{padding:5px 0}}.overview-phases li span{{float:right;color:var(--muted);font-size:12px}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
 [hidden]{{display:none!important}}@media(max-width:650px){{.header-inner{{padding:13px 16px}}main{{padding:0 14px}}.day-tags,.day-hotel{{display:none}}.day-number{{min-width:42px;min-height:42px}}.day-n{{font-size:19px}}.day-details{{padding:16px;grid-template-columns:1fr}}.timeline-item{{grid-template-columns:72px minmax(0,1fr)}}.trip-dates{{display:none}}}}
 @media print{{header{{position:static}}.quick-nav,.filters,.panel,header input[type=search],dialog{{display:none!important}}.day-details{{display:grid!important}}.day-toggle{{padding:9px;color:#111}}body{{background:white;color:#111}}.day-card{{break-inside:avoid;border-color:#ccc;background:white;color:#111}}.day-heading small,.day-meta{{color:#555}}}}
 </style></head>
@@ -452,6 +532,27 @@ if(weatherCfg.enabled){{
      const temp=live&&fresh(live)?(Math.round(live.min)+'–'+Math.round(live.max)+'°C'):(data.min_temp_c!==undefined&&data.max_temp_c!==undefined?Math.round(data.min_temp_c)+'–'+Math.round(data.max_temp_c)+'°C':'Seasonal');
      return '<article class="weather-card"><strong>'+esc(day.date)+' · '+esc(day.title)+'</strong><small>'+esc(day.location)+'</small><span class="weather-temp">'+esc(temp)+'</span><span>'+esc(live&&fresh(live)?live.description:(data.description||'Seasonal outlook'))+'</span><small class="'+(live&&fresh(live)?'weather-live':'')+'">'+(live&&fresh(live)?'Live forecast':'Seasonal reference')+'</small></article>';
    }}).join('');
+   const weatherIcon=code=>{{
+     const kind=code===0||code===1?'sun':[2].includes(code)?'partly':[3].includes(code)?'cloudy':[45,48].includes(code)?'fog':[71,73,75,77,85,86].includes(code)?'snow':[95,96,99].includes(code)?'storm':[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)?'rain':'partly';
+     const paths={{sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',partly:'<path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2"/><circle cx="12" cy="10" r="4"/><path d="M18 18H6a4 4 0 010-8h.29a6 6 0 0111.42 0H18a4 4 0 010 8z"/>',cloudy:'<path d="M18 18H6a4 4 0 010-8h.29a6 6 0 0111.42 0H18a4 4 0 010 8z"/>',fog:'<path d="M4 14h16M4 10h16M4 18h16"/>',rain:'<path d="M16 13v8M8 13v8M12 15v8"/><path d="M20 16.58A5 5 0 0018 7h-1.26A8 8 0 104 15.25"/>',snow:'<path d="M20 17.58A5 5 0 0018 8h-1.26A8 8 0 104 16.25"/><path d="M8 20h.01M12 21h.01M16 20h.01M12 17h.01"/>',storm:'<path d="M19 16.9A5 5 0 0018 7h-1.26a8 8 0 10-11.62 9"/><path d="M13 11l-4 6h5l-1 5"/>'}};
+     return '<svg class="weather-icon wi-'+kind+'" viewBox="0 0 24 24" aria-hidden="true">'+paths[kind]+'</svg>';
+   }};
+   weatherDays.forEach(day=>{{
+     const live=weatherCache[day.id];const fallback=fallbackFor(day);const data=fresh(live)?live:fallback;if(!data)return;
+     const description=live&&fresh(live)?live.description:(data.description||'Seasonal outlook');
+     const low=live&&fresh(live)?Math.round(live.min):data.min_temp_c!==undefined?Math.round(data.min_temp_c):null;
+     const high=live&&fresh(live)?Math.round(live.max):data.max_temp_c!==undefined?Math.round(data.max_temp_c):null;
+     const range=low!==null&&high!==null?low+'–'+high+'°C':'Seasonal outlook';
+     const icon=live&&fresh(live)&&live.code!==undefined?weatherIcon(live.code):weatherIconFromDescription(description);
+     const inline=document.getElementById('weather-inline-'+day.id);
+     if(inline)inline.innerHTML=icon+(high!==null?'<span class="weather-inline-temp">'+high+'°C</span>':'');
+     const detail=document.getElementById('weather-detail-'+day.id);
+     if(detail){{detail.hidden=false;detail.innerHTML='<span class="weather-detail-icon">'+icon+'</span><div class="weather-detail-info"><div class="weather-detail-temp">'+esc(range)+' <span class="weather-badge '+(live&&fresh(live)?'weather-live':'weather-avg')+'">'+(live&&fresh(live)?'live forecast':'seasonal average')+'</span></div><div class="weather-detail-desc">'+esc(description)+'</div></div>';}}
+   }});
+ }};
+ const weatherIconFromDescription=description=>{{
+   const value=String(description||'').toLowerCase();const code=value.includes('thunder')||value.includes('storm')?95:value.includes('snow')?71:value.includes('rain')||value.includes('drizzle')||value.includes('shower')?61:value.includes('fog')||value.includes('mist')?45:value.includes('overcast')||value.includes('cloud')?3:value.includes('clear')||value.includes('sun')?0:2;
+   return weatherIcon(code);
  }};
  const codeText=code=>({{0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',56:'Freezing drizzle',57:'Dense freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with heavy hail'}}[code]||'Variable conditions');
  const refreshWeather=async()=>{{
@@ -471,7 +572,7 @@ if(weatherCfg.enabled){{
        const result=await response.json();const daily=result.daily||{{}};
        group.days.forEach(day=>{{
          const index=(daily.time||[]).indexOf(day.date);if(index<0)return;
-         weatherCache[day.id]={{min:daily.temperature_2m_min[index],max:daily.temperature_2m_max[index],description:codeText(daily.weather_code[index]),fetched:Date.now()}};
+         weatherCache[day.id]={{min:daily.temperature_2m_min[index],max:daily.temperature_2m_max[index],code:daily.weather_code[index],description:codeText(daily.weather_code[index]),fetched:Date.now()}};
        }});
      }}
      try{{localStorage.setItem(cacheKey,JSON.stringify(weatherCache));}}catch(e){{}}
