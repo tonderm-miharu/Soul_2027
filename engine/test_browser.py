@@ -306,6 +306,14 @@ class BrowserIntegrationTests(unittest.TestCase):
         hotel_day.click()
         hotel_card = self.page.locator("#day-day-02")
         self.assertIn("Fictional — replace with your booking", hotel_card.inner_text())
+        poi_entries = hotel_card.locator(".poi-entry")
+        self.assertEqual(poi_entries.count(), 3)
+        first_poi_link = poi_entries.first.locator("a.poi-link")
+        self.assertIn("Incheon International Airport", first_poi_link.inner_text())
+        self.assertIn("google.com/maps/search/?api=1", first_poi_link.get_attribute("href"))
+        self.assertEqual(first_poi_link.get_attribute("target"), "_blank")
+        self.assertIn("noopener", first_poi_link.get_attribute("rel"))
+        self.assertIn("Stay awake until evening", hotel_card.locator(".notes-content").inner_text())
         hotel_card.locator(".day-toggle").click()
         self.page.wait_for_function(
             "(selector) => { const el = document.querySelector(selector); return el && getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().height <= 2; }",
