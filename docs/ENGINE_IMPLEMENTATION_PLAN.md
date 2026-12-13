@@ -713,3 +713,8 @@ Remaining parity/release work:
 - CI #49167415722 passed seasonal fallback tests for inline, expanded and dialog views. Test fixture is isolated and does not change canonical trip or Seoul source data.
 - POI map links prefer exact coordinates when no explicit map URL/query/address is supplied and expose an explicit aria-label. Browser assertions cover safe new-tab behavior and day notes.
 - Added dedicated weather and expanded POI/notes screenshots in test commit a8e50f247522c9a0421b208d2333d2f11fad9d94; pending CI/visual review.
+
+
+### Weather/POI screenshot review — 2026-12-13
+- CI #49167552855 passed weather fallback and POI map assertions. Weather fallback screenshot reviewed successfully.
+- POI/notes screenshot was collapsed despite DOM content assertions. Updated test to ensure day card is expanded and inner content fits before capture; commit 4ee33c099a5422e2aeaabf751d5547effe3784e9 pending CI and screenshot review.

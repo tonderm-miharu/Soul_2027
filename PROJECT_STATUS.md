@@ -25,7 +25,7 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes any older "pending", "next", or "latest" status statements in the historical notes below. When entries conflict, use this section and verify GitHub Actions.
 
-- Latest application/test commit: `a8e50f247522c9a0421b208d2333d2f11fad9d94` (captures separate weather fallback and expanded POI/notes screenshots). Previous test/code commit passed CI #49167415722.
+- Latest application/test commit: `4ee33c099a5422e2aeaabf751d5547effe3784e9` (waits for the POI day card to fully expand before capturing the POI/notes screenshot). Previous commit passed CI #49167552855; POI screenshot was visually found to be collapsed and needs re-review after this test correction.
 - Renderer change: `c673156fc169c28e16d5ae86d8161b5d379c9d69`.
 - Latest fully CI-verified application/test commit: `ba6356ca4dde3b6aa15afc0a03ba920e4f951a37`; full validation [#49166780319](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49166780319) passed, including semantic, migration, renderer, Chromium, PDF and staging checks. Artifact `16698118312` was inspected: expanded timeline now displays the schedule and places columns fully, without clipping. Timeline expansion/screenshot synchronization is automated-tested and visually reviewed at desktop; the mobile dashboard screenshot was also inspected.
 - Complete-month calendar implementation: renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser test commit `d154f13865951a899653bf2e81b0744ca4544a13`. Calendar now renders every date in each trip month, including muted, non-clickable dates outside the itinerary. Active trip days remain clickable and retain canonical phase-color markers and synchronized selected state. Test verifies June 2027 contains all 30 dates, including 21 inactive dates before the June 22 pilot start.
@@ -404,3 +404,9 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Migrated Seoul POI test passed: three places are present; the first link opens Google Maps in a new tab with `noopener`; note text is visible.
 - POI renderer improvement: when no explicit map URL, map query or address is configured, coordinates are preferred over ambiguous place names. POI link now has an explicit accessible `aria-label`. Renderer commit `9997e0ffa0761e70c70a10b820fc46d5cd53a451`; browser assertion commit `c7e3f1b708823f72511fcc5c16a8d41fc491bc48`; CI #49167415722 passed after test locator correction.
 - Latest screenshot capture commit `a8e50f247522c9a0421b208d2333d2f11fad9d94` adds `weather-seasonal-fallback.png` and `seoul-expanded-poi-notes.png`; pending CI and visual review.
+
+
+### Weather/POI visual artifact review — 2026-12-13
+- CI #49167552855 passed all jobs, including the seasonal weather fallback and POI/map-link assertions. Artifact 16697704338 was downloaded and reviewed.
+- `weather-seasonal-fallback.png` visually confirms the two seasonal fallback cards, temperature range, descriptions and attribution. Status text accurately says no days fall within the live 16-day forecast window; seasonal values remain visible.
+- `seoul-expanded-poi-notes.png` was unexpectedly captured with the day card collapsed (the test had checked text in DOM but did not ensure expanded visual state). Corrected the test to expand if needed, wait for body height and inner content fit, then capture. Latest test commit `4ee33c099a5422e2aeaabf751d5547effe3784e9`; CI and visual re-review pending.

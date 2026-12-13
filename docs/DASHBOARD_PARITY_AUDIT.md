@@ -150,3 +150,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - CI #49167415722 passed seasonal fallback rendering in inline day-card weather, expanded detail and weather dialog. Test uses explicit fixture data only; the canonical master and Seoul trip data are not altered.
 - POI map links now prefer explicit map URL, map query or address, then precise coordinates, then name. Links include accessible labels and retain `target=_blank` with `noopener noreferrer`. Migrated Seoul browser assertions cover three POIs and the first map link.
 - Latest test commit a8e50f247522c9a0421b208d2333d2f11fad9d94 captures weather fallback and expanded POI/notes screenshots for visual review; CI pending.
+
+
+### Weather and POI visual review — 2026-12-13
+- Weather fallback screenshot from artifact 16697704338 reviewed: seasonal fallback cards and attribution are clear; status explains no live forecast days are within the 16-day horizon.
+- POI assertions passed in CI #49167552855, including exact coordinate-based Google Maps URL and accessible label. Its screenshot was captured while collapsed; test corrected to wait for full expansion before capture. Commit 4ee33c099a5422e2aeaabf751d5547effe3784e9 pending CI/visual re-review.
