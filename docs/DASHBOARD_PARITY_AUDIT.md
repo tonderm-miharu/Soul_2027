@@ -124,3 +124,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 
 ### Timeline regression assertion correction
 - CI #49166129009 reached the stricter timeline assertion and failed because the expected text was incorrect: canonical master fixture says `Arrive and check in`, not `Arrive in the valley`. Updated the test to use the exact fixture text in commit `283f96e42016876591c485d613207ecd35bf7cd1`. New CI pending; visual parity still not signed off.
+
+
+### Timeline screenshot clipping — pending CI
+- Inspected artifact 16698250913 from successful CI #49166391072. The screenshot captured an intermediate expansion: the day panel was visibly clipped although basic assertions passed.
+- Updated browser test to wait until the inner content fits without overflow (scrollHeight <= clientHeight +1) and the body is fully expanded, before screenshot. Commit ba6356ca4dde3b6aa15afc0a03ba920e4f951a37; CI #49166780319 pending.
