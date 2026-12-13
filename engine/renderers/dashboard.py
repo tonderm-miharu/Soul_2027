@@ -374,7 +374,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
     task_items = render_task_group(dated_tasks, "By date") + render_task_group(undated_tasks, "No fixed date")
     tag_buttons = '<button class="filter-btn active" data-tag="all" data-filter="all"><span class="filter-text">All</span></button>' + "".join(
         f'<button class="filter-btn" data-tag="{_e(tag.get("id"))}" data-filter="{_e(tag.get("id"))}" title="{_e(tag.get("label", tag.get("id")))}">'
-        f'<span class="filter-text">{_e(tag.get("label", tag.get("id")))}</span></button>'
+        f'{_tag_icon_svg(tag.get("icon", ""), str(tag.get("id", "")))}<span class="filter-text">{_e(tag.get("label", tag.get("id")))}</span></button>'
         for tag in tags if isinstance(tag, dict)
     )
     phase_strip = "".join(
@@ -559,12 +559,13 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 .progress-phase .phase-days {{ display: block; color: var(--text-muted); font-size: 10px; }}
 @media (max-width: 600px) {{
   .header-inner {{ display: block; padding: 12px 14px; }}
-  .header-top {{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }}
-  .logo {{ flex: 0 1 auto; min-width: 0; }}
+  .header-top {{ display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 8px; margin-bottom: 8px; width: 100%; min-width: 0; }}
+  .logo {{ min-width: 0; }}
   .logo h1 {{ font-size: 14px; letter-spacing: 2px; }}
-  .mobile-search-wrapper {{ display: flex; flex: 0 1 180px; width: auto; max-width: min(180px, calc(100vw - 150px)); min-width: 0; margin: 0; }}
-  .mobile-search {{ width: 100%; min-width: 0; box-sizing: border-box; }}
-  .countdown {{ flex: 1 0 100%; min-width: 0; margin: 0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .mobile-search-wrapper {{ display: flex; width: 100%; max-width: 280px; min-width: 0; margin: 0; }}
+  .mobile-search {{ display: block; width: 100% !important; max-width: 100%; min-width: 0 !important; box-sizing: border-box; }}
+  .countdown {{ display: block; width: 100%; min-width: 0; margin: 0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .filter-btn .tag-icon {{ display: block; width: 26px; height: 26px; stroke: #9ca3af; stroke-width: 2; fill: none; }}
   .header-nav {{ min-width: 0; overflow-x: auto; }}
   .progress-strip {{ margin-bottom: 12px; }}
   main {{ margin-top: 12px; }}
