@@ -478,3 +478,16 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - News empty/error/cache states and source-link treatment.
 - A4 guide print-preview/page-break comparison against the immutable Japan reference.
 - Final accessibility and device review; no release/publish approval yet.
+
+
+### P2 dialogs, news and print review — verified (2026-12-13)
+- News tests now cover successful feed/cache behavior, empty feed state and provider error state. Empty/error states are shown in both sidebar and dialog; screenshots news-empty-state.png and news-error-state.png from artifact 16699493247 were visually reviewed.
+- Dialog keyboard handling: Contacts dialog can be closed with Escape and focus returns to its invoking desktop button; automated Chromium test passed. Mobile menu opens News dialog for empty/error tests.
+- Print guide: overview phase dates now use compact month/day labels (e.g. Jun 22–23) rather than long ISO strings. Browser test asserts the compact label and rejects the long ISO range in overview. PDF still produces A4 output with page-count assertion. Cover, contents and overview pages were rendered and compared against immutable Japan 2026 reference; cover and overall editorial treatment align, phase overview dates are now legible.
+- TOC page numbers remain blank when not explicitly supplied in canonical toc.sections. Do not invent them: reliable dynamic page numbering in Chromium print needs a separate design. This is a known parity gap, not a test failure.
+- CI #49170376814 passed all jobs (semantic, migration, renderer, Chromium, PDF and staging). Artifact 16699493247 inspected. Published Seoul remains unchanged.
+
+### Next checkpoint
+- Run a final consolidated parity review against Japan 2026 for desktop/tablet/mobile, dialogs, news, weather, timeline, POI, tasks, A4 guide and offline/PWA behavior.
+- Inspect any remaining P0/P1 gaps and confirm all source/test changes are represented in this file. Keep the distinction between automated, screenshot-reviewed and physical-device verified.
+- No production/published Seoul replacement until a complete candidate passes and user explicitly approves.

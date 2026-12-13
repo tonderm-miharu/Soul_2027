@@ -183,3 +183,10 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 ### Live weather lifecycle — verified (2026-12-13)
 - CI #49169077879 passed mocked live Open-Meteo refresh: one request updates inline day-card temperature, expanded weather detail and weather dialog. Artifact 16699770059 visually inspected; live forecast labels and values are consistent.
 - Seasonal fallback was separately verified earlier. Actual external provider availability and mobile device behavior remain outside CI.
+
+
+### Dialogs, news and print — verified (2026-12-13)
+- CI #49170376814 passed. News success/cache, empty feed and provider error states are automated-tested. Empty/error screenshots in artifact 16699493247 visually reviewed; dialog content is readable and recovery states are explicit.
+- Dialog Escape close and focus restoration to the invoking desktop button are tested.
+- Guide phase dates use compact month/day formatting. A4 cover, contents and overview pages visually compared to Japan 2026 reference; overview dates are now compact and legible. Page count and PDF generation are tested.
+- Known gap: dynamic TOC page numbers are not generated unless explicit page values are supplied in canonical TOC data. Do not guess page numbers; needs a reliable print-pagination solution.

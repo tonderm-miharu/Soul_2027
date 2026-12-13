@@ -752,3 +752,9 @@ Remaining parity/release work:
 ### Live weather refresh — 2026-12-13
 - Added a generated live-weather fixture with dynamically current dates and a mocked Open-Meteo daily response. Browser test verifies one request and consistent inline/detail/dialog updates. Test commit 2f6d234167265a10b50efc3e682c7ee936eeda5e; CI #49169077879 passed; artifact 16699770059 inspected.
 - Remaining P2: dialog focus/backdrop/keyboard review, news empty/error/stale-cache states, and A4 print page-break comparison. Both seasonal fallback and mocked live weather response paths are verified.
+
+
+### P2 dialogs/news/print — 2026-12-13
+- News empty/error/cache behavior and dialog focus restoration are browser-tested; CI #49170376814 passed. Artifact 16699493247 reviewed.
+- Guide overview phase dates compacted; A4 cover, contents and overview reviewed against Japan 2026 reference. PDF generation/page count remains tested. TOC page numbers remain intentionally blank unless explicitly provided; dynamic print pagination is an open design gap.
+- Next: consolidated parity review across all dashboard/guide/PWA surfaces; no published Seoul change without approval.
