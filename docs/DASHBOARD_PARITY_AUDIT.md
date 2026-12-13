@@ -1,6 +1,7 @@
 # Dashboard parity audit — Japan 2026 reference vs Master Trip Engine
 
 **Audit date:** 2026-12-13  
+**Live checkpoint:** [`PROJECT_STATUS.md`](../PROJECT_STATUS.md) is the authoritative current handoff/status document.  
 **Reference:** `engine/tests/reference/japan2026/itinerar.html` and `engine/assets/japan2026-dashboard.css`  
 **Candidate:** `engine/renderers/dashboard.py` and the generated canonical dashboard  
 **Purpose:** Record implementation-level parity findings before further renderer work. This is not a release approval or a pixel-parity claim.
@@ -13,17 +14,17 @@ The most important structural mismatch found in this audit was the header compos
 - Dashboard fix: `a1b2c4b2e284fdd8a434c2f9f18c45b931ee77af`
 - Browser regression: `6dbf2666ca0a061f766caab707277a42e2106ae9`
 
-The CI run triggered by these commits must pass before this correction is considered verified.
+The sticky-shell Chromium regression passed in CI run [#49157726403](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157726403). The actual screenshot from that run was visually inspected; the progress strip/header order and sticky wrapper were confirmed. This is structural verification, not full visual parity.
 
 ## Component inventory
 
 | Reference component / behavior | Candidate implementation | Assessment | Remaining work |
 |---|---|---|---|
-| Sticky shell with progress strip above header | Now wrapped in `.sticky-header`, progress strip first | **Implemented; CI pending** | Review desktop/mobile screenshots after CI |
+| Sticky shell with progress strip above header | Now wrapped in `.sticky-header`, progress strip first | **Implemented; automated-tested** | Review desktop/mobile screenshots after CI |
 | Logo, trip title, clocks, search, countdown | Data-driven title, configured clocks, dual search inputs and date/countdown label | **Partial** | Compare sizing, typography, density and mobile composition |
-| Tag filters and action navigation | Canonical presentation tags; dialogs for tasks, hotels, links, calendar, contacts, transport, weather and overview | **Partial** | Compare exact filter grouping, icons, spacing and responsive navigation |
+| Tag filters and action navigation | Canonical presentation tags; dialogs for tasks, hotels, links, calendar, contacts, transport, weather and overview | **Partial** | Desktop universal “All” label visibility passed in CI #49157990828; compare exact filter grouping, icons, spacing and responsive navigation |
 | Phase/day progress strip | Generated from canonical phases and day membership; accessible day buttons | **Implemented structurally** | Compare phase colors, labels, widths and active/past-day behavior against reference |
-| Sidebar timezones | Configured clocks rendered in sidebar and mobile header | **Implemented structurally** | Verify local timezone updates and responsive visibility |
+| Sidebar timezones | Configured clocks rendered in sidebar and mobile header | **Implemented; automated-tested** | Mobile visibility assertion passed in CI #49157950301; inspect the latest mobile artifact visually and verify live clock updates |
 | Sidebar calendar | Real Monday-first month grid generated from actual trip dates | **Implemented functionally** | Compare visual density, selected/today state and sidebar behavior |
 | Sidebar news and news modal | Optional RSS feed, sanitized links, browser cache, sidebar and dialog | **Implemented with different source model** | Review visual parity, empty/error states and live provider reliability |
 | Day-card date/location/title/subtitle | Canonical date and location/title fields | **Partial** | Compare hierarchy, date box, day metadata and spacing |
