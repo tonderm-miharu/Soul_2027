@@ -538,3 +538,13 @@ Remaining parity/release work:
 - The guide's preferred Japanese serif stack now includes Korean and CJK system fallback families (`Noto Serif KR`, `Noto Serif CJK JP`, `Noto Serif CJK KR`) before generic serif fallback. This improves fallback selection but does not replace the still-open task of bundling a licensed local CJK font.
 - CI run #168 (`49154140652`) passed after the font-stack change.
 - Keyboard and dialog smoke checks are incremental accessibility coverage, not a complete WCAG/axe audit or iOS VoiceOver assessment.
+
+
+### Day-level progress navigation checkpoint — 2026-12-13
+
+- Replaced the candidate's phase-only progress cards with the reference design's phase-grouped day blocks, generated from canonical phase/day membership.
+- Each day block is a real button with an accessible label, date/title tooltip and a stable target to its day card. Activating it opens and scrolls to the corresponding card.
+- Past dates receive the phase color and the current date receives the active accent marker; future dates remain neutral.
+- CI run #178 (`49154809884`) passed renderer, browser and migration checks, including nine day blocks, phase grouping, accessible day labels, horizontal row layout and progress-button navigation.
+- Visual artifact review confirms day blocks now render horizontally and phase labels remain visible on desktop and mobile.
+- A follow-up test-only adjustment waits for the day-detail collapse transition to finish before capturing baseline screenshots; this prevents a mid-animation screenshot from being mistaken for the resting state. That screenshot stabilization change is awaiting CI.
