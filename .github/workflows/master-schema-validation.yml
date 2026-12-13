@@ -7,6 +7,7 @@ on:
       - 'tools/validate_master_trip.py'
       - 'tools/test_validate_master_trip.py'
       - 'tools/migrate_legacy_trip.py'
+      - 'tools/test_migrate_legacy_trip.py'
       - 'trip.json'
       - 'engine/**'
       - 'requirements-dev.txt'
@@ -29,9 +30,11 @@ jobs:
       - name: Install Chromium for browser integration tests
         run: python -m playwright install --with-deps chromium
       - name: Compile validators, engine and tests
-        run: python -m py_compile tools/validate_master_trip.py tools/test_validate_master_trip.py tools/migrate_legacy_trip.py engine/validate.py engine/model.py engine/build.py engine/test_build.py engine/test_model.py engine/renderers/dashboard.py engine/renderers/guide.py engine/test_renderers.py engine/test_browser.py
+        run: python -m py_compile tools/validate_master_trip.py tools/test_validate_master_trip.py tools/migrate_legacy_trip.py tools/test_migrate_legacy_trip.py engine/validate.py engine/model.py engine/build.py engine/test_build.py engine/test_model.py engine/renderers/dashboard.py engine/renderers/guide.py engine/test_renderers.py engine/test_browser.py
       - name: Run semantic unit tests
         run: python -m unittest tools.test_validate_master_trip -v
+      - name: Test legacy migration data preservation
+        run: python -m unittest tools.test_migrate_legacy_trip -v
       - name: Validate canonical example trip
         run: python tools/validate_master_trip.py schema/master-trip.example.json
       - name: Migrate legacy Seoul trip and validate candidate build
