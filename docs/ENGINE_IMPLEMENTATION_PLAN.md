@@ -621,3 +621,14 @@ Remaining parity/release work:
 - The legacy setup guide documents the value `med` for medium-priority tasks, while the canonical schema uses `medium`.
 - The migration adapter now normalizes this documented alias instead of silently dropping it.
 - Added a dedicated migration test for the `med` → `medium` conversion. CI run #197 (`49156988974`) passed all six migration tests and the complete validation/build/Chromium workflow.
+
+
+### Dashboard parity audit and sticky-shell correction — 2026-12-13
+
+- Added `docs/DASHBOARD_PARITY_AUDIT.md`, an implementation-level inventory of the pinned Japan 2026 dashboard versus the canonical renderer. It separates functional coverage from visual parity and records reusable canonical equivalents without copying Japan-specific assumptions.
+- The audit identified a high-visibility structural mismatch: the reference places the progress strip above the header inside one sticky shell; the candidate had placed the header first and the progress strip after it.
+- Updated the candidate markup to use the reference order and shared sticky wrapper. Added a Chromium integration test asserting the shell, child order and computed sticky positioning.
+- Dashboard renderer commit: `a1b2c4b2e284fdd8a434c2f9f18c45b931ee77af`.
+- Browser regression commit: `6dbf2666ca0a061f766caab707277a42e2106ae9`.
+- CI run #197 is the last fully verified baseline. The workflow triggered by the sticky-shell change is pending; do not mark the new correction as verified until that run passes and its screenshots are reviewed.
+- Next: inspect the post-fix artifacts, then work through P0 dashboard parity items in the audit before moving to detailed day-card and secondary-surface refinements.
