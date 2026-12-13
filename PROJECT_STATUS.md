@@ -25,14 +25,15 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes any older "pending", "next", or "latest" status statements in the historical notes below. When entries conflict, use this section and verify GitHub Actions.
 
-- Repository HEAD: `48c0b9c657ea6aff49837560899252f23bfff6a6` (root `CLAUDE.md` handoff instructions).
+- Repository HEAD: `90553c95d6d89c4a70266d1c44902aef3ca49acd` (timeline regression test state fix).
 - Renderer change: `c673156fc169c28e16d5ae86d8161b5d379c9d69`.
-- Latest fully CI-verified application code: `d154f13865951a899653bf2e81b0744ca4544a13`; full validation [#49165057069](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49165057069) passed, including semantic, migration, renderer, Chromium, PDF and staging checks.
+- Latest fully CI-verified application code: `d154f13865951a899653bf2e81b0744ca4544a13`; full validation [#49165057069](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49165057069) passed, including semantic, migration, renderer, Chromium, PDF and staging checks. A small timeline CSS cleanup and expanded regression assertions are pending in the newer commits below.
 - Complete-month calendar implementation: renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser test commit `d154f13865951a899653bf2e81b0744ca4544a13`. Calendar now renders every date in each trip month, including muted, non-clickable dates outside the itinerary. Active trip days remain clickable and retain canonical phase-color markers and synchronized selected state. Test verifies June 2027 contains all 30 dates, including 21 inactive dates before the June 22 pilot start.
 - Browser screenshot artifact `16697488537` was inspected at desktop, tablet and mobile sizes. Desktop now shows a complete month grid with muted dates outside the trip, compact spacing and phase markers on itinerary dates. The previous empty-looking gap is resolved. Mobile intentionally hides the sidebar calendar and keeps calendar access through the dialog.
 - Latest Pages deployment [#49165122218](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49165122218) succeeded on repository HEAD `48c0b9c`.
 - Root `CLAUDE.md` now points future Claude/AI sessions to this checkpoint and records continuation guardrails. This file remains the single source of truth for current status.
-- Next: continue P1 timeline visual parity against the pinned Japan reference, then weather, POI, notes and tasks. Keep canonical data and the Japan fixture unchanged.
+- Timeline review: renderer cleanup commit `747593f586074e758223e0fc1f62fc43b7937866` removes obsolete unused selectors that did not match the actual `.tl-item` / `.tl-dot` reference markup. Browser regression commit `90553c95d6d89c4a70266d1c44902aef3ca49acd` checks timeline visibility, time/text, default dot, distinct category colors and captures `seoul-expanded-timeline.png`. Validation [#49165374886](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49165374886) is in progress; the prior test commit run [#49165345254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49165345254) may be superseded. Do not mark timeline regression verified until the newest run passes and artifact is inspected.
+- Next after verification: compare expanded timeline visual against Japan reference, then weather, POI, notes and tasks. Keep canonical data and the Japan fixture unchanged.
 
 ## Objective and approved architecture
 
@@ -343,3 +344,10 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 ### Complete-month calendar — verified (2026-12-13)
 - CI #49165057069 passed. Artifact `16697488537` visually inspected: complete month grid now fills the calendar, non-trip dates are muted and non-interactive, itinerary dates retain phase markers and selected outline. Desktop/tablet/mobile screenshots reviewed; mobile overflow test passes.
 - Pages deployment #49165122218 passed on repository HEAD `48c0b9c657ea6aff49837560899252f23bfff6a6`.
+
+
+### Timeline CSS cleanup and regression coverage — pending CI (2026-12-13)
+- Removed unused candidate selectors `.timeline-item`, `.timeline-time`, `.timeline-content` and `.timeline-status`, which did not match the actual renderer markup. The renderer uses the pinned reference's `.tl-item`, `.tl-dot`, `.tl-time`, `.tl-text` and `.tl-note` classes; the shared reference CSS owns their visual treatment.
+- Added Chromium assertions for expanded timeline visibility, event/time/text structure, default marker and distinct transport/food/sight/work marker colors. Added screenshot `seoul-expanded-timeline.png` to the browser artifact.
+- Renderer cleanup commit `747593f586074e758223e0fc1f62fc43b7937866`; latest browser test commit `90553c95d6d89c4a70266d1c44902aef3ca49acd`.
+- Validation #49165374886 is in progress. Latest green application validation remains #49165057069 on complete-month calendar commit `d154f13865951a899653bf2e81b0744ca4544a13`.
