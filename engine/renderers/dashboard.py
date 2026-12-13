@@ -641,6 +641,11 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .search-wrapper {{ display: none !important; }}
 }}
 @media (max-width: 600px) {{
+  /* The reference exposes its configured clocks on compact screens. */
+  .tz-mobile {{ display: flex !important; align-items: center; justify-content: flex-start; gap: 18px; width: 100%; margin: 0; }}
+  .tz-mobile .tz-block {{ align-items: flex-start; min-width: 0; }}
+  .tz-mobile .tz-label {{ margin-bottom: 0; font-size: 8px; letter-spacing: 1px; }}
+  .tz-mobile .tz-time {{ font-size: 17px; line-height: 1.2; }}
   .header-inner {{ display: block; padding: 12px 14px; }}
   .header-top {{ display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 8px; margin-bottom: 8px; width: 100%; min-width: 0; }}
   .logo {{ min-width: 0; }}
