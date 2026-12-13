@@ -548,3 +548,11 @@ Remaining parity/release work:
 - CI run #178 (`49154809884`) passed renderer, browser and migration checks, including nine day blocks, phase grouping, accessible day labels, horizontal row layout and progress-button navigation.
 - Visual artifact review confirms day blocks now render horizontally and phase labels remain visible on desktop and mobile.
 - A follow-up test-only adjustment waits for the day-detail collapse transition to finish before capturing baseline screenshots; this prevents a mid-animation screenshot from being mistaken for the resting state. CI run #182 (`49155147366`) passed with the stabilized desktop/mobile screenshots and all seven Chromium integration tests.
+
+
+### Visual artifact review — 2026-12-13
+
+- Inspected the actual Chromium screenshots from CI run #180 (`49154979600`) at desktop and 768 px. The day-level phase navigation now renders horizontally with all 9 day controls, and the 768 px header remains non-overlapping. This is a verified structural improvement, not yet full visual parity with Japan 2026.
+- The previous CI #172 screenshot exposed a nested `.progress-phases` wrapper that caused the day buttons to stack vertically. The wrapper was removed, and CI #180 passed the updated browser test asserting the flat structure and day navigation interaction.
+- Inspected the generated A4 guide PDF (11 pages) against the 42-page Japan 2026 reference. The cover, contents, overview and day-card styles render; however, Seoul sample guide region headings were invisible because the reference CSS only defines colored header backgrounds for Japan-specific region classes. A fallback background based on each guide region's color (or slate fallback) has now been added, with a renderer test. CI #186 is validating that fix; it is not yet marked complete.
+- The candidate PDF is an 11-page sample itinerary. Page count is not comparable to the 42-page Japan reference because the content volume differs significantly. A full editorial parity assessment remains open.
