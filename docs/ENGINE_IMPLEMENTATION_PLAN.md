@@ -598,3 +598,10 @@ Remaining parity/release work:
 - Added the migration regression suite to the CI workflow and README developer test command.
 - The dashboard now renders a stay's original display price and meal-plan text on its day card, and the browser candidate test asserts both values.
 - CI run #188 (`49156149681`) passed all four new migration data-preservation tests and the full workflow. CI run #190 (`49156189669`) passed the full workflow including browser assertions for the original hotel price and breakfast display. The generated candidate JSON now retains 150,000 KRW/night, Breakfast, the fictional-source note and unknown booking/payment status; the run #190 screenshot visibly renders the price and meal metadata on the hotel cards.
+
+
+### Hotel caveat visibility — 2026-12-13
+
+- The migrated accommodation's source note is now shown inside the expanded accommodation detail section; notes containing a fictional-data warning use a warning color.
+- Added a Chromium regression that opens the sample hotel day and verifies the exact source caveat is visible, then waits for the detail collapse before taking the baseline screenshot.
+- CI run #192 (`49156413458`) passed the full schema, migration, renderer, browser, PWA and staging workflow after this change.
