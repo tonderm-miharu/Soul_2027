@@ -653,13 +653,15 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .tz-mobile .tz-block {{ align-items: flex-start; min-width: 0; }}
   .tz-mobile .tz-label {{ margin-bottom: 0; font-size: 8px; letter-spacing: 1px; }}
   .tz-mobile .tz-time {{ font-size: 17px; line-height: 1.2; }}
-  .header-inner {{ display: block; padding: 12px 14px; }}
-  .header-top {{ display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 8px; margin-bottom: 8px; width: 100%; min-width: 0; }}
-  .logo {{ min-width: 0; }}
+  .header-inner {{ display: block; padding: 10px 14px; }}
+  .header-top {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 160px); grid-template-areas: "brand search" "clocks countdown"; align-items: center; gap: 7px 10px; margin-bottom: 8px; width: 100%; min-width: 0; }}
+  .logo {{ grid-area: brand; min-width: 0; }}
   .logo h1 {{ font-size: 14px; letter-spacing: 2px; }}
-  .mobile-search-wrapper {{ display: flex; width: 100%; max-width: 280px; min-width: 0; margin: 0; }}
+  .tz-mobile {{ grid-area: clocks; width: auto; gap: 12px; }}
+  .tz-mobile .tz-time {{ font-size: 19px; }}
+  .mobile-search-wrapper {{ grid-area: search; display: flex; width: 100%; max-width: 160px; min-width: 0; margin: 0; justify-self: end; }}
   .mobile-search {{ display: block; width: 100% !important; max-width: 100%; min-width: 0 !important; box-sizing: border-box; }}
-  .countdown {{ display: block; width: 100%; min-width: 0; margin: 0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .countdown {{ grid-area: countdown; display: block; width: auto; min-width: 0; max-width: 160px; justify-self: end; margin: 0; font-size: 9px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
   .filter-buttons {{ display: flex; flex-wrap: wrap; gap: 4px; }}
   .filter-btn[data-filter="ho"],
   .filter-btn[data-filter="bike"],
