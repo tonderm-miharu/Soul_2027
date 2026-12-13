@@ -226,6 +226,9 @@ def render_dashboard(context: dict[str, Any]) -> str:
         if not stay_price_label and stay_price.get("amount") is not None and stay_price.get("currency"):
             stay_price_label = f'{stay_price["amount"]:g} {stay_price["currency"]}'
         stay_meal_plan = str(stay.get("meal_plan", "") or "")
+        stay_room_notes = str(stay.get("room_notes", "") or "")
+        stay_note_class = "hotel-note hotel-note-warning" if "fictional" in stay_room_notes.casefold() else "hotel-note"
+        stay_note_html = f'<p class="{stay_note_class}">{_e(stay_room_notes)}</p>' if stay_room_notes else ""
         try:
             day_date = date.fromisoformat(day.get("date", ""))
             day_date_label = day_date.strftime("%d.%m")
@@ -311,7 +314,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
             + f'<section class="detail-section"><div class="detail-title">Places</div>{day_stops_html}</section>'
             + '</div>'
             + (f'<section class="detail-section notes-section"><div class="detail-title">Notes</div>{day_notes_html}</section>' if notes else "")
-            + (f'<section class="detail-section"><div class="detail-title">Accommodation</div><div class="hotel-card"><div><div class="name">{_e(accommodation.get("name", ""))}</div><div class="meta">{_e(stay_status.replace("_", " ").title())}</div></div></div></section>' if accommodation.get("name") else "")
+            + (f'<section class="detail-section"><div class="detail-title">Accommodation</div><div class="hotel-card"><div><div class="name">{_e(accommodation.get("name", ""))}</div><div class="meta">{_e(stay_status.replace("_", " ").title())}</div></div></div>{stay_note_html}</section>' if accommodation.get("name") else "")
             + (f'<section class="detail-section"><div class="detail-title">Tasks</div><div class="day-tasks">{day_tasks_html}</div></section>' if day_tasks_html else "")
             + '</div></div></article>'
         )
@@ -574,6 +577,8 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 .news-item a:hover {{ color: var(--accent); }}
 .news-item small,.news-item p {{ color: var(--muted); font-size: 10px; line-height: 1.4; margin: 0; }}
 .news-offline {{ color: var(--muted); font-size: 11px; line-height: 1.5; }}
+.hotel-note {{ margin: 8px 0 0; color: var(--text-muted); font-size: 11px; line-height: 1.45; }}
+.hotel-note-warning {{ color: #fca5a5; }}
 .hotel-price {{ color: #34d399 !important; font-size: 10px !important; font-weight: 700; }}
 .hotel-meal {{ color: var(--text-muted) !important; font-size: 9px !important; }}
 .progress-strip {{ background: #0a0a0a; padding: 6px 12px 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
