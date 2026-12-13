@@ -25,7 +25,7 @@ Suggested prompt for a new conversation:
 
 > This section is authoritative and supersedes any older "pending", "next", or "latest" status statements in the historical notes below. When entries conflict, use this section and verify GitHub Actions.
 
-- Repository HEAD: `9026863305d8345496f0beaa53e23fc7f4a9cf99` (corrected calendar fixture expectations).
+- Repository HEAD: `752b46a3d820896eb41b870183767ed7115a5346` (latest handoff documentation checkpoint).
 - Renderer change: `c673156fc169c28e16d5ae86d8161b5d379c9d69`.
 - Latest fully CI-verified application code: `d154f13865951a899653bf2e81b0744ca4544a13`; full validation [#49165057069](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49165057069) passed, including semantic, migration, renderer, Chromium, PDF and staging checks. A small timeline CSS cleanup and expanded regression assertions are pending in the newer commits below.
 - Complete-month calendar implementation: renderer commit `c673156fc169c28e16d5ae86d8161b5d379c9d69`; browser test commit `d154f13865951a899653bf2e81b0744ca4544a13`. Calendar now renders every date in each trip month, including muted, non-clickable dates outside the itinerary. Active trip days remain clickable and retain canonical phase-color markers and synchronized selected state. Test verifies June 2027 contains all 30 dates, including 21 inactive dates before the June 22 pilot start.
