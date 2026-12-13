@@ -640,14 +640,15 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 @media (min-width: 601px) and (max-width: 900px) {{
   .header-inner {{ display: block; padding: 12px 18px; }}
   .header-top {{
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "brand countdown" "search search";
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 280px);
+    grid-template-areas: "brand countdown" "clocks search";
     align-items: center; gap: 8px 14px; width: 100%; min-width: 0;
     margin-bottom: 8px;
   }}
   .logo {{ grid-area: brand; min-width: 0; }}
-  .tz-mobile {{ display: none; }}
-  .mobile-search-wrapper {{ grid-area: search; display: flex; width: 100%; max-width: 100%; min-width: 0; }}
+  .tz-mobile {{ display: flex !important; grid-area: clocks; align-items: center; gap: 18px; width: auto; margin: 0; }}
+  .tz-mobile .tz-time {{ font-size: 23px; }}
+  .mobile-search-wrapper {{ grid-area: search; display: flex; width: 100%; max-width: 280px; min-width: 0; justify-self: end; margin: 0; }}
   .mobile-search {{ display: block; width: 100% !important; min-width: 0 !important; box-sizing: border-box; }}
   .countdown {{ grid-area: countdown; display: block; width: auto; min-width: 0; max-width: 100%; justify-self: end; white-space: nowrap; }}
   .header-nav {{ display: block; width: 100%; min-width: 0; }}
