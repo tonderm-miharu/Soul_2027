@@ -112,7 +112,7 @@ def migrate(source: dict[str, Any], raw: bytes, source_path: Path) -> tuple[dict
             if notes:
                 stay["room_notes"] = " | ".join(notes)
             price = str(details.get("price", ""))
-            match = re.search(r"([0-9][0-9 ,.]*?)\\s*(KRW|EUR|USD|CZK)", price, re.I)
+            match = re.search(r"([0-9][0-9 ,.]*?)\s*(KRW|EUR|USD|CZK)", price, re.I)
             if match:
                 stay["price"] = {
                     "amount": float(re.sub(r"[ ,]", "", match.group(1))),
