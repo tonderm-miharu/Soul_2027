@@ -1,4 +1,5 @@
 """Regression tests for the read-only legacy Seoul migration adapter."""
+import copy
 import json
 import unittest
 from pathlib import Path
@@ -31,6 +32,21 @@ class LegacyMigrationTests(unittest.TestCase):
         self.assertEqual(stay["check_out"], "2027-06-30")
         self.assertEqual(stay["booking_status"], "unknown")
         self.assertEqual(stay["payment_status"], "unknown")
+
+    def test_repeated_hotel_name_is_split_when_stay_dates_are_not_contiguous(self):
+        source = copy.deepcopy(self.source)
+        for chapter in source["chapters"]:
+            for day in chapter["days"]:
+                if day["date"] == "2027-06-25":
+                    day.pop("hotel", None)
+        raw = json.dumps(source, ensure_ascii=False).encode("utf-8")
+        canonical, _ = migrate(source, raw, Path("trip.json"))
+        self.assertEqual(len(canonical["stays"]), 2)
+        first, second = canonical["stays"]
+        self.assertEqual((first["check_in"], first["check_out"]), ("2027-06-23", "2027-06-25"))
+        self.assertEqual((second["check_in"], second["check_out"]), ("2027-06-26", "2027-06-30"))
+        day_25 = next(day for day in canonical["days"] if day["date"] == "2027-06-25")
+        self.assertNotIn("stay_id", day_25)
 
     def test_migration_preserves_source_and_reports_sample_warnings(self):
         self.assertEqual(self.source_path.read_bytes(), self.source_bytes)
