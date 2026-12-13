@@ -302,3 +302,13 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 4. Review dialog styling/keyboard/focus, overview and optional news states (P2).
 5. Review A4 guide typography, page breaks and print preview against reference. Chromium PDF generation passes, but full editorial/typographic parity is not established.
 6. Keep published Seoul output and legacy `trip.json` unchanged pending explicit release approval.
+
+
+## Calendar phase-color refinement — pending CI (2026-12-13)
+
+- Added canonical phase-color markers to calendar cells in both the sidebar and dialog. Each date cell receives the same `--day-phase-color` as its corresponding day card and renders a small color bar; no Japan-specific or manually inferred color is introduced.
+- Added a Chromium assertion that the calendar cell's phase token matches the corresponding canonical day-card token and that the marker is rendered.
+- Renderer commit: `4ac2304c9491b4bffde3d451cb056d9ee73b8797`.
+- Browser test commit / current application HEAD: `9b86d0686096ed962af67ea049a7277afbf5fa50`.
+- Validation [#49164323095](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49164323095) is in progress. Do not mark the phase-color refinement as verified until the run passes and the new desktop/mobile screenshots are inspected.
+- Latest fully verified application commit remains `f27afd06f92bfb95ab2ac6a5e3be4737f2bbb190` (CI #49164030890).
