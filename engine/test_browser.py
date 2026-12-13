@@ -317,6 +317,15 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(first_poi_link.get_attribute("target"), "_blank")
         self.assertIn("noopener", first_poi_link.get_attribute("rel"))
         self.assertIn("Stay awake until evening", hotel_card.locator(".notes-content").inner_text())
+        if not hotel_card.evaluate("(el) => el.classList.contains('expanded')"):
+            hotel_card.locator(".day-toggle").click()
+        self.page.wait_for_function("""() => {
+          const body = document.querySelector("#day-day-02 .day-body");
+          const inner = body?.querySelector(".day-body-inner");
+          return !!body && !!inner && body.getBoundingClientRect().height > 120 &&
+            inner.scrollHeight <= inner.clientHeight + 1 &&
+            getComputedStyle(body).opacity === "1";
+        }""")
         self.page.screenshot(path=str(self.artifacts / "seoul-expanded-poi-notes.png"), full_page=True)
         hotel_card.locator(".day-toggle").click()
         self.page.wait_for_function(
