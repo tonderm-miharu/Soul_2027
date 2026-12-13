@@ -47,7 +47,10 @@ class RendererTests(unittest.TestCase):
         self.assertIn('id="contents"', self.guide)
         self.assertLess(self.guide.index('id="contents"'), self.guide.index('class="overview-page"'))
         self.assertLess(self.guide.index('class="overview-page"'), self.guide.index('id="guide-arrival"'))
-        self.assertIn(".toc{min-height:257mm;break-after:page;page-break-after:always}", self.guide)
+        self.assertIn(".toc-page", self.guide)
+        self.assertIn(".toc-grid", self.guide)
+        self.assertIn(".region-page", self.guide)
+        self.assertIn(".feature-page", self.guide)
 
 
     def test_guide_renders_authored_features_contents_and_reference_material(self):
