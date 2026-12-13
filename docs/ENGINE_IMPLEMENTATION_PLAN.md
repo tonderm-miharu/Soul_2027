@@ -407,6 +407,6 @@ Changes made after the first artifact review:
 Current validation status at this checkpoint:
 - Semantic tests: 12 passed.
 - Renderer/model/build tests: 22 passed.
-- Chromium integration suite: still being rerun after selector and styling fixes; the latest run must pass before this checkpoint can be treated as green.
-- Screenshot review confirms the phase-strip appearance is improved, but the candidate still has major visual/feature gaps against Japan 2026, including overall header composition, phase navigation density, calendar/sidebar treatment and richer day-card metadata. No visual parity claim is made.
+- Chromium integration suite: passed in CI run #128 (`49147261781`) after scoping duplicate calendar/task controls to their intended dialog surfaces. The workflow also completed the staging smoke test and schema JSON check.
+- Screenshot review of the passing run confirms the phase strip now has a dark card surface and the mobile countdown wraps instead of overflowing. However, the candidate still has major visual/feature gaps against Japan 2026, including overall header composition, phase navigation density, calendar/sidebar treatment and richer day-card metadata. No visual parity claim is made.
 - iOS Safari, all reference breakpoints, guide visual parity and release approval remain pending.
