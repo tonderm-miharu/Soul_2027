@@ -207,6 +207,14 @@ class BrowserIntegrationTests(unittest.TestCase):
             if width in (768, 901):
                 self.page.screenshot(path=str(self.artifacts / f"seoul-dashboard-{width}.png"), full_page=True)
         self.page.set_viewport_size({"width": 390, "height": 844})
+        first_toggle = self.page.locator(".day-card .day-toggle").first
+        first_toggle.focus()
+        self.page.keyboard.press("Space")
+        self.assertEqual(first_toggle.get_attribute("aria-expanded"), "true")
+        self.page.keyboard.press("Enter")
+        self.assertEqual(first_toggle.get_attribute("aria-expanded"), "false")
+        self.assertTrue(self.page.locator("#news-dialog").get_attribute("aria-labelledby"))
+        self.assertTrue(self.page.locator("#weather-dialog").get_attribute("aria-labelledby"))
         overflow = self.page.evaluate("""() => Array.from(document.querySelectorAll('body *')).map(el => {
           const r = el.getBoundingClientRect();
           const s = getComputedStyle(el);
