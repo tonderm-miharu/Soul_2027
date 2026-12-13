@@ -632,3 +632,13 @@ Remaining parity/release work:
 - Browser regression commit: `6dbf2666ca0a061f766caab707277a42e2106ae9`.
 - CI run #197 is the last fully verified baseline. The workflow triggered by the sticky-shell change is pending; do not mark the new correction as verified until that run passes and its screenshots are reviewed.
 - Next: inspect the post-fix artifacts, then work through P0 dashboard parity items in the audit before moving to detailed day-card and secondary-surface refinements.
+
+
+### Durable continuation checkpoint — 2026-12-13
+
+- Added [`PROJECT_STATUS.md`](../PROJECT_STATUS.md) as the primary current-state and new-session handoff document. It records the verified implementation state, latest CI baseline, evidence boundaries, guardrails and ordered next actions.
+- Added root `AGENTS.md` with instructions for coding agents to read and maintain the checkpoint.
+- Updated `README.md` to direct new AI/chat sessions to `PROJECT_STATUS.md`.
+- Latest application validation at the time of this checkpoint: CI run [#49157990828](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157990828), completed successfully on commit `9917d1774a3e8996d6e7638b9c39584487326a3e`. It includes the mobile timezone clock and desktop “All” filter regressions.
+- The latest run's screenshots have not yet been visually inspected after those two UI fixes. The sticky-shell screenshot was separately visually inspected after CI #49157726403.
+- From now on, update `PROJECT_STATUS.md` after every meaningful work/verification checkpoint and before ending a substantial session. Do not rely on conversation history as the only continuity record.
