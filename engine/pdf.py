@@ -37,7 +37,21 @@ def add_dynamic_toc_page_numbers(pdf_bytes: bytes) -> bytes:
             if destination is None:
                 continue
             destination_key = str(destination)
-            if destination_key not in named_destinations:
+            if destination_key in named_destinations:
+                destination_page = reader.get_destination_page_number(
+                    named_destinations[destination_key]
+                )
+            elif isinstance(destination, (list, tuple)) and destination:
+                destination_page = next(
+                    (
+                        index for index, target_page in enumerate(reader.pages)
+                        if target_page.indirect_reference == destination[0]
+                    ),
+                    None,
+                )
+            else:
+                destination_page = None
+            if destination_page is None:
                 continue
             rectangle = annotation.get("/Rect")
             if rectangle is None or len(rectangle) != 4:
@@ -52,13 +66,9 @@ def add_dynamic_toc_page_numbers(pdf_bytes: bytes) -> bytes:
             if len(rectangles) < 2:
                 continue
             number_cell = max(rectangles, key=lambda rectangle: rectangle[2])
-            destination_page = reader.get_destination_page_number(
-                named_destinations[destination_key]
+            overlays.setdefault(page_index, []).append(
+                (number_cell, destination_page + 1)
             )
-            if destination_page is not None:
-                overlays.setdefault(page_index, []).append(
-                    (number_cell, destination_page + 1)
-                )
 
     if not overlays:
         return pdf_bytes
