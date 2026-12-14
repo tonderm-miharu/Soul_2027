@@ -29,7 +29,13 @@ class BrowserIntegrationTests(unittest.TestCase):
         canonical_path = Path(cls.temp.name) / "seoul-2027.canonical.json"
         canonical_path.write_text(json.dumps(canonical, ensure_ascii=False), encoding="utf-8")
         cls.seoul_output = cls.output / "seoul"
-        build(canonical_path, cls.seoul_output)
+        cjk_source = os.environ.get("CJK_FONT_SOURCE")
+        cjk_license = os.environ.get("CJK_FONT_LICENSE")
+        cjk_options = (
+            {"cjk_font_source": Path(cjk_source), "cjk_font_license": Path(cjk_license)}
+            if cjk_source and cjk_license else {}
+        )
+        build(canonical_path, cls.seoul_output, **cjk_options)
         news_data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
         news_data["news"] = {
             "enabled": True, "title": "Local headlines", "provider": "rss2json",
@@ -1171,6 +1177,10 @@ class BrowserIntegrationTests(unittest.TestCase):
     def test_migrated_seoul_candidate_dashboard_and_guide(self):
         self.assertEqual(self.migration_report["day_count"], 9)
         self.assertEqual(self.migration_report["phase_count"], 4)
+        if os.environ.get("CJK_FONT_SOURCE"):
+            seoul_manifest = json.loads((self.seoul_output / "build-manifest.json").read_text(encoding="utf-8"))
+            self.assertIn("assets/fonts/noto-serif-jp-subset.woff2", seoul_manifest["outputs"])
+            self.assertIn("assets/fonts/noto-serif-kr-subset.woff2", seoul_manifest["outputs"])
         self.page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
         seoul_month = self.page.locator("#sidebarCalendar .calendar-month").first
         self.assertEqual(seoul_month.locator(".calendar-cell").count(), 30)

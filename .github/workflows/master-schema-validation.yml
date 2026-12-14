@@ -64,7 +64,11 @@ jobs:
       - name: Run engine and renderer tests
         run: python -m unittest engine.test_build engine.test_cjk_fonts engine.test_model engine.test_renderers -v
       - name: Run Chromium integration tests
-        run: BROWSER_ARTIFACT_DIR="$RUNNER_TEMP/browser-artifacts" python -m unittest engine.test_browser -v
+        env:
+          CJK_FONT_SOURCE: ${{ runner.temp }}/noto-cjk/NotoSerifCJK-Regular.ttc
+          CJK_FONT_LICENSE: ${{ runner.temp }}/noto-cjk/LICENSE
+          BROWSER_ARTIFACT_DIR: ${{ runner.temp }}/browser-artifacts
+        run: python -m unittest engine.test_browser -v
       - name: Run real CJK font browser, PDF and offline end-to-end test
         env:
           CJK_FONT_SOURCE: ${{ runner.temp }}/noto-cjk/NotoSerifCJK-Regular.ttc
