@@ -857,3 +857,11 @@ Remaining parity/release work:
 - Reviewed the final 11-page PDF for the nine-day/four-region Seoul fixture in artifact `16747387267`. Text content is present on every page and text-block bounds remain inside page margins.
 - Pages 9–11 were visually inspected; denser two-day schedule content is readable and the shorter day/flight pages preserve the intended one-day-per-page composition without clipping. No page-break change was justified by this fixture.
 - Continue with longer/dense schedule fixtures and typography/page-density comparison against the full Japan 2026 guide.
+
+
+### Dialog keyboard focus and dismissal — implemented and verified (2026-12-14)
+- Native modal dialogs now explicitly contain Tab/Shift+Tab focus, including the single-focusable-control edge case. The visible invoker receives focus after close; when the dialog was opened from the mobile menu, focus returns to the hamburger button rather than the now-hidden menu item.
+- Backdrop dismissal and Escape close remain supported. The close handler restores focus on the next animation frame after the dialog leaves the modal top layer.
+- Browser tests cover eight desktop dialogs for focus containment, backdrop dismissal and trigger restoration, and the mobile News dialog for keyboard containment, Escape close and menu-button restoration.
+- CI [#49281167084](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281167084) and Pages [#49281165424](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281165424) passed. This is dialog-specific interaction evidence, not complete WCAG/assistive-technology certification.
+- Next: broaden accessibility review to semantics, labels, contrast, screen-reader announcements, reading order and non-dialog keyboard navigation.

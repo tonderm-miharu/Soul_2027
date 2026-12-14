@@ -308,3 +308,10 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Extracted page text and checked text-block bounds across all 11 pages. No blank pages or content extending beyond the A4 page box were found.
 - Visually inspected pages 9–11: the two-day chapter page remains readable at its denser schedule; the shorter Bukhansan day and final flight day use the existing one-day-per-page editorial layout. Their unused lower-page space is intentional, not clipped content.
 - No page-break CSS change was warranted by this fixture. Longer schedules and typography/density comparison with the full Japan reference remain open.
+
+
+### Dialog keyboard focus and dismissal — verified (2026-12-14)
+- The browser suite now exercises eight desktop dialogs (overview, calendar, tasks, hotels, contacts, transport, weather and links). It focuses the first/last controls, presses Tab and Shift+Tab, and asserts focus remains inside the modal. It then clicks the backdrop and verifies dismissal plus focus restoration to the invoking control.
+- The mobile News dialog is opened from the hamburger menu and checked for keyboard containment, Escape dismissal and focus return to the visible menu button. This avoids trying to restore focus to a menu item after its dropdown has been hidden.
+- Renderer commit `24f4f8e2bf06e389d5d2074c67f582be08b8ab21` adds explicit focus-loop handling for edge cases such as a dialog with a single focusable control, and defers focus restoration until after the modal leaves the top layer. Browser test commit `28d7aeabecb0cb085e5e655635d01bc63167b084` covers the interactions.
+- Full CI [#49281167084](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281167084) passed; Pages [#49281165424](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281165424) succeeded. Remaining accessibility work includes screen-reader/assistive-technology review, contrast, semantics, reading order and keyboard paths outside dialogs.
