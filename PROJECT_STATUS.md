@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest code/test commit:** `81d4de1287ce0a3c7d65ba44cbf26bd8e3dcad70` — mobile navigation regression correction. Full validation [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) succeeded; all jobs passed. Latest app Pages deployment [#49390995133](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390995133) succeeded. Latest documentation changes are tracked in the finalization update below.
+**Latest main commit:** `66386d76294dd97494812bb687c8de00906fd8c2` — overnight-city day-card heading rule and checkpoint update. GitHub Pages deployment [#49395780304](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49395780304) completed successfully on this exact commit. The latest full validation remains [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) on the preceding code baseline; a separate full validation run was not triggered for the latest changes.
 
 **Phase:** **Released — Master Trip Engine 1.0 (2026-12-14).** Owner completed the final iPhone News recheck and explicitly approved the project content. Full CI and Pages deployments passed. Seoul 2027 remains a portability/sample fixture, not an approved real-world itinerary publication.
 
@@ -28,15 +28,15 @@ Suggested prompt for a new conversation:
 - Engine model resolves overnight_location from the linked stay → accommodation → accommodation location_id, falling back to the day's location_id.
 - Dashboard uses that resolved overnight city for the card heading, includes it in search terms, and styles the heading uppercase. Schema descriptions clarify the meaning and priority of both location references.
 - Japan reference HTML/CSS and Japan production data remain unchanged.
-- Implementation is committed in the files listed in this checkpoint; CI verification is pending.
+- Implementation is committed in `engine/model.py`, `engine/renderers/dashboard.py`, `schema/master-trip.schema.json`, and this audit/checkpoint documentation. GitHub Pages deployment on final commit `66386d76294dd97494812bb687c8d...` completed successfully. The full test/validation workflow was not triggered for this commit; the latest full validation remains run [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) on the preceding code baseline.
 
 ## Authoritative current checkpoint — 2026-12-14
 
 ### Verified repository and CI
 
-- **Live repository checkpoint:** latest code/test commit `81d4de1287ce0a3c7d65ba44cbf26bd8e3dcad70`. Full validation [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) succeeded; the previous run's only failure was a test expecting Escape to close the menu, corrected to test the actual menu toggle behavior.
+- **Live repository checkpoint:** latest main commit `66386d76294dd97494812bb687c8d...` applies the overnight-city card heading rule. The latest full validation [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) succeeded on the preceding code baseline; the final commit has a successful Pages deployment, but no separate full validation run.
 - **Latest completed full validation:** [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) — success, all jobs passed, including 31 Chromium browser tests, the published-legacy News/mobile-filter regression, CJK PDF/offline E2E and staging smoke test.
-- **Latest Pages build/deployment:** [#49390995133](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390995133) succeeded on `81d4de1287ce0a3c7d65ba44cbf26bd8e3dcad70`; it includes the published News/mobile-navigation correction and service-worker cache v6.
+- **Latest Pages build/deployment:** [#49395780304](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49395780304) succeeded on `66386d76294dd97494812bb687c8d...`; it includes the overnight-city card heading update.
 - **Latest validation artifacts:** browser/A4 artifacts from run #49390997652 include responsive dashboard screenshots and A4 PDFs; the font-loaded Japan reference remains 45 pages, Seoul candidate 11 pages and canonical sample 4 pages.
 - **Owner device result:** on 2026-12-14 the owner reported all physical iPhone checklist tests passed except News, because the published menu action was absent. The News action/dialog is now deployed; only that action needs a focused recheck after the installed PWA updates. Device model/iOS version were not supplied.
 - **Dashboard parity audit:** latest update `22309d8eed506d4b0924917c4217bf0dbbbf043f`; it records mobile filter removal and News restoration alongside the 45-page A4 reference and VoiceOver exclusion.
