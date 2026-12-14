@@ -53,23 +53,20 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 
 ## Priority order for the next implementation iterations
 
-### P0 — structural and high-visibility dashboard parity
-- Sticky shell is implemented, Chromium-tested and screenshot-reviewed; retain as a verified baseline.
-- Header composition has been iteratively corrected at desktop/tablet/mobile; re-open only if later changes cause regression.
-- Refine day-card header hierarchy and metadata layout.
-- Complete-month calendar rendering is currently under CI; after verification, continue sidebar density and calendar visual comparison.
+### P0 — verified high-visibility dashboard baseline
+- Sticky shell, responsive header, progress strip and complete-month calendar are implemented, Chromium-tested and screenshot-reviewed. Calendar and progress controls have keyboard activation and visible-focus coverage.
+- Day-card hierarchy, phase/date markers, tags, accommodation details, timeline and long-title wrapping have automated regression coverage at desktop/tablet/mobile widths.
+- Re-open these areas only for a demonstrated regression; do not reopen approved reference CSS or architecture decisions.
 
-### P1 — day-card information parity
-- Accommodation badges and booking details, driven only by canonical fields.
-- Timeline visual treatment and category markers are the next P1 item; compare `.tl-item` / `.tl-dot` behavior with the pinned reference and keep canonical type categories.
-- Weather inline/detail lifecycle and POI/map affordances.
-- Notes and per-day task visual hierarchy.
+### P1 — remaining dashboard parity
+- Complete the final pass on trip overview and task overview information hierarchy; these remain less complete than the day-card and calendar surfaces.
+- Recheck sidebar density, timezone/countdown details and weather refresh/error states against the reference.
+- Review POI/map and news empty/error/cache behavior in the final consolidated desktop/tablet/mobile pass.
 
-### P2 — secondary surfaces
-- Overview content and styling.
-- Dialog styling and keyboard/focus behavior.
-- News empty/error/cache states and visual treatment.
-- Print preview and page-break comparison.
+### P2 — final quality and release gates
+- Dialog keyboard focus/dismissal, accessible names, landmarks, reading order, contrast and focus indicators have representative automated coverage; physical screen-reader verification remains open.
+- A4 now has a dense eight-day/two-region Japanese stress fixture, local Noto glyph coverage, PDF embedding, no system CJK fallback and offline font retrieval. Finish the full 42-page reference comparison and print/page-break review.
+- Complete real iOS Safari PWA/offline checks, migrated-content owner review and explicit release approval.
 
 ## Verification rules
 
@@ -394,7 +391,7 @@ Not covered: gradient surfaces, every hover/focus/disabled combination across al
 - Chromium loaded both WOFF2 files from data URLs with no network access and embedded both subsets in a generated A4 PDF. `pdffonts` confirmed embedded Noto Serif CJK JP/KR subset fonts; `pdftotext` confirmed that the PDF text remained extractable. The embedded subset fonts appeared as Type 3 glyph fonts. Characters absent from the subset used system fallback, which is why the production subset generator must extract text from the final rendered guide (including renderer-generated labels) and test for missing glyphs.
 - This earlier experiment is superseded by the real-source CI verification below. No source font binary is committed; fontTools/brotli versions, source commit, source checksum, generated asset hashes, PDF embedding and service-worker precache are now pinned/tested.
 - The measured Fontsource alternative remains 124 WOFF2 shards / about 7.47 MB total; a long 594-character sample used 41 shards / about 1.18 MB, while build-time subsetting produced about 256 KB for that sample. See the [RJC measurements](https://www.r-jc.jp/news-blog/7564/noto-serif-jp%E3%81%AE%E4%BD%BF%E3%81%84%E6%96%B9noto-sans-jp%E3%81%AE%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%E3%81%A8%E8%BB%BD%E9%87%8F%E5%8C%96%E3%82%92%E5%AE%9F%E6%B8%AC/) and the [official Noto CJK OFL 1.1 license](https://github.com/notofonts/noto-cjk/blob/main/Serif/LICENSE).
-- **Next:** turn this into an optional deterministic build stage only after the source-font and offline-build strategy is pinned. No runtime CDN; generated WOFF2 must be copied into the guide output and service-worker precache.
+- **Superseded by the production staging path:** the official source commit, TTC checksum, toolchain, generated asset hashing, missing-glyph validation, PDF embedding and offline precache are pinned and verified in CI. No runtime CDN or committed source-font binary.
 
 
 ### Real Noto Serif CJK pipeline — end-to-end verified (2026-12-14)
@@ -403,3 +400,12 @@ Not covered: gradient surfaces, every hover/focus/disabled combination across al
 - Full validation [#49315665868](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49315665868) passed. Artifact [16768970506](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49315665868) was visually reviewed: the Japanese cover title and labels render with the local subset. The four-page PDF retains extractable Japanese text and embeds the CJK glyphs as Type 3 vector CharProcs.
 - The browser confirms `Noto Serif JP` is loaded and the WOFF2 request returns HTTP 200. The service worker precaches the 7,948-byte subset; with the browser offline, fetch still returns HTTP 200 and all 7,948 bytes. A Japanese-only guide emits no unnecessary KR subset.
 - This verifies the actual official source, generated subset, browser, PDF and offline path for the canonical sample. It does not yet prove size/performance or page composition for long Japanese guides. Next A4 task: create a denser Japanese/multi-region stress fixture and compare pagination/overflow with the immutable Japan reference. Real iOS Safari remains a separate device gate.
+
+
+### Japanese A4 stress fixture, cover layout and deterministic CJK rendering — verified (2026-12-14)
+
+- Full validation [#49318365831](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49318365831) passed on commit `b62732fd8cc9eab3a2d508c0161c4ab427a93573`; Pages [#49318362320](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49318362320) succeeded.
+- The end-to-end fixture uses eight days across two regions, four Japanese schedule events per day and 214 distinct CJK glyphs. The generated JP subset is 116,740 bytes and the A4 PDF is seven nonblank pages.
+- The generated guide uses Noto Serif JP for Japanese glyphs throughout body text and headings while retaining Inter, Playfair Display and JetBrains Mono for Latin glyphs. PDF font inspection reports no WenQuanYi/system CJK fallback resources. The subset is embedded, PDF text remains extractable, and the offline service-worker fetch returns HTTP 200 with all bytes.
+- The six-highlight cover exposed horizontal overflow in the pinned one-row reference layout. The renderer now injects an engine-only responsive override: up to three highlights stay centered in a compact row; four or more use a bounded three-column grid. The pinned `japan2026-guide.css` remains unchanged. The final cover and schedule pages in artifact `16767118596` were visually reviewed.
+- Remaining print gate is a final full 42-page reference comparison and any owner-approved visual adjustments. Real iOS Safari and screen-reader checks remain separate device/accessibility gates.

@@ -20,12 +20,12 @@ The full license texts are included next to the files. Do not remove or separate
 
 The staging builder copies this directory into the generated site, records SHA-256 hashes for every asset in `build-manifest.json`, and includes the files in the project-scoped service-worker precache.
 
-The editorial guide uses local Inter, Playfair Display and JetBrains Mono. The full Noto Serif CJK source is not committed as a runtime asset. When the optional source-font inputs are supplied, the staging builder generates a guide-specific local JP and (only when Hangul occurs) KR WOFF2 subset; otherwise Japanese/Korean serif text uses available system CJK fallbacks. The real-source browser/PDF/offline path is automated in CI.
+The editorial guide uses local Inter, Playfair Display and JetBrains Mono for Latin text. The full Noto Serif CJK source is not committed as a runtime asset. When the optional source-font inputs are supplied, the staging builder generates a guide-specific local JP and (only when Hangul occurs) KR WOFF2 subset. The renderer layers the Noto families after the Latin font families so Japanese/Korean glyphs use the generated subset throughout the guide; without explicit source-font inputs, the browser's system CJK fallbacks remain available. The real-source browser/PDF/offline path is automated in CI.
 
 
-## Noto Serif JP: feasibility and current decision
+## Noto Serif CJK: implemented optional per-guide subset
 
-Noto Serif JP is not bundled yet. The full official Japanese variable TTF is about 57.2 MB. A self-hosted Fontsource package splits the variable font into 124 WOFF2 shards (about 7.47 MB total). A measured build-time `pyftsubset` approach produced a single WOFF2 of about 256 KB for a guide/article containing 594 distinct characters, from a 16.7 MB static source font. A 134-character sample produced about 40 KB. These are sample measurements, not guaranteed sizes for every trip.
+The full official Noto Serif CJK source is not committed as a runtime binary. The optional build stage subsets only the glyphs required by each rendered guide. Historical measurements remain context only: a self-hosted Fontsource package split a variable font into 124 WOFF2 shards (about 7.47 MB total), while a build-time subset for 594 distinct characters was about 256 KB and a 134-character sample about 40 KB. Actual output size depends on the guide; inspect the generated build manifest.
 
 A 1.17 MB third-party variable subset is also available, but its documented glyph coverage is ASCII, kana, JIS Level-1 kanji and only part of JIS Level-2. Do not use it as the sole font for arbitrary Japanese trip data without a missing-glyph fallback test.
 
@@ -46,7 +46,7 @@ The source font is deliberately a build-time input rather than a runtime downloa
 
 CI acquires those exact pinned files from the immutable upstream commit, verifies the TTC checksum and passes them to the staging CLI. Local builds still download/provide the TTC and license explicitly. The build manifest records the actual source and license hashes. The TTC contains multiple language faces; the builder selects JP and KR by their internal family names and ignores the other language faces. The current CLI also supports a single-file JP TTF/OTF; a standalone KR file is not yet accepted.
 
-Initial local proof-of-concept measurements remain useful historical context, but the production staging path is now automated and tested against the exact upstream TTC. CI [#49315665868](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49315665868) verifies final rendered-text extraction, missing-glyph handling, deterministic WOFF2 output, browser font loading, embedded PDF glyph outlines and offline service-worker retrieval. For the canonical two-day sample, the generated JP WOFF2 is 7,948 bytes. Larger Japanese guides will generate larger subsets; measure the actual build manifest rather than extrapolating from this sample.
+Initial local proof-of-concept measurements remain historical context. The production staging path is automated and tested against the exact upstream TTC. CI [#49318365831](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49318365831) verifies final rendered-text extraction, all 214 required CJK glyphs, deterministic WOFF2 output, browser font loading, embedded PDF glyph outlines, absence of system CJK fallback fonts, and offline service-worker retrieval. The eight-day/two-region stress guide produces a 116,740-byte JP WOFF2 and a seven-page A4 PDF; the canonical two-day sample produces 7,948 bytes. Measure each guide's manifest rather than extrapolating.
 
 Noto CJK uses the SIL Open Font License 1.1. Preserve the full license and copyright notices with any redistributed source or generated font. The CI source-font acquisition is pinned and checksum-verified; local builds still provide the same source explicitly. No source-font binary is added to the repository or runtime.
 

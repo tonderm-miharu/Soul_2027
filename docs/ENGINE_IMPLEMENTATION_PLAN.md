@@ -881,3 +881,13 @@ Remaining:
 - Test keyboard operation of all non-dialog interactions, including filters, search clear, calendar navigation and menu/filter overlays.
 - Validate with real screen readers and assistive technologies; automated DOM heuristics do not establish WCAG conformance.
 - Complete real iOS Safari PWA/offline checks separately; Chromium emulation is not a substitute for a physical iPhone.
+
+
+## CJK typography and dense A4 verification — 2026-12-14
+
+- Approved source: official Noto Serif CJK Version 2.003 TTC, pinned to upstream commit `9b0f1436e455d902de067a2501422e5dc71ad16b`; the CI workflow verifies SHA-256 `5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d`. The matching SIL OFL 1.1 license is acquired from the same commit. The source font binary is not committed.
+- Optional staging flags `--cjk-font-source` and `--cjk-font-license` generate guide-specific JP/KR WOFF2 subsets from final rendered guide text. Missing glyphs fail the build; the font and license are hashed, copied to output and service-worker precache.
+- Engine-only CSS fallback stacks route Japanese/Korean glyphs through the generated Noto subset while Latin continues to use the pinned Inter, Playfair Display and JetBrains Mono assets. The immutable Japan reference CSS is not modified.
+- CI [#49318365831](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49318365831) passed the eight-day/two-region Japanese stress fixture: 214 required CJK glyphs, 116,740-byte JP WOFF2, seven-page A4 PDF, no blank pages, no system CJK fallback font resources, extractable text and HTTP 200 offline service-worker fetch. Artifact `16767118596` was visually inspected.
+- The stress fixture also exposed and fixed variable-length cover-highlight overflow through a renderer-injected responsive layout; the pinned CSS remains unchanged. Up to three highlights remain centered; larger sets use a bounded three-column grid.
+- Remaining: full 42-page reference comparison, physical iOS Safari/PWA/offline testing, screen-reader verification and explicit release approval.
