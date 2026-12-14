@@ -682,3 +682,17 @@ Copy the prompt below into a new chat:
 - Compared reference page composition (including dense day-card pages) with the Japanese stress fixture. Header/date/title hierarchy, region separators, schedule/notes columns, line wrapping and page margins are coherent. The fixture is smaller and has different content volume, so page count and exact content density are not parity criteria. No CSS or renderer modification was warranted; the pinned Japan CSS remains unchanged.
 - Evidence level: automated Chromium print-to-PDF + independent PDF structural inspection + manual visual inspection of contact sheets and selected full-resolution pages. This does not verify iOS Safari print behavior or physical-device layout.
 - Latest application CI `49334751728` and Pages `49334750254` both succeeded. The current checkpoint documentation update does not change application code or production data.
+
+
+## Owner clarification — product north star and primary objective
+
+**The primary deliverable is a reusable itinerary template/engine for future trips, based on the owner's Japan 2026 itinerary as the gold standard:**
+- Live gold-standard reference: https://tonderm-miharu.github.io/japan2026/itinerar.html
+- Repository's pinned implementation reference: `engine/tests/reference/japan2026/itinerar.html` plus `engine/assets/japan2026-dashboard.css` at the recorded pinned source commit.
+- Japan 2026 is the benchmark for the quality, information architecture, visual language, interaction model and editorial/A4 output. It is not merely a sample dataset and Seoul 2027 is not the product goal; Seoul is only a migration/pilot fixture used to prove that the reusable engine can serve a different trip.
+- The engine must preserve the strengths of Japan 2026 while removing trip-specific hard-coding: future itineraries should be produced primarily by supplying a validated trip data document, without rebuilding UI or copying Japan-specific assumptions.
+- Completion priority is therefore **template fidelity + portability + reliable repeatable data-only trip creation**, not adding features. Resolve remaining parity gaps only where needed to reproduce the gold-standard experience in a trip-independent way. Do not weaken Japan 2026 behavior merely to simplify the generic renderer.
+- A4 output is part of the gold standard, alongside the interactive dashboard and offline/mobile use. Keep the Japan reference source/CSS and its production data immutable; implement reusable adaptations in engine-owned renderers/styles.
+- Release readiness means the reusable template has evidence that it can reproduce the relevant Japan-standard experience and also render a distinct non-Japan fixture without hard-coded Japan content. It does not mean the Seoul sample has owner approval for publication.
+
+This clarification supersedes any interpretation that the immediate objective is to polish the Seoul pilot as a standalone product. Continue the existing completion gates, interpreting every parity decision against the live Japan 2026 gold standard.
