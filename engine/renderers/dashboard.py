@@ -1268,6 +1268,7 @@ searchInputs.forEach(input=>{{
  input.addEventListener('input',()=>{{searchInputs.forEach(other=>{{other.value=input.value;other.parentElement?.classList.toggle('has-value',!!input.value);other.parentElement?.querySelector('.search-clear')?.classList.toggle('visible',!!input.value);}});apply();}});
  input.parentElement?.querySelector('.search-clear')?.addEventListener('click',()=>{{searchInputs.forEach(other=>{{other.value='';other.parentElement?.classList.remove('has-value');other.parentElement?.querySelector('.search-clear')?.classList.remove('visible');}});apply();input.focus();}});
 }});
+document.querySelectorAll('.filter-btn[data-tag]').forEach(btn=>btn.addEventListener('click',()=>{{document.querySelectorAll('.filter-btn[data-tag]').forEach(other=>other.classList.toggle('active',other===btn));apply();}}));
 document.querySelectorAll('[data-phase-target]').forEach(btn=>btn.addEventListener('click',()=>{{
  const target=cards.find(card=>card.dataset.phase===btn.dataset.phaseTarget);
  if(target){{target.hidden=false;target.scrollIntoView({{behavior:'smooth',block:'start'}});if(!target.classList.contains('expanded'))target.querySelector('.day-toggle')?.click();}}
