@@ -33,8 +33,16 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Install Chromium for browser integration tests
         run: python -m playwright install --with-deps chromium
+      - name: Download and verify pinned Noto Serif CJK source
+        run: |
+          mkdir -p "$RUNNER_TEMP/noto-cjk"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/noto-cjk/NotoSerifCJK-Regular.ttc" \
+            "https://raw.githubusercontent.com/notofonts/noto-cjk/9b0f1436e455d902de067a2501422e5dc71ad16b/Serif/OTC/NotoSerifCJK-Regular.ttc"
+          echo "5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d  $RUNNER_TEMP/noto-cjk/NotoSerifCJK-Regular.ttc" | sha256sum --check
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/noto-cjk/LICENSE" \
+            "https://raw.githubusercontent.com/notofonts/noto-cjk/9b0f1436e455d902de067a2501422e5dc71ad16b/Serif/LICENSE"
       - name: Compile validators, engine and tests
-        run: python -m py_compile tools/validate_master_trip.py tools/test_validate_master_trip.py tools/migrate_legacy_trip.py tools/test_migrate_legacy_trip.py engine/validate.py engine/model.py engine/build.py engine/test_build.py engine/test_model.py engine/renderers/dashboard.py engine/renderers/guide.py engine/cjk_fonts.py engine/test_cjk_fonts.py engine/test_renderers.py engine/test_browser.py
+        run: python -m py_compile tools/validate_master_trip.py tools/test_validate_master_trip.py tools/migrate_legacy_trip.py tools/test_migrate_legacy_trip.py engine/validate.py engine/model.py engine/build.py engine/test_build.py engine/test_model.py engine/renderers/dashboard.py engine/renderers/guide.py engine/cjk_fonts.py engine/test_cjk_fonts.py engine/test_cjk_font_e2e.py engine/test_renderers.py engine/test_browser.py
       - name: Run semantic unit tests
         run: python -m unittest tools.test_validate_master_trip -v
       - name: Test legacy migration data preservation
@@ -57,6 +65,12 @@ jobs:
         run: python -m unittest engine.test_build engine.test_cjk_fonts engine.test_model engine.test_renderers -v
       - name: Run Chromium integration tests
         run: BROWSER_ARTIFACT_DIR="$RUNNER_TEMP/browser-artifacts" python -m unittest engine.test_browser -v
+      - name: Run real CJK font browser, PDF and offline end-to-end test
+        env:
+          CJK_FONT_SOURCE: ${{ runner.temp }}/noto-cjk/NotoSerifCJK-Regular.ttc
+          CJK_FONT_LICENSE: ${{ runner.temp }}/noto-cjk/LICENSE
+          BROWSER_ARTIFACT_DIR: ${{ runner.temp }}/browser-artifacts
+        run: python -m unittest engine.test_cjk_font_e2e -v
       - name: Upload browser screenshots and A4 PDF
         if: always()
         uses: actions/upload-artifact@v4

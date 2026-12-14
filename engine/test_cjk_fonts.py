@@ -79,6 +79,7 @@ class CjkFontSubsetTests(unittest.TestCase):
             self.assertEqual(jp_first.read_bytes()[:4], b"wOF2")
             self.assertEqual((root / "one" / "noto-serif-cjk-OFL.txt").read_text(encoding="utf-8"), "Test license")
             self.assertEqual({path.name for path in first}, {path.name for path in second})
+            self.assertNotIn("noto-serif-kr-subset.woff2", {path.name for path in first})
             subset_font = TTFont(jp_first)
             try:
                 cmap = subset_font.getBestCmap()

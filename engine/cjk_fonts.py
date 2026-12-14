@@ -142,6 +142,9 @@ def generate_cjk_subsets(
     found_kr = False
     try:
         for language, face in faces:
+            # Shared Han/Kana ranges are also present in the KR face map; only emit a Korean subset when Hangul is actually used.
+            if language == "kr" and not has_hangul:
+                continue
             codepoints = jp_codepoints if language == "jp" else kr_codepoints
             if not codepoints:
                 continue
