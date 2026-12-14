@@ -92,7 +92,7 @@ Run the Chromium integration suite:
 BROWSER_ARTIFACT_DIR=.build/browser-artifacts python -m unittest engine.test_browser -v
 ~~~
 
-The CI workflow .github/workflows/master-schema-validation.yml runs schema and semantic validation, the legacy migration candidate build, engine/renderer tests, Chromium interaction/responsive/print tests, offline service-worker tests and artifact uploads.
+The CI workflow .github/workflows/master-schema-validation.yml runs schema and semantic validation, the legacy migration candidate build, engine/renderer tests, Chromium interaction/responsive/print tests, and a real Noto Serif CJK source-font end-to-end test covering browser loading, PDF glyph embedding and offline service-worker retrieval. The workflow downloads the upstream TTC at a pinned commit and verifies its SHA-256; the source binary is not committed.
 
 ## Reference and release policy
 
@@ -106,7 +106,7 @@ The CI workflow .github/workflows/master-schema-validation.yml runs schema and s
 ## Open release gates
 
 1. Complete visual and interaction comparison with the Japan 2026 reference (dashboard header, phase/day navigation, calendar/sidebar, day-card metadata, weather/news and navigation).
-2. Finish A4 guide comparison, including local CJK font packaging, typography, contents references and page composition.
+2. Finish A4 guide comparison with a longer Japanese/multi-region stress fixture, dense-content pagination and final typography/page-break review. The optional real-source CJK subset pipeline is implemented and CI-verified.
 3. Complete responsive review and accessibility checks beyond the current Chromium regression suite.
 4. Verify iOS Safari Add to Home Screen, standalone launch, safe-area layout, update lifecycle and offline launch on a real device.
 5. Review the migrated trip data and report; confirm that it is real approved content rather than the current sample.
