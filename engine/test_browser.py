@@ -560,6 +560,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         ))
         self.page.locator('.filter-btn[data-filter="all"]').click()
         self.assertFalse(self.page.locator(".filter-row").is_visible())
+        self.page.evaluate("window.scrollTo(0, 0)")
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-mobile.png"), full_page=True)
         self.page.set_viewport_size({"width": 1365, "height": 900})
         contacts_button = self.page.locator('.view-btn[data-open-dialog="contacts-dialog"]')
