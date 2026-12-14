@@ -790,3 +790,12 @@ Remaining parity/release work:
 - Renderer commit `1b173bd7bc53e90b4be2fdc2e63bc4139ffddfad` adds a blue booking-status badge style; the browser test asserts its computed background color.
 - CI #49259228741 passed all validation, renderer and Chromium checks; Pages workflow #49259226759 succeeded. Artifact 16737212284 was visually inspected: provider, confirmed, on-site, breakfast and cancellation badges are consistently styled, with price, room notes and cancellation policy visible.
 - Remaining: compare expanded accommodation detail hierarchy with the reference at tablet/mobile sizes as part of the consolidated parity audit; do not infer missing canonical booking/payment states.
+
+
+### Compact mobile header parity — 2026-12-14
+- Reference comparison showed the previous mobile candidate used a separate countdown row and tag-filter strip while primary actions were hidden/wrapped.
+- Renderer/browser commits `9b7c3d11bf177517ace9ab755bbbaad8ed7cdf11`, `5d337099e766d3e597be165d0bc60896fb8c003c` and `839691f34940a722f9121418f07a13909e696fed` implement the compact two-row shell: brand/search first, then the primary configured clock, icon-only Calendar/Tasks/Hotels/Links and menu. Countdown and secondary clock are hidden on narrow screens.
+- Tag filters remain available via hamburger → Filters overlay; tests verify all tag controls render when opened, selection applies and the overlay closes.
+- Commit `fe4e1eedebdb17c1b9d42152fe142358667332f6` captures the Seoul mobile screenshot from scroll position zero.
+- CI #49262912432 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49262910684 succeeded. Artifact 16737864300 visually inspected at 390 px and compared to the Japan reference.
+- Remaining: expanded accommodation detail comparison at tablet/mobile widths, full keyboard/focus accessibility review and real-device iOS Safari verification.
