@@ -799,3 +799,10 @@ Remaining parity/release work:
 - Commit `fe4e1eedebdb17c1b9d42152fe142358667332f6` captures the Seoul mobile screenshot from scroll position zero.
 - CI #49262912432 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49262910684 succeeded. Artifact 16737864300 visually inspected at 390 px and compared to the Japan reference.
 - Remaining: expanded accommodation detail comparison at tablet/mobile widths, full keyboard/focus accessibility review and real-device iOS Safari verification.
+
+
+### Responsive expanded accommodation details — 2026-12-14
+- Added a generated day-linked stay fixture and browser screenshots at desktop, 768 px tablet and 390 px mobile. All metadata badges, booking-status styling and cancellation policy are asserted at each width.
+- Initial mobile screenshot showed the price wrapping over two lines. Renderer commit `5d24246b062a6f848f0fbea7a8b1a2577e7960bd` adds a no-wrap mobile price rule; test correction commit `df199669597e2320ba2a45fb3d749639e6d109c5` asserts computed `white-space` rather than the stretched grid cell height.
+- CI #49264310013 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49264306864 succeeded. Artifact 16739094788 visually reviewed at desktop/tablet/mobile; mobile price now reads `65 EUR` on one line.
+- Remaining: compare long policy/provider text edge cases and verify real-device Safari. Resume consolidated visual parity audit, then timeline markers and POI/map affordances.

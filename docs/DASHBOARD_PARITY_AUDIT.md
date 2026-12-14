@@ -28,7 +28,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 | Sidebar calendar | Real Monday-first month grid generated from actual trip dates | **Implemented functionally** | Compare visual density, selected/today state and sidebar behavior |
 | Sidebar news and news modal | Optional RSS feed, sanitized links, browser cache, sidebar and dialog | **Implemented with different source model** | Review visual parity, empty/error states and live provider reliability |
 | Day-card date/location/title/subtitle | Canonical date/location plus a combined title–subtitle line; phase-colored date box | **Implemented; automated-tested; visually-reviewed (desktop/tablet/mobile)** | Consolidated audit still needs to compare spacing, typography and information density against the reference |
-| Day-card accommodation and booking badges | Header shows canonical accommodation name, price and tag icons; expanded detail shows provider, known booking/payment status, meal plan, cancellation deadline/policy and room notes | **Automated-tested; visually-reviewed (expanded desktop fixture)** | Compare expanded detail at tablet/mobile widths; suppress unknown statuses and never infer missing values |
+| Day-card accommodation and booking badges | Header shows canonical accommodation name, price and tag icons; expanded detail shows provider, known booking/payment status, meal plan, cancellation deadline/policy and room notes | **Automated-tested; visually-reviewed (expanded desktop/tablet/mobile fixture)** | Continue matching expanded detail density and long-value edge cases; suppress unknown statuses and never infer missing values |
 | Day-card tag icons | Canonical tag definitions and generated SVG/emoji icons | **Partial** | Match icon size, placement, color and reference icon vocabulary |
 | Inline weather and weather details | Seasonal fallback inline; optional Open-Meteo live forecast and weather dialog | **Partial** | Verify live values update inline details consistently; match reference detail fields and badges |
 | Day timeline | Canonical typed timeline with time, description and status | **Partial** | Match reference timeline type icons, visual density and labels |
@@ -233,3 +233,10 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Commit `fe4e1eedebdb17c1b9d42152fe142358667332f6` resets the Seoul mobile screenshot to scroll position zero so the visual artifact captures the complete header and first day card.
 - CI #49262912432 passed all validation, renderer, Chromium, PDF and staging checks; Pages workflow #49262910684 succeeded. Artifact 16737864300 was inspected at 390 px; the mobile header now fits in two rows and day cards remain readable.
 - Remaining: real-device iOS Safari verification, keyboard/focus review of the Filters overlay, and expanded accommodation detail comparison at tablet/mobile widths.
+
+
+### Responsive expanded accommodation details — 2026-12-14
+- Browser fixture coverage now expands the same canonical stay at desktop, tablet (768 px) and mobile (390 px), checks all provider/status/payment/meal/cancellation badges, computed booking-status color and cancellation policy, and captures one screenshot per viewport.
+- Initial mobile screenshot showed the price wrapping as `65` / `EUR`. Renderer commit `5d24246b062a6f848f0fbea7a8b1a2577e7960bd` applies a mobile no-wrap rule to the hotel-card price. Test assertion was refined in `df199669597e2320ba2a45fb3d749639e6d109c5` to verify computed `white-space` rather than the stretched grid cell's bounding-box height.
+- CI #49264310013 passed all validation, renderer and Chromium checks; Pages #49264306864 succeeded. Artifact 16739094788 was visually inspected at all three widths: badges wrap cleanly and price remains `65 EUR` on one line on mobile.
+- Remaining: real-device Safari check and edge-case long provider/policy text; no canonical trip data or published Seoul output changed.
