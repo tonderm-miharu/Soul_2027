@@ -1387,7 +1387,11 @@ class BrowserIntegrationTests(unittest.TestCase):
 
         def capture_data_dialogs(viewport_label):
             for dialog_id in ("hotels-dialog", "transport-dialog", "contacts-dialog", "links-dialog"):
-                trigger = self.page.locator(f'.view-btn[data-open-dialog="{dialog_id}"]').first
+                if viewport_label == "mobile" and dialog_id in ("transport-dialog", "contacts-dialog"):
+                    self.page.locator("#menuBtn").click()
+                    trigger = self.page.locator(f'#menuDropdown [data-open-dialog="{dialog_id}"]')
+                else:
+                    trigger = self.page.locator(f'.view-btn[data-open-dialog="{dialog_id}"]').first
                 trigger.click()
                 dialog = self.page.locator(f"#{dialog_id}")
                 self.assertTrue(dialog.evaluate("(el) => el.open"), dialog_id)
