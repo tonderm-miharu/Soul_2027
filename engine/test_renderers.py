@@ -258,6 +258,14 @@ class RendererTests(unittest.TestCase):
         data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
         data["presentation"]["tags"][0].update({"icon": "🚲", "color": "#22c55e"})
         data["days"][1]["subtitle"] = "A relaxed day on two wheels"
+        data["stays"][0].update({
+            "provider": "Booking",
+            "booking_status": "confirmed",
+            "payment_status": "pay_on_site",
+            "meal_plan": "breakfast",
+            "cancellation_deadline": "2027-05-10",
+            "cancellation_policy": "Free cancellation until the deadline."
+        })
         data["days"][1]["timeline"] = [{
             "id": "timeline-train", "time_label": "09:30",
             "text": "Train to the valley", "description": "Reserved seat",
@@ -268,6 +276,12 @@ class RendererTests(unittest.TestCase):
         self.assertIn("🚲", rendered)
         self.assertIn("#22c55e", rendered)
         self.assertIn("A relaxed day on two wheels", rendered)
+        self.assertIn(" – A relaxed day on two wheels", rendered)
+        self.assertIn('class="hotel-badge badge-booking">Booking</span>', rendered)
+        self.assertIn('class="hotel-badge badge-onsite">On-site</span>', rendered)
+        self.assertIn('class="hotel-badge badge-breakfast">Breakfast</span>', rendered)
+        self.assertIn("Cancel by 2027-05-10", rendered)
+        self.assertIn("Free cancellation until the deadline.", rendered)
         self.assertIn('class="tl-dot transport"', rendered)
         self.assertIn("Reserved seat", rendered)
         self.assertIn("Confirmed", rendered)

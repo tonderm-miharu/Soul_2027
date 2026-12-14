@@ -243,15 +243,63 @@ def render_dashboard(context: dict[str, Any]) -> str:
         day_number = int(day.get("number", 0))
         day_id = _e(day.get("id"))
         day_phase_color = phase_colors.get(str(day.get("phase_id", "")), accent)
-        stay_status = stay.get("booking_status", "")
+        stay_status = str(stay.get("booking_status", "") or "").strip()
+        stay_provider = str(stay.get("provider", "") or "").strip()
+        stay_payment_status = str(stay.get("payment_status", "") or "").strip()
         stay_price = stay.get("price") if isinstance(stay.get("price"), dict) else {}
         stay_price_label = stay_price.get("display_override", "")
         if not stay_price_label and stay_price.get("amount") is not None and stay_price.get("currency"):
             stay_price_label = f'{stay_price["amount"]:g} {stay_price["currency"]}'
-        stay_meal_plan = str(stay.get("meal_plan", "") or "")
-        stay_room_notes = str(stay.get("room_notes", "") or "")
+        stay_meal_plan = str(stay.get("meal_plan", "") or "").strip()
+        stay_cancellation_deadline = str(stay.get("cancellation_deadline", "") or "").strip()
+        stay_cancellation_policy = str(stay.get("cancellation_policy", "") or "").strip()
+        stay_room_notes = str(stay.get("room_notes", "") or "").strip()
         stay_note_class = "hotel-note hotel-note-warning" if "fictional" in stay_room_notes.casefold() else "hotel-note"
         stay_note_html = f'<p class="{stay_note_class}">{_e(stay_room_notes)}</p>' if stay_room_notes else ""
+        stay_badges = []
+        provider_classes = {
+            "trip": "badge-trip", "agoda": "badge-agoda", "booking": "badge-booking",
+            "japanican": "badge-japanican", "ikyu": "badge-ikyu", "revolut": "badge-revolut",
+            "hotelweb": "badge-hotelweb", "klook": "badge-klook",
+        }
+        if stay_provider:
+            provider_class = provider_classes.get(stay_provider.casefold(), "")
+            stay_badges.append(
+                f'<span class="hotel-badge {_e(provider_class)}">{_e(stay_provider)}</span>'
+            )
+        if stay_status and stay_status != "unknown":
+            stay_badges.append(
+                f'<span class="hotel-badge badge-booking-status">{_e(stay_status.replace("_", " ").title())}</span>'
+            )
+        payment_labels = {
+            "paid": ("badge-paid", "Paid"),
+            "pay_on_site": ("badge-onsite", "On-site"),
+            "deposit_paid": ("badge-onsite", "Deposit paid"),
+            "unpaid": ("", "Unpaid"),
+        }
+        if stay_payment_status in payment_labels:
+            payment_class, payment_label = payment_labels[stay_payment_status]
+            stay_badges.append(
+                f'<span class="hotel-badge {_e(payment_class)}">{_e(payment_label)}</span>'
+            )
+        meal_key = stay_meal_plan.casefold().replace("_", "-")
+        if meal_key:
+            meal_class, meal_label = {
+                "breakfast": ("badge-breakfast", "Breakfast"),
+                "half-board": ("badge-halfboard", "Half board"),
+            }.get(meal_key, ("", stay_meal_plan))
+            stay_badges.append(
+                f'<span class="hotel-badge {_e(meal_class)}">{_e(meal_label)}</span>'
+            )
+        if stay_cancellation_deadline:
+            stay_badges.append(
+                f'<span class="hotel-badge badge-cancel">Cancel by {_e(stay_cancellation_deadline)}</span>'
+            )
+        stay_badges_html = f'<div class="hotel-badges">{"".join(stay_badges)}</div>' if stay_badges else ""
+        stay_cancellation_html = (
+            f'<p class="hotel-note">{_e(stay_cancellation_policy)}</p>'
+            if stay_cancellation_policy else ""
+        )
         try:
             day_date = date.fromisoformat(day.get("date", ""))
             day_date_label = day_date.strftime("%d.%m")
@@ -299,13 +347,18 @@ def render_dashboard(context: dict[str, Any]) -> str:
         day_hotel = (
             '<div class="day-hotel">'
             + (f'<span class="hotel-name" title="{_e(accommodation.get("name", ""))}">{_e(accommodation.get("name", ""))}</span>' if accommodation.get("name") else "")
-            + (f'<small class="hotel-price">{_e(stay_price_label)}</small>' if stay_price_label else "")
-            + (f'<small class="hotel-meal">{_e(stay_meal_plan)}</small>' if stay_meal_plan else "")
-            + (f'<small class="hotel-status">{_e(stay_status.replace("_", " ").title())}</small>' if stay_status else "")
-            + (f'<div class="day-hotel-row"><div class="day-hotel-icons">{day_tags_html}</div></div>' if day_tags_html else "")
+            + (
+                '<div class="day-hotel-row">'
+                + (f'<div class="day-hotel-icons">{day_tags_html}</div>' if day_tags_html else "")
+                + (f'<span class="hotel-price">{_e(stay_price_label)}</span>' if stay_price_label else "")
+                + '</div>'
+                if day_tags_html or stay_price_label else ""
+            )
             + '</div>'
         )
-        subtitle = f'<span class="day-subtitle">{_e(day.get("subtitle"))}</span>' if day.get("subtitle") else ""
+        day_title_line = str(day.get("title", "Untitled day") or "Untitled day")
+        if day.get("subtitle"):
+            day_title_line += f' – {day.get("subtitle")}'
         day_tasks = [
             task for task in tasks
             if task.get("day_id") == day.get("id") or day.get("id") in task.get("day_ids", [])
@@ -324,8 +377,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
             f'<div class="day-head day-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="details-{day_id}">'
             f'<div class="{day_box_class}"><span class="day-n">{_e(day_date_label)}</span><span class="day-dow">{_e(weekday_label)}</span></div>'
             f'<div class="day-info"><h3>{_e(location.get("name") or day.get("title", "Untitled day"))}{weather_inline}</h3>'
-            f'<p>{_e(day.get("title", "Untitled day"))}</p>'
-            + (f'<small class="day-subtitle">{_e(day.get("subtitle"))}</small>' if day.get("subtitle") else "")
+            f'<p>{_e(day_title_line)}</p>'
             + '</div>'
             + day_hotel
             + '<span class="expand-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div>'
@@ -337,7 +389,14 @@ def render_dashboard(context: dict[str, Any]) -> str:
             + f'<section class="detail-section"><div class="detail-title">Places</div>{day_stops_html}</section>'
             + '</div>'
             + (f'<section class="detail-section notes-section"><div class="detail-title">Notes</div>{day_notes_html}</section>' if notes else "")
-            + (f'<section class="detail-section"><div class="detail-title">Accommodation</div><div class="hotel-card"><div><div class="name">{_e(accommodation.get("name", ""))}</div><div class="meta">{_e(stay_status.replace("_", " ").title())}</div></div></div>{stay_note_html}</section>' if accommodation.get("name") else "")
+            + (
+                f'<section class="detail-section"><div class="detail-title">Accommodation</div>'
+                f'<div class="hotel-card"><div><div class="name">{_e(accommodation.get("name", ""))}</div>'
+                f'{stay_badges_html}{stay_note_html}{stay_cancellation_html}</div>'
+                + (f'<div class="price">{_e(stay_price_label)}</div>' if stay_price_label else "")
+                + '</div></section>'
+                if accommodation.get("name") else ""
+            )
             + (f'<section class="detail-section"><div class="detail-title">Tasks</div><div class="day-tasks">{day_tasks_html}</div></section>' if day_tasks_html else "")
             + '</div></div></article>'
         )
