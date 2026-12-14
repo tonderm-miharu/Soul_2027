@@ -104,6 +104,7 @@ def dashboard_context(model: dict[str, Any]) -> dict[str, Any]:
         "presentation": model["presentation"],
         "phases": model["phases"],
         "days": model["days"],
+        "locations": model["locations"],
         "tasks": model["tasks"],
         "stays": model["stays"],
         "accommodations": model["accommodations"],

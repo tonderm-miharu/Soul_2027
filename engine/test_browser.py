@@ -1222,6 +1222,11 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertIn("Arrival", overview_phases.first.locator(".phase-name").inner_text())
         self.assertIn("22.–23.06.", overview_phases.first.locator(".phase-dates").inner_text())
         self.assertIn("Myeongdong", overview_phases.first.locator(".phase-places").inner_text())
+        overview_stays = overview.locator(".overview-stay")
+        self.assertEqual(overview_stays.count(), 1)
+        stay_summary = overview_stays.first.inner_text()
+        self.assertIn("Sample hotel Myeongdong", stay_summary)
+        self.assertIn("Myeongdong", stay_summary)
         self.assertEqual(
             overview_phases.first.evaluate("(el) => el.style.getPropertyValue('--phase-color')"),
             self.page.locator(".progress-phase").first.evaluate("(el) => getComputedStyle(el).getPropertyValue('--phase-color').trim()")
