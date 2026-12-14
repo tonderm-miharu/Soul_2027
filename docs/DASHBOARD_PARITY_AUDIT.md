@@ -39,7 +39,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 | Hotel, transport, contacts, links views | Canonical records in native dialogs | **Implemented functionally** | Improve visual parity and add any reference fields that have canonical equivalents |
 | Trip overview | Counts, phase summary, task status and canonical accommodation details | **Implemented; automated-tested; screenshot-reviewed** | Final reference comparison; do not infer missing booking/payment data |
 | Countdown and timezone clocks | Local-calendar countdown, singular day wording, start-today and trip-completed states; configured IANA clocks | **Countdown and live clock refresh automated-tested (local date, 30-second IANA callback)** | Verify safe-area and final clock presentation on a real device |
-| Print behavior | Reversible expansion before print and restoration after print; dense Japanese A4 subset/PDF/offline gate | **Implemented; automated-tested; visually reviewed** | Final 42-page reference comparison and print-preview review on target browsers |
+| Print behavior | Reversible expansion before print and restoration after print; dense Japanese A4 subset/PDF/offline gate | **Implemented; automated-tested; Chromium A4 comparison visually reviewed** | Physical iOS Safari print preview remains unverified |
 | Keyboard/dialog accessibility | Native dialogs have tested Escape/backdrop dismissal, Tab/Shift+Tab containment and focus restoration; weather status has a polite live region; progress strip, day toggles, task checkboxes and calendar links have keyboard activation and focus-indicator regression coverage | **Automated-tested for representative paths/states** | Extend coverage to all interactive controls and assistive-technology output; test with real screen readers and devices |
 
 ## Confirmed architectural differences
@@ -65,8 +65,15 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 
 ### P2 — final quality and release gates
 - Dialog keyboard focus/dismissal, accessible names, landmarks, reading order, contrast and focus indicators have representative automated coverage; physical screen-reader verification remains open.
-- A4 has a dense eight-day/two-region Japanese stress fixture and the migrated Seoul mixed JP/KR candidate; both use the pinned official Noto source, embed local subsets in PDFs, avoid system CJK fallback and pass offline retrieval. Finish the 42-page reference composition and target-browser print-preview review.
+- A4 has a dense eight-day/two-region Japanese stress fixture and the migrated Seoul mixed JP/KR candidate; both use the pinned official Noto source, embed local subsets in PDFs, avoid system CJK fallback and pass offline retrieval. The Chromium comparison against the complete 42-page reference is complete; physical iOS Safari print preview remains open.
 - Complete real iOS Safari PWA/offline checks, migrated-content owner review and explicit release approval.
+
+## Reusable guide-region theme handling — 2026-12-14
+
+- The guide renderer no longer maintains a hard-coded list of Japan region names. It discovers region-header theme selectors from the immutable pinned guide stylesheet and derives the class from the semantic region ID.
+- If a region ID has no matching reference theme, the renderer uses its validated canonical guide.regions[].color value, with a neutral fallback. The schema restricts that optional color to a six-digit hex value.
+- Regression coverage includes retained Japan reference themes (Osaka/Kyoto), generic region IDs and custom color fallbacks. The code and schema are committed; the full validation workflow is pending and must pass before this change is marked verified.
+- The pinned Japan guide CSS and Japan production data are unchanged.
 
 ## Verification rules
 
