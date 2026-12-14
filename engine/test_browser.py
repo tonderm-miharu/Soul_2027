@@ -367,7 +367,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         for task_status, count in expected.items():
             self.assertEqual(summary.locator(f'[data-task-count="{task_status}"]').inner_text(), count)
         self.assertEqual(dialog.locator(".task-group").count(), 2)
-        self.assertEqual(dialog.locator(".task-group h3").all_inner_texts(), ["By date", "No fixed date"])
+        self.assertEqual(dialog.locator(".task-group h3").all_inner_texts(), ["BY DATE", "NO FIXED DATE"])
         self.assertTrue(dialog.locator('[data-task-id="task-cancelled"]').is_disabled())
         dialog.locator('[data-task-id="task-open"]').check()
         self.assertEqual(summary.locator('[data-task-count="open"]').inner_text(), "1")
