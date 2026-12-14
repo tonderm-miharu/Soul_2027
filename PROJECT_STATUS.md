@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest verified application/test change:** `1da2f52dde4b388096a44fb45e0e347dacb12e6a` — adds stay details to Trip overview and fixes countdown grammar/completion using the local calendar date. Full validation [#49321998999](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49321998999) passed; Pages [#49321994665](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49321994665) succeeded. Browser tests cover trip start day, one day before and after the end date in Asia/Tokyo. Artifact `16773566601` was inspected; Trip overview shows stay name, dates, booking state and price. The real-source CJK stress gate remains green in [#49318365831](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49318365831). Always verify current `main` HEAD and latest Actions when resuming.
+**Latest verified application/UI commit:** `632855963ef492dfd3d81847af86fc647e00abb8` — `Polish transport and external-link dialog affordances`; Master Schema validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) both passed. The session-handoff documentation was then committed as `b9463e8cdf2ed23766ad31bb51953853f12899ba`. Always verify current `main` HEAD and latest Actions when resuming.
 
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
