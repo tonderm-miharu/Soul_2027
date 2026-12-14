@@ -327,16 +327,16 @@ class BrowserIntegrationTests(unittest.TestCase):
           const name = el => {
             const labelledby = el.getAttribute("aria-labelledby");
             if (labelledby) {
-              const value = labelledby.split(/\\s+/).map(id => text(document.getElementById(id)?.innerText)).filter(Boolean).join(" ");
+              const value = labelledby.split(/\\s+/).map(id => text(document.getElementById(id)?.textContent)).filter(Boolean).join(" ");
               if (value) return value;
             }
             const aria = text(el.getAttribute("aria-label"));
             if (aria) return aria;
             if (el.labels?.length) {
-              const value = [...el.labels].map(label => text(label.innerText)).filter(Boolean).join(" ");
+              const value = [...el.labels].map(label => text(label.textContent)).filter(Boolean).join(" ");
               if (value) return value;
             }
-            return text(el.innerText || el.value);
+            return text(el.textContent || el.value);
           };
           const controls = [...document.querySelectorAll("button, input, select, textarea, [role=button]")].filter(visible);
           return {
