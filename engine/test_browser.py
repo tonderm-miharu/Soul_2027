@@ -424,6 +424,56 @@ class BrowserIntegrationTests(unittest.TestCase):
             self.assertIn("Free cancellation until the deadline.", responsive_card.inner_text())
             self.page.screenshot(path=str(self.artifacts / f"stay-metadata-expanded-{label}.png"), full_page=True)
 
+    def test_timeline_markers_match_reference_geometry_at_responsive_widths(self):
+        expected_colors = {
+            "transport": "rgb(167, 139, 250)",
+            "food": "rgb(251, 191, 36)",
+            "sight": "rgb(52, 211, 153)",
+            "work": "rgb(248, 113, 113)",
+            "default": "rgb(96, 165, 250)",
+        }
+        for width, height, label in (
+            (1365, 900, "desktop"),
+            (768, 1024, "tablet"),
+            (390, 844, "mobile"),
+        ):
+            self.page.set_viewport_size({"width": width, "height": height})
+            self.page.goto(self.base_url + "/weather/itinerary.html", wait_until="networkidle")
+            card = self.page.locator("#day-day-01")
+            card.locator(".day-toggle").click()
+            self.page.wait_for_function("""() => {
+              const body = document.querySelector("#day-day-01 .day-body");
+              const inner = body?.querySelector(".day-body-inner");
+              return !!body && !!inner && body.getBoundingClientRect().height > 80 &&
+                inner.scrollHeight <= inner.clientHeight + 1 &&
+                getComputedStyle(body).opacity === "1";
+            }""")
+            timeline = card.locator(".timeline")
+            self.assertEqual(timeline.locator(".tl-item").count(), 5)
+            line = timeline.evaluate("el => { const s = getComputedStyle(el, '::before'); return {width:s.width,left:s.left}; }")
+            self.assertEqual(line, {"width": "2px", "left": "4px"})
+            expected_dot_size = "10px" if width > 900 else "12px"
+            expected_dot_left = "-20px" if width > 900 else "-22px"
+            expected_dot_top = "4px" if width > 900 else "3px"
+            for kind, color in expected_colors.items():
+                dot = timeline.locator(f".tl-dot.{kind}")
+                self.assertTrue(dot.is_visible(), kind)
+                styles = dot.evaluate("""el => {
+                  const s = getComputedStyle(el);
+                  return {width:s.width,height:s.height,left:s.left,top:s.top,background:s.backgroundColor};
+                }""")
+                self.assertEqual(styles, {
+                    "width": expected_dot_size,
+                    "height": expected_dot_size,
+                    "left": expected_dot_left,
+                    "top": expected_dot_top,
+                    "background": color,
+                }, f"Timeline marker style mismatch for {kind} at {width}px")
+            items = timeline.locator(".tl-item")
+            self.assertEqual(items.first.evaluate("el => getComputedStyle(el).paddingBottom"), "10px")
+            self.assertEqual(items.last.evaluate("el => getComputedStyle(el).paddingBottom"), "0px")
+            self.page.screenshot(path=str(self.artifacts / f"timeline-markers-{label}.png"), full_page=True)
+
     def test_seasonal_weather_fallback_updates_inline_and_dialog(self):
         self.page.goto(self.base_url + "/weather/itinerary.html", wait_until="networkidle")
         first_day = self.page.locator("#day-day-01")
