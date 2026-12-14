@@ -16,6 +16,18 @@ The most important structural mismatch found in this audit was the header compos
 
 The sticky-shell Chromium regression passed in CI run [#49157726403](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49157726403). The actual screenshot from that run was visually inspected; the progress strip/header order and sticky wrapper were confirmed. This is structural verification, not full visual parity.
 
+## Overnight-city day-card heading rule — 2026-12-14
+
+The Japan 2026 reference explicitly labels its per-day LOCATIONS mapping as “where to sleep”. The primary day-card heading therefore represents the overnight city, not a sightseeing stop or the day's editorial title. The secondary line carries the day title and optional subtitle.
+
+Master Trip Engine applies this rule data-first:
+1. Resolve the linked day's stay and accommodation.
+2. Use the accommodation's location_id as the card heading city when present.
+3. Fall back to the day's location_id when no accommodation city is configured.
+4. Render the city heading in uppercase; retain the day title/subtitle on the second line.
+
+The Japan reference HTML/data remains immutable. This is a reusable engine rule, not a Japan-specific location list.
+
 ## Component inventory
 
 | Reference component / behavior | Candidate implementation | Assessment | Remaining work |
