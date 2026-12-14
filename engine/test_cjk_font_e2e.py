@@ -248,6 +248,24 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
                 loaded,
             )
             self.assertTrue(loaded["kanji"], "The guide should contain real Japanese editorial labels")
+            cover_layout = page.evaluate("""() => {
+              const cover = document.querySelector('.cover').getBoundingClientRect();
+              const container = document.querySelector('.cover-features').getBoundingClientRect();
+              const children = [...document.querySelectorAll('.cover-feature')].map(node => {
+                const rect = node.getBoundingClientRect();
+                return {left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom};
+              });
+              return {
+                cover: {left: cover.left, right: cover.right},
+                container: {left: container.left, right: container.right, width: container.width},
+                children,
+                rows: [...new Set(children.map(item => Math.round(item.top)))].length
+              };
+            }""")
+            self.assertGreaterEqual(cover_layout["container"]["left"], cover_layout["cover"]["left"] + 10, cover_layout)
+            self.assertLessEqual(cover_layout["container"]["right"], cover_layout["cover"]["right"] - 10, cover_layout)
+            self.assertTrue(all(item["left"] >= cover_layout["container"]["left"] - 1 and item["right"] <= cover_layout["container"]["right"] + 1 for item in cover_layout["children"]), cover_layout)
+            self.assertGreaterEqual(cover_layout["rows"], 2, cover_layout)
             self.assertTrue(
                 any(item["status"] == 200 for item in font_responses),
                 f"Expected a successful local WOFF2 response, got {font_responses}",
@@ -298,6 +316,7 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
             (self.artifacts / "cjk-font-e2e-report.json").write_text(
                 json.dumps({
                     "font_load": loaded,
+                    "cover_features_layout": cover_layout,
                     "font_responses": font_responses,
                     "pdf_pages": len(pdf_reader.pages),
                     "pdf_fonts": font_report,
