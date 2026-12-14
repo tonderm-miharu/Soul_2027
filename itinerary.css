@@ -1901,14 +1901,12 @@ header, main { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-
 .transport-route a { color: inherit; }
 .app-footer { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
 .app-footer span { display: block; }
-#menuDropdown .mobile-filter { display: none; }
-#menuDropdown .mobile-filter.active { background: var(--bg-hover); color: var(--accent-bright); }
+#menuDropdown .mobile-filter { display: none !important; }
 @media (min-width: 901px) {
     .progress-strip { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 }
 @media (max-width: 900px) {
     #menuDropdown { max-height: min(65dvh, 35rem); overflow-y: auto; }
-    #menuDropdown .mobile-filter { display: flex; }
     .mobile-search-wrapper, .mobile-search { min-width: 0; }
     .mobile-search { font-size: 1rem; }
 }
