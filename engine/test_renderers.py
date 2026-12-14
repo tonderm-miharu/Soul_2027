@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from engine.model import build_model, dashboard_context, guide_context
-from engine.renderers.dashboard import render_dashboard
+from engine.renderers.dashboard import _map_url, _render_stop, render_dashboard
 from engine.renderers.guide import render_guide
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -232,6 +232,26 @@ class RendererTests(unittest.TestCase):
         self.assertNotIn('href="javascript:', rendered)
         self.assertNotIn("alert(1)", rendered)
 
+
+    def test_map_url_fallbacks_and_stop_without_map_target(self):
+        self.assertEqual(
+            _map_url({"map_url": "https://maps.example.com/place/1"}),
+            "https://maps.example.com/place/1",
+        )
+        self.assertIn(
+            "query=Ridge+viewpoint",
+            _map_url({"map_query": "Ridge viewpoint", "address": "Ignored address"}),
+        )
+        self.assertIn("query=Main+Street", _map_url({"address": "Main Street"}))
+        self.assertIn("query=47.0%2C14.0", _map_url({"coordinates": {"latitude": 47.0, "longitude": 14.0}}))
+        self.assertIn("query=Mountain+valley", _map_url({"name": "Mountain valley"}))
+        self.assertEqual(_map_url({}), "")
+        self.assertIn("poi-link-static", _render_stop({"location": {}}))
+        self.assertNotIn('href=""', _render_stop({"location": {}}))
+        self.assertNotIn('href="javascript:', _render_stop({
+            "location": {"name": "Safe place", "map_url": "javascript:alert(1)"},
+            "url": "javascript:alert(1)",
+        }))
 
     def test_note_visibility_is_respected_by_each_renderer(self):
         data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))

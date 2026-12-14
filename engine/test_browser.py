@@ -699,6 +699,43 @@ class BrowserIntegrationTests(unittest.TestCase):
             getComputedStyle(body).opacity === "1";
         }""")
         self.page.screenshot(path=str(self.artifacts / "seoul-expanded-poi-notes.png"), full_page=True)
+        for width, height, label in ((768, 1024, "tablet"), (390, 844, "mobile")):
+            self.page.set_viewport_size({"width": width, "height": height})
+            self.page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
+            responsive_card = self.page.locator("#day-day-02")
+            responsive_card.locator(".day-toggle").click()
+            self.page.wait_for_function("""() => {
+              const body = document.querySelector("#day-day-02 .day-body");
+              const inner = body?.querySelector(".day-body-inner");
+              return !!body && !!inner && body.getBoundingClientRect().height > 120 &&
+                inner.scrollHeight <= inner.clientHeight + 1 &&
+                getComputedStyle(body).opacity === "1";
+            }""")
+            responsive_entries = responsive_card.locator(".poi-entry")
+            self.assertEqual(responsive_entries.count(), 3)
+            for entry in responsive_entries.all():
+                map_link = entry.locator("a.poi-link")
+                self.assertTrue(map_link.is_visible())
+                self.assertTrue(map_link.locator("svg.poi-icon path").is_visible())
+                self.assertTrue(entry.locator(".poi-meta").is_visible())
+                self.assertEqual(entry.evaluate("el => getComputedStyle(el).flexDirection"), "column")
+            self.assertLessEqual(
+                self.page.evaluate("document.documentElement.scrollWidth"),
+                width,
+                f"POI links must not cause horizontal overflow at {width}px",
+            )
+            self.page.screenshot(path=str(self.artifacts / f"seoul-poi-{label}.png"), full_page=True)
+        self.page.set_viewport_size({"width": 1365, "height": 900})
+        self.page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
+        hotel_card = self.page.locator("#day-day-02")
+        hotel_card.locator(".day-toggle").click()
+        self.page.wait_for_function("""() => {
+          const body = document.querySelector("#day-day-02 .day-body");
+          const inner = body?.querySelector(".day-body-inner");
+          return !!body && !!inner && body.getBoundingClientRect().height > 120 &&
+            inner.scrollHeight <= inner.clientHeight + 1 &&
+            getComputedStyle(body).opacity === "1";
+        }""")
         hotel_card.locator(".day-toggle").click()
         self.page.wait_for_function(
             "(selector) => { const el = document.querySelector(selector); return el && getComputedStyle(el).opacity === '0' && el.getBoundingClientRect().height <= 2; }",

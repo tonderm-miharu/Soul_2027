@@ -54,18 +54,35 @@ def _map_url(location: dict[str, Any]) -> str:
 
 def _render_stop(stop: dict[str, Any]) -> str:
     location = stop.get("location") or {}
-    name = location.get("name", "Stop")
+    name = location.get("name") or "Stop"
     category = stop.get("category", "")
     status = stop.get("status", "")
     map_href = _map_url(location)
     reference_href = _safe_http_url(stop.get("url"))
     metadata = " · ".join(part for part in (category, status.replace("_", " ").title() if status else "") if part)
     notes = [value for value in (stop.get("note"), location.get("description")) if value]
-    actions = (f'<a href="{_e(reference_href)}" target="_blank" rel="noopener noreferrer" class="poi-detail-link">Details ↗</a>' if reference_href else "")
+    map_icon = (
+        '<svg class="poi-icon" viewBox="0 0 24 24" aria-hidden="true">'
+        '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/>'
+        '<circle cx="12" cy="10" r="3"/></svg>'
+    )
+    if map_href:
+        map_action = (
+            f'<a class="poi-link" href="{_e(map_href)}" target="_blank" rel="noopener noreferrer" '
+            f'title="Open {_e(name)} in map" aria-label="Open {_e(name)} in map">'
+            f'{map_icon}<span>{_e(name)}</span><small>Map ↗</small></a>'
+        )
+    else:
+        map_action = (
+            f'<span class="poi-link poi-link-static">{map_icon}<span>{_e(name)}</span></span>'
+        )
+    actions = (
+        f'<a href="{_e(reference_href)}" target="_blank" rel="noopener noreferrer" class="poi-detail-link">Details ↗</a>'
+        if reference_href else ""
+    )
     return (
         '<div class="poi-entry">'
-        f'<a class="poi-link" href="{_e(map_href)}" target="_blank" rel="noopener noreferrer" title="Open {_e(name)} in map" aria-label="Open {_e(name)} in map">'
-        f'<span class="poi-icon" aria-hidden="true">⌖</span><span>{_e(name)}</span><small>Map ↗</small></a>'
+        + map_action
         + (f'<small class="poi-meta">{_e(metadata)}</small>' if metadata else "")
         + "".join(f'<small class="poi-note">{_e(note)}</small>' for note in notes)
         + actions + '</div>'
@@ -734,6 +751,19 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 .news-offline {{ color: var(--muted); font-size: 11px; line-height: 1.5; }}
 .hotel-note {{ margin: 8px 0 0; color: var(--text-muted); font-size: 11px; line-height: 1.45; }}
 .hotel-note-warning {{ color: #fca5a5; }}
+/* Keep map actions and their canonical metadata grouped as one compact POI entry. */
+.day-card .poi-entry {{ display:flex; flex:0 1 auto; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; max-width:100%; }}
+.day-card .poi-link {{ display:inline-flex; align-items:center; gap:6px; width:fit-content; max-width:100%; min-width:0; }}
+.day-card .poi-link > span:not(.poi-icon) {{ min-width:0; overflow-wrap:anywhere; }}
+.day-card .poi-link small {{ flex-shrink:0; font-size:10px; }}
+.day-card .poi-icon {{ flex:0 0 14px; width:14px; height:14px; }}
+.day-card .poi-meta,.day-card .poi-note {{ display:block; max-width:100%; margin:0; padding:0 10px; color:var(--text-muted); font-size:10px; line-height:1.4; overflow-wrap:anywhere; }}
+.day-card .poi-note {{ color:var(--text-dim); }}
+.day-card .poi-detail-link {{ display:inline-flex; align-items:center; gap:4px; max-width:100%; padding:0 10px; color:var(--accent-bright); font-size:10px; line-height:1.4; text-decoration:none; overflow-wrap:anywhere; }}
+.day-card .poi-detail-link:hover {{ text-decoration:underline; }}
+.day-card .poi-link-static {{ cursor:default; }}
+.day-card .poi-link-static:hover {{ background:rgba(96,165,250,0.12); color:var(--accent-bright); }}
+.day-card .poi-link-static:hover .poi-icon {{ stroke:var(--accent-bright); }}
 .hotel-badge.badge-booking-status {{ background: rgba(96,165,250,.16); color: #bfdbfe; }}
 .hotel-price {{ color: #34d399 !important; font-size: 10px !important; font-weight: 700; }}
 .hotel-meal {{ color: var(--text-muted) !important; font-size: 9px !important; }}
