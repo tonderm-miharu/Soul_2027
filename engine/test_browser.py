@@ -330,6 +330,41 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(card.evaluate("(el) => el.classList.contains('expanded')"))
         self.page.screenshot(path=str(self.artifacts / "dashboard-desktop.png"), full_page=True)
 
+    def test_dialogs_trap_focus_and_restore_visible_invokers(self):
+        self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
+        dialog_ids = ("overview", "calendar", "tasks", "hotels", "contacts", "transport", "weather", "links")
+        for dialog_id in dialog_ids:
+            trigger = self.page.locator(f'.view-btn[data-open-dialog="{dialog_id}-dialog"]')
+            trigger.click()
+            dialog = self.page.locator(f"#{dialog_id}-dialog")
+            self.assertTrue(dialog.evaluate("(el) => el.open"), dialog_id)
+            focusables = dialog.locator('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+            self.assertGreaterEqual(focusables.count(), 1, dialog_id)
+            first = focusables.first
+            last = focusables.last
+            last.focus()
+            self.page.keyboard.press("Tab")
+            self.assertTrue(dialog.evaluate("(el) => el.contains(document.activeElement)"), f"Tab escaped {dialog_id}")
+            first.focus()
+            self.page.keyboard.press("Shift+Tab")
+            self.assertTrue(dialog.evaluate("(el) => el.contains(document.activeElement)"), f"Shift+Tab escaped {dialog_id}")
+            self.page.mouse.click(2, 2)
+            self.assertFalse(dialog.evaluate("(el) => el.open"), f"Backdrop did not dismiss {dialog_id}")
+            self.assertTrue(trigger.evaluate("(el) => document.activeElement === el"), f"Focus was not restored for {dialog_id}")
+
+        menu_button = self.page.locator("#menuBtn")
+        menu_button.click()
+        self.page.locator('#menuDropdown [data-open-dialog="news-dialog"]').click()
+        news = self.page.locator("#news-dialog")
+        self.assertTrue(news.evaluate("(el) => el.open"))
+        news_close = news.locator(".dialog-close")
+        news_close.focus()
+        self.page.keyboard.press("Tab")
+        self.assertTrue(news.evaluate("(el) => el.contains(document.activeElement)"))
+        self.page.keyboard.press("Escape")
+        self.assertFalse(news.evaluate("(el) => el.open"))
+        self.assertTrue(menu_button.evaluate("(el) => document.activeElement === el"))
+
     def test_mobile_layout_and_a4_guide_pdf(self):
         self.page.set_viewport_size({"width": 768, "height": 1024})
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
