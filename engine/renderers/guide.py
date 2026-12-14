@@ -172,9 +172,12 @@ def render_guide(context: dict[str, Any]) -> str:
         )
         theme_name = str(region.get("theme_class") or str(region.get("id", "")).replace("region-", ""))
         theme = _e(theme_name)
-        known_themes = {"osaka", "kyoto", "biwa", "shimanami", "kyushu", "tokyo", "okinawa"}
-        header_style = "" if theme_name in known_themes else (
-            f' style="background:{_e(region.get("color", "#334155"))}"'
+        # Explicit theme classes preserve authored/reference treatments; otherwise
+        # use the region's canonical color as a generic fallback, without a Japan list.
+        region_color = region.get("color")
+        header_style = (
+            f' style="background:{_e(region_color)}"'
+            if region_color and not region.get("theme_class") else ""
         )
         local_name = region.get("title_local") or region.get("kanji") or ""
         cards = "".join(_render_day(day) for day in region_days)
