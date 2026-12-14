@@ -34,7 +34,7 @@ jobs:
       - name: Install Chromium for browser integration tests
         run: python -m playwright install --with-deps chromium
       - name: Compile validators, engine and tests
-        run: python -m py_compile tools/validate_master_trip.py tools/test_validate_master_trip.py tools/migrate_legacy_trip.py tools/test_migrate_legacy_trip.py engine/validate.py engine/model.py engine/build.py engine/test_build.py engine/test_model.py engine/renderers/dashboard.py engine/renderers/guide.py engine/test_renderers.py engine/test_browser.py
+        run: python -m py_compile tools/validate_master_trip.py tools/test_validate_master_trip.py tools/migrate_legacy_trip.py tools/test_migrate_legacy_trip.py engine/validate.py engine/model.py engine/build.py engine/test_build.py engine/test_model.py engine/renderers/dashboard.py engine/renderers/guide.py engine/cjk_fonts.py engine/test_cjk_fonts.py engine/test_renderers.py engine/test_browser.py
       - name: Run semantic unit tests
         run: python -m unittest tools.test_validate_master_trip -v
       - name: Test legacy migration data preservation
@@ -54,7 +54,7 @@ jobs:
             ${{ runner.temp }}/seoul-2027-migration-report.json
             ${{ runner.temp }}/seoul-2027-candidate/
       - name: Run engine and renderer tests
-        run: python -m unittest engine.test_build engine.test_model engine.test_renderers -v
+        run: python -m unittest engine.test_build engine.test_cjk_fonts engine.test_model engine.test_renderers -v
       - name: Run Chromium integration tests
         run: BROWSER_ARTIFACT_DIR="$RUNNER_TEMP/browser-artifacts" python -m unittest engine.test_browser -v
       - name: Upload browser screenshots and A4 PDF

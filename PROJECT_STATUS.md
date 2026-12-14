@@ -538,3 +538,12 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Added a browser test that seeds a stale cached news response, forces the RSS provider to return HTTP 503, and verifies the cached headline is retained in both sidebar and dialog instead of replacing useful cached content with the temporary-unavailable message.
 - The first attempt failed because the test's initialization script did not seed localStorage in the browser page. The fixture was simplified to direct executable JavaScript and explicitly verifies the cache key exists after navigation.
 - Test commit e8118a153c1de8fa05b56eedc498dd782a9d1d30; CI #49170843738 passed all jobs. News behavior now has coverage for success/cache, empty feed, provider error without cache, and stale cache fallback.
+
+
+### Optional guide-specific CJK font pipeline — implementation in progress (2026-12-14)
+
+- Added `engine/cjk_fonts.py`: extracts visible text from the final rendered guide, excludes script/style text, includes the Japanese labels emitted by CSS pseudo-elements, detects Japanese/Korean Unicode ranges, verifies that every requested glyph exists in the source font, and creates WOFF2 subsets with fixed OpenType timestamps.
+- The staging builder accepts explicit `--cjk-font-source` and `--cjk-font-license` inputs. It supports a single Noto Serif JP TTF or an official JP/KR TTC identified by internal family names. Generated font files and the OFL notice are copied into `assets/fonts`, hashed in the build manifest, and included in service-worker precache. No source font or CDN dependency is added to the repository.
+- Pinned `fonttools==4.63.0` and `brotli==1.2.0`; added deterministic subset, missing-glyph and staging integration tests. CI outcome pending.
+- The source font is an explicit build input, not automatically downloaded. A reproducible CI source-font acquisition/cache and a standalone Korean TTF input remain future improvements.
+- fontTools documents WOFF2 output through `--flavor=woff2` and requires Brotli support; this implementation uses its Python subset API and pins both dependencies. See [fontTools subset documentation](https://fonttools.readthedocs.io/en/stable/subset/).

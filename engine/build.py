@@ -116,9 +116,21 @@ self.addEventListener("fetch", event => {{
     return worker, json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
 
 
-def build(trip_path: Path, output_path: Path) -> Path:
+def build(
+    trip_path: Path,
+    output_path: Path,
+    cjk_font_source: Path | None = None,
+    cjk_font_license: Path | None = None,
+) -> Path:
     trip_path = trip_path.resolve()
     output_path = output_path.resolve()
+    if (cjk_font_source is None) != (cjk_font_license is None):
+        raise ValueError("CJK font source and license must be supplied together")
+    if cjk_font_source is not None:
+        cjk_font_source = cjk_font_source.resolve()
+        cjk_font_license = cjk_font_license.resolve()
+        if not cjk_font_source.is_file() or not cjk_font_license.is_file():
+            raise FileNotFoundError("CJK font source and license must both exist")
     docs_path = (ROOT / "docs").resolve()
     if output_path == ROOT or output_path == docs_path or docs_path in output_path.parents:
         raise ValueError("Output must be a staging directory outside docs/ and the repository root")
@@ -158,6 +170,33 @@ def build(trip_path: Path, output_path: Path) -> Path:
         assets_source = ENGINE_DIR / "assets"
         if assets_source.is_dir():
             shutil.copytree(assets_source, temporary / "assets")
+        cjk_font_manifest = None
+        if cjk_font_source is not None and cjk_font_license is not None:
+            from engine.cjk_fonts import generate_cjk_subsets, generated_font_hashes
+
+            font_output = temporary / "assets" / "fonts"
+            generated = generate_cjk_subsets(guide_html, cjk_font_source, cjk_font_license, font_output)
+            if generated:
+                font_css = []
+                for font_path in generated:
+                    if font_path.name == "noto-serif-jp-subset.woff2":
+                        family = "Noto Serif JP"
+                    elif font_path.name == "noto-serif-kr-subset.woff2":
+                        family = "Noto Serif KR"
+                    else:
+                        continue
+                    font_css.append(
+                        f"@font-face{{font-family:'{family}';"
+                        f"src:url('./assets/fonts/{font_path.name}') format('woff2');"
+                        "font-style:normal;font-weight:400;font-display:block}"
+                    )
+                if font_css:
+                    guide_html = guide_html.replace("</style>", "\\n".join(font_css) + "\\n</style>", 1)
+                cjk_font_manifest = {
+                    "source_sha256": sha256(cjk_font_source),
+                    "license_sha256": sha256(cjk_font_license),
+                    "generated": generated_font_hashes(generated),
+                }
         asset_files = sorted(
             path for path in (temporary / "assets").rglob("*")
             if path.is_file()
@@ -190,6 +229,7 @@ def build(trip_path: Path, output_path: Path) -> Path:
             "dashboard_sha256": sha256(dashboard_file),
             "guide_sha256": sha256(guide_file),
             "asset_sha256": asset_hashes,
+            "cjk_fonts": cjk_font_manifest,
             "outputs": ["trip.canonical.json", "build-model.json", "itinerary.html", "guide.html", "service-worker.js", "manifest.webmanifest", *asset_paths],
             "renderers": {"dashboard": "foundation", "editorial_guide": "foundation"},
             "parity_status": "not_yet_compared_to_japan_2026",
@@ -210,9 +250,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trip", type=Path, default=ROOT / "schema" / "master-trip.example.json")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--cjk-font-source", type=Path, help="Optional official Noto Serif JP TTF or JP/KR TTC source font")
+    parser.add_argument("--cjk-font-license", type=Path, help="Matching SIL Open Font License text for the supplied CJK font")
     args = parser.parse_args()
     try:
-        result = build(args.trip, args.output)
+        result = build(args.trip, args.output, args.cjk_font_source, args.cjk_font_license)
     except Exception as error:
         print(f"Build failed: {error}", file=sys.stderr)
         return 1

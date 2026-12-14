@@ -29,7 +29,17 @@ Noto Serif JP is not bundled yet. The full official Japanese variable TTF is abo
 
 A 1.17 MB third-party variable subset is also available, but its documented glyph coverage is ASCII, kana, JIS Level-1 kanji and only part of JIS Level-2. Do not use it as the sole font for arbitrary Japanese trip data without a missing-glyph fallback test.
 
-**Preferred experiment:** generate a guide-specific WOFF2 subset from the exact text of the final guide using a pinned official source font and pinned fontTools/brotli versions. Include only the generated font in the project output and service-worker precache. Verify that Chromium embeds it in the A4 PDF and that the guide remains correct offline. No runtime CDN should be introduced.
+**Implemented optional build path:** pass an official Noto Serif JP TTF or JP/KR TTC plus its matching OFL license to the staging builder:
+
+```bash
+python -m engine.build --trip schema/master-trip.example.json --output /tmp/trip-staging \
+  --cjk-font-source /path/to/NotoSerifCJK-Regular.ttc \
+  --cjk-font-license /path/to/OFL.txt
+```
+
+The build extracts text from the final rendered guide HTML (excluding scripts and styles), adds the Japanese labels emitted by CSS pseudo-elements, checks that the supplied face contains every required CJK code point, and generates a WOFF2 subset. A TTC is identified by its internal JP/KR family names; Japanese and Korean subsets are emitted only when those scripts occur in the guide. The full license is copied beside the generated font. The build manifest records source/license hashes and generated font hashes; the generated fonts are included in the existing asset hash list and service-worker precache. No runtime CDN or source-font binary is added to the repository.
+
+The source font is deliberately an explicit build input rather than downloaded at runtime. Pin and retain the official source font and license in the local build environment or CI secret/artifact store, and keep the exact source SHA-256 with the build record. The current CLI supports a JP TTF or a JP/KR TTC; a standalone KR TTF is not yet accepted.
 
 A local, uncommitted proof-of-concept was run against the current Japan-reference and Seoul PDF text plus representative cover labels. The container's Noto Serif CJK Regular TTC was Version 2.003 (26 MB; face index 0 = JP, 1 = KR). With fontTools 4.63.0 and brotli 1.2.0, per-guide WOFF2 subsets were generated at about 80 KB for JP and 80 KB for KR for this small character set. Chromium loaded both from data URLs with no network request and embedded both subsets in the resulting PDF; the PDF text remained extractable. The PDF used Type 3 embedded glyph fonts, and any character omitted from the subset fell back to another installed font. This confirms technical feasibility, not yet a production-ready build pipeline: the exact source font, toolchain, final rendered text extraction, missing-glyph detection and offline precache behavior must be pinned and tested.
 
