@@ -614,3 +614,57 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Browser artifact [16772205851](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49320844480) was visually reviewed; the overview shows trip statistics, task status, journey phases and the stay card without clipping.
 - Countdown now uses local calendar-day boundaries, correct singular wording ("1 day to go"), "Starts today", "Trip in progress" and "Trip completed" after the end date. The end date is passed explicitly in the client config.
 - Browser test cases freeze Asia/Tokyo local time at the start day, one day before departure and after the trip end. Full validation [#49321998999](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49321998999) and Pages [#49321994665](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49321994665) passed.
+
+
+---
+
+## Session handoff checkpoint — 2026-12-14 (new-window continuation)
+
+This section is the latest session-transfer checkpoint and supersedes older repository/CI snapshots above wherever they differ. Historical implementation notes remain useful context, but always re-verify the live repository before acting.
+
+### Live GitHub state verified at handoff
+
+- Repository: `tonderm-miharu/Soul_2027`
+- Branch: `main`
+- Exact HEAD: `632855963ef492dfd3d81847af86fc647e00abb8`
+- HEAD commit: `Polish transport and external-link dialog affordances` (2026-12-14 16:26:24 UTC).
+- Latest Master Schema validation: [run #49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) — completed, **success**.
+- Latest GitHub Pages build/deployment: [run #49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) — completed, **success**.
+- Both latest runs target the exact HEAD above. The Pages result is a successful build/deployment workflow; it is not owner approval to publish a new Seoul itinerary or replace existing production/reference data.
+
+### Project position
+
+The Master Trip Engine 1.0 implementation is in a strong, CI-green state. The immediate goal is **completion and release-readiness verification, not feature expansion**.
+
+Verified implementation/evidence includes:
+- Schema/semantic validation, legacy migration preservation, canonical and Seoul candidate validation, engine/renderer tests, Chromium integration, staging smoke test and PDF checks in the recent full validation history.
+- Trip overview accommodation details and local-calendar countdown behavior; full validation [#49321998999](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49321998999) and Pages [#49321994665](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49321994665) passed.
+- Official Noto Serif CJK source pinned by upstream commit and SHA-256; real-source JP/KR generation, PDF embedding, text extraction and offline service-worker delivery verified. Dense Japanese fixture: 8 days, 2 regions, 214 CJK glyphs, 7 A4 pages; validation [#49318365831](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49318365831) passed.
+- The pinned Japan reference PDF is 42 pages. The complete reference contact sheet and key pages have already been visually reviewed; generated sample/Seoul PDFs have been inspected for page bounds and composition. Do not repeat this as an unstarted task. A final target-browser print-preview comparison is still listed as a release gate.
+- Dashboard parity, representative keyboard/focus behavior, reading order and contrast checks have automated Chromium evidence. These are not a full WCAG conformance claim and do not substitute for assistive-technology testing.
+
+### Remaining completion gates — work in this order
+
+1. **A4 print output:** complete the final consolidated browser print-preview comparison against the 42-page Japan reference. Check typography, page breaks, dense page composition, clipping and font fallback. Keep the reference guide CSS immutable; make engine-only changes only when an evidenced defect requires them.
+2. **Physical iOS Safari/PWA:** follow [docs/DEVICE_RELEASE_CHECKLIST.md](docs/DEVICE_RELEASE_CHECKLIST.md) on a real iPhone: Add to Home Screen, standalone launch, safe areas, navigation, update lifecycle, offline launch and recovery. Automated Chromium/WebKit checks are useful but must not be described as real iOS Safari verification.
+3. **VoiceOver/screen reader:** perform the checklist's real assistive-technology pass. DOM/ARIA regression tests do not prove actual spoken output or navigation quality.
+4. **Live providers:** recheck weather/news on a real network, including empty/error/stale-cache recovery. CI uses controlled responses; provider uptime is not certified.
+5. **Seoul candidate/release decision:** review the migration report and establish whether the Seoul content is still sample data or owner-approved real itinerary data. It remains a staging pilot/sample until explicitly approved.
+6. **Final audit:** reconcile code, tests, generated artifacts, docs and workflow results; update this checkpoint with exact commit/run IDs and evidence level. No production data replacement, legacy `trip.json` replacement, publication switch or release declaration without explicit owner approval.
+
+### Guardrails for the next session
+
+- First verify the live `main` HEAD, recent commits, latest Actions runs and working tree/repository state. The SHA and run IDs above are a handoff snapshot, not a substitute for live verification.
+- Read this file, then `docs/ENGINE_IMPLEMENTATION_PLAN.md`, `docs/DASHBOARD_PARITY_AUDIT.md` and `docs/DEVICE_RELEASE_CHECKLIST.md`.
+- Continue autonomously on clear engineering, test, documentation and verification tasks. Ask only for a genuine product/design choice, missing real-device evidence that requires the owner, or explicit release approval.
+- Do not add speculative features or reopen approved architecture decisions. Batch related changes into coherent commits to avoid noisy CI/email bursts.
+- Keep the pinned Japan reference CSS/data immutable unless an explicitly approved change says otherwise.
+- In every checkpoint, distinguish: automated test evidence, generated-artifact inspection, manual visual review, physical-device/assistive-technology verification, and owner approval.
+- Update this file after each meaningful work unit. Never claim iOS, VoiceOver, full WCAG or release readiness without the corresponding evidence.
+
+### Prompt for opening the next ChatGPT session
+
+Copy the prompt below into a new chat:
+
+> Continue the **Soul_2027 Master Trip Engine 1.0** project in GitHub repository `tonderm-miharu/Soul_2027`. The primary handoff is [PROJECT_STATUS.md](https://github.com/tonderm-miharu/Soul_2027/blob/main/PROJECT_STATUS.md). First read the entire file and the linked implementation plan, dashboard parity audit and device release checklist. Then verify the live `main` HEAD, recent commits and latest GitHub Actions; do not assume the handoff SHA or workflow status is still current. Continue autonomously from the latest **Remaining completion gates**, prioritizing completion/release-readiness over new features. Start with the final A4 browser print-preview comparison against the 42-page Japan reference, then address the real-device iOS Safari/PWA, VoiceOver and live-provider gates as far as the available tools allow. Clearly separate automated evidence from manual visual review and physical-device verification. Preserve the immutable Japan reference CSS/data and do not publish or replace production/legacy trip data without my explicit approval. Batch related work into coherent commits, run the relevant validation, and update `PROJECT_STATUS.md` with exact commits, Actions run IDs, evidence and next actions after each meaningful work unit. Do not ask me to repeat decisions already documented; ask only when a genuine owner decision or physical-device action is required.
+
