@@ -1,6 +1,6 @@
 # Manual device and release verification
 
-**Status:** Pending owner/device verification. This checklist covers work that CI cannot certify.
+**Status:** Pending owner/device verification. VoiceOver/screen-reader testing is explicitly out of scope by owner decision (2026-12-14). This checklist covers the remaining work that CI cannot certify.
 
 **Build under test:** latest verified application/UI commit `632855963ef492dfd3d81847af86fc647e00abb8`  
 **Automated evidence:** full validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728), Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254).  
@@ -42,19 +42,7 @@ Record the device, OS/Safari version, date, and result. Do not include account c
 
 **Pass criteria:** previously precached HTML, CSS, JS and both CJK subsets remain available offline; local task state survives; a later online launch can receive the current build.
 
-## 4. VoiceOver / screen-reader pass
-
-- [ ] Enable VoiceOver and navigate the page by headings and controls.
-- [ ] Confirm the trip title, countdown, clocks, day buttons and calendar dates have meaningful names.
-- [ ] Open a dialog; confirm its title is announced and focus enters the dialog.
-- [ ] Close the dialog; confirm focus returns to the opener.
-- [ ] Toggle a task; confirm its checked state and the updated status counts are announced intelligibly.
-- [ ] Trigger Weather refresh; confirm the polite status update is announced without stealing focus.
-- [ ] Confirm icon-only mobile navigation controls have distinct accessible names.
-
-**Pass criteria:** no critical control is unnamed or unreachable; dialog focus is understandable; state changes are announced without unexpected focus movement.
-
-## 5. Live providers and fallback behavior
+## 4. Live providers and fallback behavior
 
 - [ ] While online, open Weather and refresh; compare the forecast detail with the inline day-card value.
 - [ ] Confirm a provider error or loss of connectivity leaves a clear fallback/stale state rather than a blank or misleading live value.
@@ -63,7 +51,7 @@ Record the device, OS/Safari version, date, and result. Do not include account c
 
 **Pass criteria:** live values are labelled as live, fallback values are not misrepresented as live, and provider failures do not break dashboard navigation.
 
-## 6. Sign-off
+## 5. Sign-off
 
 | Gate | Result | Evidence / notes |
 |---|---|---|
@@ -71,7 +59,6 @@ Record the device, OS/Safari version, date, and result. Do not include account c
 | Responsive layout and core interactions | Pending | |
 | Offline launch and asset cache | Pending | |
 | Task state persistence | Pending | |
-| VoiceOver | Pending | |
 | Live Weather and News | Pending | |
 | Content owner review | Pending | |
 | Release approval | Pending | |
