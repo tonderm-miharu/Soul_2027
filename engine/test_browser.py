@@ -920,14 +920,25 @@ class BrowserIntegrationTests(unittest.TestCase):
     def test_japan_reference_screenshots_for_visual_comparison(self):
         self.page.route("https://api.open-meteo.com/**", lambda route: route.abort())
         self.page.route("https://**", lambda route: route.continue_() if "fonts.googleapis.com" in route.request.url or "fonts.gstatic.com" in route.request.url else route.abort())
-        self.page.goto(self.base_url + "/japan-reference.html", wait_until="domcontentloaded")
-        self.page.wait_for_timeout(1200)
+        self.page.goto(self.base_url + "/japan-reference.html", wait_until="networkidle")
+        self.page.evaluate("() => document.fonts.ready")
         self.page.screenshot(path=str(self.artifacts / "japan-reference-dashboard-desktop.png"), full_page=False)
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.page.screenshot(path=str(self.artifacts / "japan-reference-dashboard-mobile.png"), full_page=False)
-        self.page.goto(self.base_url + "/japan-guide-reference.html", wait_until="domcontentloaded")
+        self.page.goto(self.base_url + "/japan-guide-reference.html", wait_until="networkidle")
+        font_faces = self.page.evaluate("""async () => {
+          await document.fonts.ready;
+          const expected = ["Inter", "Playfair Display", "Noto Serif JP", "JetBrains Mono"];
+          return Object.fromEntries(expected.map(family => [
+            family,
+            [...document.fonts].some(face => face.family === family && face.status === "loaded")
+          ]));
+        }""")
+        self.assertTrue(all(font_faces.values()), f"Japan reference fonts must load before A4 comparison: {font_faces}")
         reference_pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(reference_pdf.startswith(b"%PDF"))
+        reference_page_count = len(PdfReader(BytesIO(reference_pdf)).pages)
+        self.assertEqual(reference_page_count, 45, "The fully loaded pinned Japan reference should produce its 45-page A4 layout")
         (self.artifacts / "japan-reference-guide-a4.pdf").write_bytes(reference_pdf)
 
     def test_stay_metadata_badges_render_in_expanded_day_card(self):
