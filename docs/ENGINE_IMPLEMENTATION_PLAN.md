@@ -842,3 +842,12 @@ Remaining parity/release work:
 - CI #49271657518 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49271654863 succeeded. Artifact 16743252092 visually reviewed after reload.
 - No renderer or schema change was required. Cross-tab sync and real-device browser storage behavior remain unverified.
 - Next: remaining sidebar and guide parity, then full accessibility/device gates.
+
+
+### Dynamic A4 TOC page numbers — implemented and verified (2026-12-14)
+- The guide HTML now emits a second internal anchor in each TOC page-number cell when the canonical page field is blank. The pinned Japan guide CSS is not modified; page-number anchor styling is layered by the reusable renderer.
+- New `engine/pdf.py` postprocessor reads Chromium PDF link annotations and named destinations, maps each blank TOC cell to the actual one-based destination page, and overlays the number using the cell's annotation rectangle. It does not infer page numbers from screen/DOM height or guess from page-break rules.
+- pypdf and reportlab are added to development requirements. The helper is available as `python -m engine.pdf input.pdf output.pdf` after a Chromium PDF has been generated.
+- Renderer unit test uses multiple named/direct PDF destinations to guard per-entry mapping. Chromium integration tests verify the actual sample and Seoul PDF page numbers and absence of placeholder zeros.
+- Full CI [#49278612410](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49278612410) and Pages [#49278609671](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49278609671) passed. Artifact `16747387267` was visually inspected.
+- Next A4 task: test dense multi-region guides and compare page breaks, overflow and typography to the immutable Japan reference. Keep this PDF postprocessor as a staging/export capability; do not overwrite published files without owner approval.

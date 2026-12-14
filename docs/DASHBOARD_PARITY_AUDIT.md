@@ -1,6 +1,6 @@
 # Dashboard parity audit — Japan 2026 reference vs Master Trip Engine
 
-**Audit date:** 2026-12-13  
+**Audit date:** 2026-12-14  
 **Live checkpoint:** [`PROJECT_STATUS.md`](../PROJECT_STATUS.md) is the authoritative current handoff/status document.  
 **Reference:** `engine/tests/reference/japan2026/itinerar.html` and `engine/assets/japan2026-dashboard.css`  
 **Candidate:** `engine/renderers/dashboard.py` and the generated canonical dashboard  
@@ -291,3 +291,13 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Compared the generated A4 guide PDF with the Japan reference PDF. The candidate is four A4 pages because the sample contains two days and one region; the Japan reference is 45 pages. Candidate cover, contents, journey overview and region/day chapter render in the expected order, and day schedule/note content is visible. The page-count difference is explained by content volume and is not itself a pagination regression.
 - **Open A4 gap:** TOC page numbers remain blank when not explicitly provided in canonical `toc.sections[].page`. Do not guess or manually hard-code page numbers for dynamic content. A reliable Chromium print-pagination strategy is still required.
 - No production/published output was changed. This review is screenshot/PDF evidence, not physical-device verification or release approval.
+
+
+## Dynamic A4 TOC page numbers — verified (2026-12-14)
+
+- Chromium preserves each TOC anchor as a PDF link annotation with an internal named destination. The destination resolves to the actual page index in the final PDF, so page numbers can be derived from the PDF rather than guessed from pre-print HTML geometry.
+- Renderer commit `91346326c5c9420f809bde2666f3b82e8efec06b` emits a second internal link in each blank page-number cell. `engine/pdf.py` groups annotations by destination, identifies the right-aligned number-cell rectangle and overlays the resolved one-based page number. Existing explicitly authored page values remain untouched; only blank TOC cells are generated dynamically.
+- A synthetic PDF unit test covers multiple destinations and distinct target pages. Chromium integration tests cover the actual sample and Seoul outputs and assert the resulting TOC page numbers. The final A4 PDFs were inspected in artifact `16747387267`.
+- Sample guide: four pages; `The valley → 4`. Seoul pilot: eleven pages; `Getting around → 4`, `Eating out → 5`, `Getting there → 6`, `Old Seoul → 7`, `Beyond the centre → 9`, `Back home → 11`. Visual inspection confirms right-aligned red page numbers in both TOC columns.
+- CI [#49278612410](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49278612410) passed all jobs, including Chromium and staging smoke test; Pages [#49278609671](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49278609671) succeeded.
+- **Remaining A4 work:** compare dense multi-region/day content, page breaks, overflow and typography with the pinned Japan guide. The PDF helper post-processes a Chromium-generated PDF; it does not change the pinned reference HTML/CSS or published guide output.
