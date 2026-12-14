@@ -2,8 +2,9 @@
 
 **Status:** Pending owner/device verification. This checklist covers work that CI cannot certify.
 
-**Build under test:** application/test commit `b9901cf47d2b7c64829654f53164bf2ab1ec263e`  
-**Automated evidence:** full validation [#49328167800](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328167800), Pages deployment [#49329166095](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49329166095).
+**Build under test:** latest verified application/UI commit `632855963ef492dfd3d81847af86fc647e00abb8`  
+**Automated evidence:** full validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728), Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254).  
+**A4 artifact review:** combined 11-page Seoul PDF includes dynamic TOC page numbers and embedded Noto Serif JP/KR; independent artifact review is recorded in [PROJECT_STATUS.md](../PROJECT_STATUS.md).
 
 Record the device, OS/Safari version, date, and result. Do not include account credentials or personal trip details in evidence.
 
