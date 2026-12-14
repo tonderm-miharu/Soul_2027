@@ -171,8 +171,10 @@ class BrowserIntegrationTests(unittest.TestCase):
             weekday.locator(".day-toggle").click()
             self.page.wait_for_function("""() => {
               const body = document.querySelector("#day-day-01 .day-body");
-              return !!body && getComputedStyle(body).opacity === "1" &&
-                body.getBoundingClientRect().height > 80;
+              const inner = body?.querySelector(".day-body-inner");
+              return !!body && !!inner && getComputedStyle(body).opacity === "1" &&
+                body.getBoundingClientRect().height > 80 &&
+                inner.scrollHeight <= inner.clientHeight + 1;
             }""")
             visible_tag = weekday.locator(".tag-box:visible").first
             self.assertTrue(visible_tag.is_visible(), f"Canonical tag should remain visible at {width}px")
