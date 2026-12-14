@@ -834,3 +834,11 @@ Remaining parity/release work:
 - Mobile Seoul screenshot exposed a long accommodation price overflow. Renderer commit `7a58adaaea769a0b0ddcdd1c885b1d9d5cb32a98` stacks the price below accommodation details and permits wrapping; short `65 EUR` stays compact. Browser test correction `8734d37f29059d8add04480b6326e74d24500f4b` measures actual text overflow rather than stretched grid height.
 - Final CI #49270851639 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49270848470 succeeded. Artifact 16741633362 was inspected: POI layout and mobile long-price behavior are readable.
 - Next: notes/tasks spacing and hierarchy, then sidebar/guide parity. Real-device Safari remains open.
+
+
+### Notes/tasks reload persistence — 2026-12-14
+- Confirmed the existing trip-scoped task persistence key `trip:{trip_id}:tasks` survives a full reload.
+- Browser test commit `9e533533a7d910cb6a23b1a2498fc543c53cbeb3` completes a day task, reloads the page, re-expands the day and asserts checked state, strike-through and typed notes are restored.
+- CI #49271657518 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49271654863 succeeded. Artifact 16743252092 visually reviewed after reload.
+- No renderer or schema change was required. Cross-tab sync and real-device browser storage behavior remain unverified.
+- Next: remaining sidebar and guide parity, then full accessibility/device gates.

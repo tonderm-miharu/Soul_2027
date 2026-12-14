@@ -34,7 +34,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 | Day timeline | Canonical typed timeline with time, text, optional description/status, vertical rail and category-colored dots | **Automated-tested; visually-reviewed (desktop/tablet/mobile)** | Compare dense/long schedules, missing-time entries and optional descriptions against the reference |
 | POI / map actions | Canonical stops with safe external map links, query/address/coordinate/name fallback, optional Details links, category/status metadata and SVG pin | **Automated-tested; visually-reviewed (desktop/tablet/mobile)** | Compare dense multi-POI spacing and provider-specific expectations; empty targets now render as non-interactive labels rather than empty links |
 | Day notes | Structured visible notes with semantic SVG markers for info/tip/warning/highlight/reminder | **Automated-tested; visually-reviewed (desktop)** | Fine-tune spacing/emphasis against reference; mobile/tablet review pending |
-| Per-day tasks | Canonical tasks associated to days; browser-local completion state | **Implemented functionally** | Compare compact task treatment, overdue/today cues and priority display |
+| Per-day tasks | Canonical tasks associated to days; trip-scoped browser-local completion state; checked/strike-through styling | **Automated-tested; reload persistence verified; visually-reviewed (desktop)** | Compare compact task treatment, overdue/today cues and priority display; mobile/tablet review pending |
 | Task overview | Dated/undated task groups with status, priority, description and reference links | **Partial** | Compare visual hierarchy and completion interactions |
 | Hotel, transport, contacts, links views | Canonical records in native dialogs | **Implemented functionally** | Improve visual parity and add any reference fields that have canonical equivalents |
 | Trip overview | Counts, phase summary and task status | **Partial** | Expand to reference-level journey overview, including useful place/stay summaries |
@@ -274,3 +274,10 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Browser assertions verify the long Seoul price fits at 390 px and the short `65 EUR` fixture stays within its own column. The first test iteration failed only because the test treated a stretched grid item's bounding-box height as text height; correction commit `8734d37f29059d8add04480b6326e74d24500f4b` asserts actual text overflow instead.
 - Final CI #49270851639 passed all validation, renderer and Chromium tests; Pages #49270848470 succeeded. Artifact 16741633362 inspected: long price no longer overflows, POI metadata remains legible.
 - No canonical trip data or Seoul source data changed.
+
+
+### Notes/tasks reload persistence — 2026-12-14
+- Browser test commit `9e533533a7d910cb6a23b1a2498fc543c53cbeb3` checks a day task after completion, performs a full page reload, re-expands the day and verifies the checkbox remains checked with its strike-through style. The two typed notes remain present.
+- The renderer already persists task state under the trip-scoped key `trip:{trip_id}:tasks`; no implementation change was needed.
+- CI #49271657518 passed all validation, renderer and Chromium checks; Pages #49271654863 succeeded. Artifact 16743252092 was visually inspected after reload: the completed checkbox and strike-through are restored correctly.
+- Remaining: compare notes/task spacing at tablet/mobile against the pinned reference; cross-tab synchronization is not tested.
