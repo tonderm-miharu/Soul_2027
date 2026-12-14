@@ -1,4 +1,5 @@
 """End-to-end validation of the real Noto CJK source through guide, PDF and offline cache."""
+import copy
 import json
 import os
 import tempfile
@@ -9,12 +10,111 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
 
+from fontTools.ttLib import TTFont
 from pypdf import PdfReader
 from playwright.sync_api import sync_playwright
 
 from engine.build import build
+from engine.cjk_fonts import JP_RANGES, _in_ranges, extract_guide_text
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _make_japanese_stress_trip(path: Path) -> None:
+    """Create an eight-day/two-region fixture with substantial Japanese text."""
+    data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+    data["trip"]["title"] = "関西文化紀行：京都・奈良・大阪"
+    data["trip"]["end_date"] = "2027-05-21"
+    data["guide"]["cover"]["title_local"] = "関西の旅"
+    data["guide"]["cover"]["subtitle"] = "古都の歴史、寺社、食文化と街歩き"
+    data["guide"]["overview"]["highlights"] = [
+        "京都の寺社と町家を歩き、古都の歴史と日々の暮らしに触れる。",
+        "奈良公園の鹿と東大寺の大仏、春日大社の森をゆっくり巡る。",
+        "大阪の商店街と市場で、地元の食文化や季節の味を楽しむ。",
+        "公共交通機関と徒歩を組み合わせ、混雑を避けて移動する。",
+        "朝の静かな庭園、夕暮れの川辺、夜の街並みを写真に収める。",
+        "旅先で出会う人々の話を聞き、地域ごとの文化や習慣を学ぶ。",
+    ]
+    data["locations"][0]["name"] = "京都市内・東山・祇園"
+    data["locations"].append({
+        "id": "nara-osaka",
+        "name": "奈良公園・大阪市内",
+        "timezone": "Asia/Tokyo",
+    })
+    titles = [
+        "京都駅から東山の寺社と石畳の路地を散策する",
+        "清水寺、二年坂、三年坂と伝統的な町家を訪ねる",
+        "嵐山の竹林、渡月橋、天龍寺の庭園をゆっくり巡る",
+        "錦市場で京料理と和菓子、季節の食材を味わう",
+        "奈良公園の鹿と東大寺の大仏、歴史ある寺院を訪ねる",
+        "春日大社の参道と若草山から古都の景色を眺める",
+        "大阪城公園と中之島の建築、川沿いの遊歩道を歩く",
+        "黒門市場と道頓堀で大阪の食文化と夜景を楽しむ",
+    ]
+    events = [
+        "京都駅に到着後、荷物を預けて東山の寺社と石畳の路地を散策する。",
+        "境内の歴史的建造物を見学し、庭園の配置や建築の細部を観察する。",
+        "地元の食堂で季節の料理を味わい、商店街の小さな店を訪ねる。",
+        "夕暮れの鴨川沿いを歩き、橋や町並みの写真をゆっくり撮影する。",
+        "朝の静かな参道を歩き、地域の歴史や文化について案内板を読む。",
+        "公共交通機関を利用して次の地区へ移動し、混雑状況に合わせて順路を調整する。",
+        "市場で旬の食材や和菓子を見て、地元の人々の暮らしに触れる。",
+        "夜の街並みを散策し、翌日の移動経路と営業時間を確認する。",
+    ]
+    time_labels = ["Morning", "Late morning", "Afternoon", "Evening"]
+    days = []
+    first_date = date(2027, 5, 14)
+    for index, title in enumerate(titles):
+        phase_id = "kyoto" if index < 4 else "nara-osaka"
+        location_id = "valley" if index < 4 else "nara-osaka"
+        day = copy.deepcopy(data["days"][0])
+        day["id"] = f"day-{index + 1:02d}"
+        day["number"] = index + 1
+        day["date"] = (first_date + timedelta(days=index)).isoformat()
+        day["title"] = title
+        day["phase_id"] = phase_id
+        day["location_id"] = location_id
+        day["weather_location_id"] = location_id
+        day["timeline"] = [
+            {
+                "id": f"event-{index + 1:02d}-{slot + 1:02d}",
+                "time_label": time_labels[slot],
+                "text": events[(index * 2 + slot) % len(events)],
+            }
+            for slot in range(4)
+        ]
+        day["stops"] = [{
+            "id": f"stop-{index + 1:02d}",
+            "location_id": location_id,
+            "order": 0,
+        }]
+        day["notes"] = []
+        day["task_ids"] = []
+        day["tag_ids"] = []
+        days.append(day)
+    data["days"] = days
+    data["tasks"] = []
+    data["phases"] = [
+        {
+            "id": "kyoto", "label": "Kyoto", "day_ids": [day["id"] for day in days[:4]],
+            "color": "#60a5fa", "order": 0,
+        },
+        {
+            "id": "nara-osaka", "label": "Nara & Osaka", "day_ids": [day["id"] for day in days[4:]],
+            "color": "#22c55e", "order": 1,
+        },
+    ]
+    data["guide"]["regions"] = [
+        {
+            "id": "guide-kyoto", "phase_id": "kyoto", "title": "京都：寺社、庭園、町家と食文化",
+            "day_ids": [day["id"] for day in days[:4]],
+        },
+        {
+            "id": "guide-nara-osaka", "phase_id": "nara-osaka", "title": "奈良・大阪：歴史、建築、市場と街歩き",
+            "day_ids": [day["id"] for day in days[4:]],
+        },
+    ]
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def _embedded_font_report(pdf_bytes: bytes) -> list[dict[str, object]]:
@@ -70,8 +170,10 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
         cls.output = cls.root / "site"
         source = Path(os.environ["CJK_FONT_SOURCE"])
         license_file = Path(os.environ["CJK_FONT_LICENSE"])
+        stress_trip = cls.root / "japanese-stress-trip.json"
+        _make_japanese_stress_trip(stress_trip)
         build(
-            ROOT / "schema" / "master-trip.example.json",
+            stress_trip,
             cls.output,
             cjk_font_source=source,
             cjk_font_license=license_file,
@@ -102,6 +204,15 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
         font_path = self.output / font_relative
         self.assertTrue(font_path.is_file(), "The real Japanese subset must be generated")
         self.assertEqual(font_path.read_bytes()[:4], b"wOF2")
+        guide_html = (self.output / "guide.html").read_text(encoding="utf-8")
+        required_glyphs = {ord(char) for char in extract_guide_text(guide_html) if _in_ranges(ord(char), JP_RANGES)}
+        subset_font = TTFont(font_path)
+        try:
+            subset_cmap = subset_font.getBestCmap() or {}
+            self.assertTrue(required_glyphs.issubset(subset_cmap), "Every CJK glyph in the final guide must be present in the generated subset")
+            self.assertGreater(len(required_glyphs), 80, "Stress fixture should exercise a substantial Japanese glyph set")
+        finally:
+            subset_font.close()
         self.assertIn(font_relative, self.manifest["outputs"])
         self.assertFalse((self.output / "assets/fonts/noto-serif-kr-subset.woff2").exists(), "Do not emit a redundant KR subset when the guide has no Hangul")
         self.assertIn(font_relative, self.manifest["asset_sha256"])
@@ -147,6 +258,10 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
             pdf_reader = PdfReader(BytesIO(pdf_bytes))
             pdf_text = "\n".join(item.extract_text() or "" for item in pdf_reader.pages)
             self.assertRegex(pdf_text, r"[ぁ-ヿ一-龯]")
+            self.assertIn("京都", pdf_text)
+            self.assertIn("奈良", pdf_text)
+            self.assertGreaterEqual(len(pdf_reader.pages), 6, "The multi-region stress guide should exercise several A4 pages")
+            self.assertTrue(all((item.extract_text() or "").strip() for item in pdf_reader.pages), "No A4 page should be blank")
             font_report = _embedded_font_report(pdf_bytes)
             # Chromium may convert WOFF2 glyphs to embedded Type 3 PDF char procedures,
             # which have no /BaseFont or /FontDescriptor name. Their vector CharProcs
@@ -189,6 +304,9 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
                     "offline_cache": cache_state,
                     "offline_fetch": offline_result,
                     "subset_bytes": font_path.stat().st_size,
+                    "required_cjk_glyphs": len(required_glyphs),
+                    "guide_days": 8,
+                    "guide_regions": 2,
                     "source_sha256": self.manifest["cjk_fonts"]["source_sha256"],
                 }, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
