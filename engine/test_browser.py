@@ -1,6 +1,8 @@
 """Chromium integration tests for generated itinerary and guide outputs."""
 import json
 import os
+from io import BytesIO
+from pypdf import PdfReader
 import shutil
 import tempfile
 import threading
@@ -360,6 +362,9 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertGreater(len(pdf), 10000)
         self.assertGreaterEqual(pdf.count(b"/Type /Page"), 3)
         pdf = add_dynamic_toc_page_numbers(pdf)
+        toc_text = PdfReader(BytesIO(pdf)).pages[1].extract_text()
+        self.assertRegex(toc_text, r"(?m)^4$")
+        self.assertNotIn("00", toc_text)
         (self.artifacts / "guide-a4.pdf").write_bytes(pdf)
 
     def test_japan_reference_screenshots_for_visual_comparison(self):
@@ -889,6 +894,10 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(pdf.startswith(b"%PDF"))
         self.assertGreater(pdf.count(b"/Type /Page"), 5)
         pdf = add_dynamic_toc_page_numbers(pdf)
+        toc_text = PdfReader(BytesIO(pdf)).pages[1].extract_text()
+        for page_number in (4, 5, 6, 7, 9, 11):
+            self.assertRegex(toc_text, rf"(?m)^{page_number}$")
+        self.assertNotIn("00", toc_text)
         (self.artifacts / "seoul-guide-a4.pdf").write_bytes(pdf)
 
     def test_guide_cover_dates_use_editorial_month_format(self):
