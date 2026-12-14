@@ -147,6 +147,9 @@ class BrowserIntegrationTests(unittest.TestCase):
         reference_dir = ROOT / "engine" / "tests" / "reference" / "japan2026"
         shutil.copyfile(reference_dir / "itinerar.html", cls.output / "japan-reference.html")
         shutil.copyfile(reference_dir / "japan-travel-guide.html", cls.output / "japan-guide-reference.html")
+        legacy_dir = cls.output / "legacy"
+        legacy_dir.mkdir()
+        shutil.copyfile(ROOT / "docs" / "itinerar.html", legacy_dir / "itinerar.html")
         handler = partial(SimpleHTTPRequestHandler, directory=str(cls.output))
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
@@ -886,6 +889,26 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertFalse(news.evaluate("(el) => el.open"))
         self.page.wait_for_function("document.activeElement === document.getElementById('menuBtn')")
         self.assertTrue(menu_button.evaluate("(el) => document.activeElement === el"))
+
+    def test_published_legacy_mobile_menu_has_news_but_no_trip_filters(self):
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.page.goto(self.base_url + "/legacy/itinerar.html", wait_until="networkidle")
+        self.assertEqual(self.page.locator(".mobile-filter").count(), 0)
+        self.assertFalse(self.page.locator('.filter-btn[data-filter="ho"]').is_visible())
+        self.assertFalse(self.page.locator('.filter-btn[data-filter="car"]').is_visible())
+        self.page.locator("#menuBtn").click()
+        news_button = self.page.locator('#menuDropdown .menu-item[data-modal="news"]')
+        self.assertTrue(news_button.is_visible())
+        news_button.click()
+        news_dialog = self.page.locator("#newsModal")
+        self.assertTrue(news_dialog.evaluate("(el) => el.classList.contains('visible')"))
+        self.assertIn("News is optional", news_dialog.inner_text())
+        news_dialog.locator('[data-close="newsModal"]').click()
+        self.assertFalse(news_dialog.evaluate("(el) => el.classList.contains('visible')"))
+        self.page.set_viewport_size({"width": 1365, "height": 900})
+        self.page.reload(wait_until="networkidle")
+        self.assertTrue(self.page.locator('.filter-btn[data-filter="ho"]').is_visible())
+        self.assertTrue(self.page.locator('.filter-btn[data-filter="car"]').is_visible())
 
     def test_mobile_layout_and_a4_guide_pdf(self):
         self.page.set_viewport_size({"width": 768, "height": 1024})
