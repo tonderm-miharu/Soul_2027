@@ -806,6 +806,10 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .nav-right {{ display: flex !important; flex: 1 1 auto; align-items: center; width: auto; min-width: 0; margin: 0; gap: 0; }}
   .view-row {{ display: flex !important; flex: 1 1 auto; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; }}
   .view-btn {{ display: none !important; position: relative; width: 32px; height: 32px; min-width: 32px; padding: 4px; justify-content: center; white-space: nowrap; }}
+  .view-btn[data-open-dialog="calendar-dialog"],
+  .view-btn[data-open-dialog="tasks-dialog"],
+  .view-btn[data-open-dialog="hotels-dialog"],
+  .view-btn[data-open-dialog="links-dialog"] {{ display: inline-flex !important; }}
   .view-btn[data-open-dialog="calendar-dialog"] span,
   .view-btn[data-open-dialog="tasks-dialog"] span,
   .view-btn[data-open-dialog="hotels-dialog"] span,
