@@ -3,9 +3,9 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest code/test commit:** `6f2a90157582b0b02c03ae4622c1dd2c9e416c9e` — generic region-ID normalization and weather forecast-window messaging. Full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) succeeded; all jobs passed. Latest documentation HEAD: `9493a60ee7022b8efe750fcb5996203ae42a2f6a`; latest Pages deployment [#49385201175](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49385201175) succeeded.
+**Latest code/test commit:** `81d4de1287ce0a3c7d65ba44cbf26bd8e3dcad70` — mobile navigation regression correction. Full validation [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) succeeded; all jobs passed. Latest app Pages deployment [#49390995133](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390995133) succeeded. Latest documentation changes are tracked in the finalization update below.
 
-**Phase:** Finalization / release-candidate verification. The reusable engine and current application code pass full CI; Japan 2026 A4 parity is artifact-reviewed. Remaining release gates are a short physical-iPhone verification, real-network provider spot-check and explicit owner release decision. Seoul 2027 remains a portability fixture, not approved publication content.
+**Phase:** Finalization / release-candidate verification. The owner reports the physical iPhone checklist passed except News, whose missing menu action has now been restored and deployed. The remaining device action is a focused News recheck after the PWA update, followed by owner content review and explicit release approval. Seoul 2027 remains a portability fixture, not approved publication content.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
 
@@ -26,12 +26,12 @@ Suggested prompt for a new conversation:
 
 ### Verified repository and CI
 
-- **Live repository checkpoint:** latest code/test commit `6f2a90157582b0b02c03ae4622c1dd2c9e416c9e`; documentation finalization commits are tracked by the current `main` HEAD. Full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) succeeded. The older blocking run #49381643549 is cancelled.
-- **Latest completed full validation:** [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) — success, all jobs passed, including the region-ID and weather forecast-horizon regressions. Browser/A4 artifact `16803119796`; Seoul migration candidate `16805501562`.
-- **Latest Pages build/deployment:** [#49385201175](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49385201175) succeeded on latest documentation HEAD `9493a60ee7022b8efe750fcb5996203ae42a2f6a`; validated application/test commit remains `6f2a90157582b0b02c03ae4622c1dd2c9e416c9e`.
-- **Latest validation artifacts:** browser/A4 artifact `16804171571`; Seoul migration candidate artifact `16804831016`. The browser artifact includes the 45-page font-loaded Japan reference, canonical sample PDF, combined Seoul A4 PDF, JP/KR CJK E2E PDFs/reports and responsive screenshots.
-- **Manual release checklist:** VoiceOver has been removed from the checklist by owner decision in commit `4e5385b6c88d5e4d5aa2f0b7848504b6080aabb4`. Remaining manual checks are physical iOS Safari/PWA behavior, live Weather/News provider behavior and owner content/release review.
-- **Dashboard parity audit:** latest update `911477f48dceda0e63470b0b890b5c57f359e8f5`; it records the font-loaded 45-page A4 reference and excludes VoiceOver by owner decision.
+- **Live repository checkpoint:** latest code/test commit `81d4de1287ce0a3c7d65ba44cbf26bd8e3dcad70`. Full validation [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) succeeded; the previous run's only failure was a test expecting Escape to close the menu, corrected to test the actual menu toggle behavior.
+- **Latest completed full validation:** [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) — success, all jobs passed, including 31 Chromium browser tests, the published-legacy News/mobile-filter regression, CJK PDF/offline E2E and staging smoke test.
+- **Latest Pages build/deployment:** [#49390995133](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390995133) succeeded on `81d4de1287ce0a3c7d65ba44cbf26bd8e3dcad70`; it includes the published News/mobile-navigation correction and service-worker cache v6.
+- **Latest validation artifacts:** browser/A4 artifacts from run #49390997652 include responsive dashboard screenshots and A4 PDFs; the font-loaded Japan reference remains 45 pages, Seoul candidate 11 pages and canonical sample 4 pages.
+- **Owner device result:** on 2026-12-14 the owner reported all physical iPhone checklist tests passed except News, because the published menu action was absent. The News action/dialog is now deployed; only that action needs a focused recheck after the installed PWA updates. Device model/iOS version were not supplied.
+- **Dashboard parity audit:** latest update `22309d8eed506d4b0924917c4217bf0dbbbf043f`; it records mobile filter removal and News restoration alongside the 45-page A4 reference and VoiceOver exclusion.
 - **Owner-confirmed product north star:** Japan 2026 is the gold-standard itinerary and the primary goal is a reusable data-driven template for future trips. Clarification recorded in this file and `docs/ENGINE_IMPLEMENTATION_PLAN.md` (commit `be632a62f76580db69d9635207aa2a6a7f75eeb4`) and `docs/DASHBOARD_PARITY_AUDIT.md` (commit `5187e77095b0b5ddf7b73070c3b757e1d771137e`). Seoul remains a portability pilot only.
 
 ### Font-loaded Japan reference and deterministic A4 gate — 2026-12-14
@@ -740,3 +740,17 @@ This clarification supersedes any interpretation that the immediate objective is
 - Finalization documentation commits: status `84dc8eaffaedc66c7d496fda3f3fca55035f23b8`, device checklist `d8627858dc32d4c8517e184c0f727a0eb078fa8f`, parity audit `e8cc1046cf08f367c04bf5bb4b68198889f43e75`, README `9493a60ee7022b8efe750fcb5996203ae42a2f6a`.
 - Latest Pages build/deployment [#49385201175](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49385201175) succeeded on the finalization docs HEAD. No app code, Japan reference CSS or production data was changed in this documentation pass.
 - Final handoff is now reduced to physical iPhone verification, live provider spot-check and explicit owner release/content approval.
+
+
+
+### Owner device feedback and mobile navigation correction — 2026-12-14
+
+- Owner completed the physical iPhone checklist and reported every check passing except News: the published app had no News menu action. The owner also requested that Work, Car, Bike, Wellness and Meetup category filters not appear in the mobile navigation; desktop filters should remain.
+- Investigation found the GitHub Pages landing page redirects to the legacy generated `docs/itinerar.html`, while previous automated News tests exercised the new engine staging output. The legacy published UI had no News action; this explains why CI passed while the owner could not find it on the deployed site.
+- Restored a News item in the legacy mobile hamburger menu and an explanatory dialog. The current legacy Seoul trip has no News feed configured, so the dialog says News is optional and not configured. No feed/provider has been invented.
+- Removed mobile filter cloning from the legacy source template/script and published HTML. Desktop tag filters remain. The generic engine renderer now follows the same rule and no longer exposes a mobile Filters toggle; its News action remains available.
+- Updated the legacy service-worker cache key from `seoul-2027-weather-climate-v5` to `v6` so installed Home Screen apps can receive the updated navigation.
+- Source/published UI commits: template `4a8052e52e83a9b28311866cc9038904f3c82120`, legacy JS `2f12adc6e9d5fcd827e87339c6b22269971f42b6`, legacy CSS `a375cf01b6cf320efed8244b47a92e517585e859`, published HTML `d2d00572a9d82b5ee27cd54ade254e8b4bf72c31`, service worker `6deeb3687777c471a2301a4bd5635733cd1c5f65`. Generic renderer and regression updates: `e4aa8333223bd9680c37bc58a4a71e5d1fd8f46f`, `cb9dc50a4a20fc16ec42e4086888d69abcbce17d`, `22a25b3c71797bce1f8e45a644d49d26b1b97d92`, test commit `81d4de1287ce0a3c7d65ba44cbf26bd8e3dcad70`.
+- Full validation [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) passed all jobs. It includes browser tests against both the published legacy HTML and the generic engine output: News opens, mobile category filters are absent, and desktop filters remain visible. Pages [#49390995133](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390995133) succeeded.
+- Documentation updates: README `a189e5b546db582026de087cffcb7c64b61cb584`, device checklist `b4c0caeda9410b6c48193b6cd2f07b81451d861f`, parity audit `22309d8eed506d4b0924917c4217bf0dbbbf043f`. The status file itself is updated in the current commit.
+- **Next actions:** owner should reopen the installed PWA after its service-worker update and verify News opens the explanatory empty state. Then only content owner review and explicit release approval remain. No pinned Japan reference HTML/CSS or production trip data was changed.
