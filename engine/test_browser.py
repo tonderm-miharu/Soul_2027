@@ -96,6 +96,13 @@ class BrowserIntegrationTests(unittest.TestCase):
         stay_path.write_text(json.dumps(stay_data, ensure_ascii=False), encoding="utf-8")
         cls.stay_output = cls.output / "stay-metadata"
         build(stay_path, cls.stay_output)
+        visual_data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        visual_data["presentation"]["tags"][0]["color"] = "#22c55e"
+        visual_data["days"][0]["tag_ids"] = ["bike"]
+        visual_path = Path(cls.temp.name) / "day-card-visual-trip.json"
+        visual_path.write_text(json.dumps(visual_data, ensure_ascii=False), encoding="utf-8")
+        cls.visual_output = cls.output / "day-card-visual"
+        build(visual_path, cls.visual_output)
         reference_dir = ROOT / "engine" / "tests" / "reference" / "japan2026"
         shutil.copyfile(reference_dir / "itinerar.html", cls.output / "japan-reference.html")
         shutil.copyfile(reference_dir / "japan-travel-guide.html", cls.output / "japan-guide-reference.html")
@@ -141,6 +148,47 @@ class BrowserIntegrationTests(unittest.TestCase):
             shell.evaluate("(el) => getComputedStyle(el).position"),
             "sticky",
         )
+
+    def test_day_card_phase_and_tag_colors_at_responsive_widths(self):
+        for width, height, label in (
+            (1365, 900, "desktop"),
+            (768, 1024, "tablet"),
+            (390, 844, "mobile"),
+        ):
+            self.page.set_viewport_size({"width": width, "height": height})
+            self.page.goto(self.base_url + "/day-card-visual/itinerary.html", wait_until="networkidle")
+            weekday = self.page.locator("#day-day-01")
+            date_box = weekday.locator(".day-num-box")
+            self.assertIn(
+                "rgb(96, 165, 250)",
+                date_box.evaluate("el => getComputedStyle(el).backgroundImage"),
+                f"Weekday date box should use its canonical phase color at {width}px",
+            )
+            self.assertEqual(
+                date_box.evaluate("el => getComputedStyle(el).color"),
+                "rgb(255, 255, 255)",
+            )
+            weekday.locator(".day-toggle").click()
+            self.page.wait_for_function("""() => {
+              const body = document.querySelector("#day-day-01 .day-body");
+              return !!body && getComputedStyle(body).opacity === "1" &&
+                body.getBoundingClientRect().height > 80;
+            }""")
+            visible_tag = weekday.locator(".tag-box:visible").first
+            self.assertTrue(visible_tag.is_visible(), f"Canonical tag should remain visible at {width}px")
+            self.assertEqual(
+                visible_tag.locator(".tag-icon").evaluate("el => getComputedStyle(el).stroke"),
+                "rgb(34, 197, 94)",
+                f"Tag icon should use its canonical color at {width}px",
+            )
+            weekend = self.page.locator("#day-day-02 .day-num-box")
+            self.assertTrue(weekend.evaluate("el => el.classList.contains('weekend')"))
+            self.assertNotEqual(
+                weekend.evaluate("el => getComputedStyle(el).backgroundImage"),
+                date_box.evaluate("el => getComputedStyle(el).backgroundImage"),
+                "Weekend date boxes should retain a distinct muted treatment",
+            )
+            self.page.screenshot(path=str(self.artifacts / f"day-card-hierarchy-{label}.png"), full_page=True)
 
     def test_calendar_navigation_search_filter_and_task_state(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
