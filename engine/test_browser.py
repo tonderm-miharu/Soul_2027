@@ -419,8 +419,9 @@ class BrowserIntegrationTests(unittest.TestCase):
             )
             responsive_price = responsive_card.locator(".hotel-card .price")
             self.assertIn("65 EUR", responsive_price.inner_text())
-            if width == 390:
-                self.assertEqual(responsive_price.evaluate("el => getComputedStyle(el).whiteSpace"), "nowrap")
+            price_metrics = responsive_price.evaluate("el => ({scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,height:el.getBoundingClientRect().height})")
+            self.assertLessEqual(price_metrics["scrollWidth"], price_metrics["clientWidth"] + 1)
+            self.assertLessEqual(price_metrics["height"], 24)
             self.assertIn("Free cancellation until the deadline.", responsive_card.inner_text())
             self.page.screenshot(path=str(self.artifacts / f"stay-metadata-expanded-{label}.png"), full_page=True)
 
@@ -719,6 +720,16 @@ class BrowserIntegrationTests(unittest.TestCase):
                 self.assertTrue(map_link.locator("svg.poi-icon path").is_visible())
                 self.assertTrue(entry.locator(".poi-meta").is_visible())
                 self.assertEqual(entry.evaluate("el => getComputedStyle(el).flexDirection"), "column")
+            if width == 390:
+                long_price = responsive_card.locator(".hotel-card .price")
+                self.assertIn("approx. 150 000 KRW / night", long_price.inner_text())
+                price_metrics = long_price.evaluate("el => ({scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,height:el.getBoundingClientRect().height})")
+                self.assertLessEqual(price_metrics["scrollWidth"], price_metrics["clientWidth"] + 1)
+                self.assertLessEqual(
+                    self.page.evaluate("document.documentElement.scrollWidth"),
+                    width,
+                    "Long accommodation prices must wrap without mobile page overflow",
+                )
             self.assertLessEqual(
                 self.page.evaluate("document.documentElement.scrollWidth"),
                 width,

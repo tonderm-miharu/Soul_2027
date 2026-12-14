@@ -751,6 +751,12 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 .news-offline {{ color: var(--muted); font-size: 11px; line-height: 1.5; }}
 .hotel-note {{ margin: 8px 0 0; color: var(--text-muted); font-size: 11px; line-height: 1.45; }}
 .hotel-note-warning {{ color: #fca5a5; }}
+/* Long canonical price labels must wrap below the stay details on narrow screens. */
+@media (max-width:600px) {{
+  .day-card .hotel-card {{ display:flex !important; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:8px; min-width:0; }}
+  .day-card .hotel-card > div {{ min-width:0; max-width:100%; }}
+  .day-card .hotel-card .price {{ display:block; width:100%; max-width:100%; min-width:0; white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; text-align:left !important; }}
+}}
 /* Keep map actions and their canonical metadata grouped as one compact POI entry. */
 .day-card .poi-entry {{ display:flex; flex:0 1 auto; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; max-width:100%; }}
 .day-card .poi-link {{ display:inline-flex; align-items:center; gap:6px; width:fit-content; max-width:100%; min-width:0; }}
