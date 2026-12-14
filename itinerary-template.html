@@ -68,6 +68,7 @@ $styles
                     <div class="menu-container">
                         <button class="nav-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuDropdown"><span class="nav-btn-icon">☰</span></button>
                         <div class="menu-dropdown" id="menuDropdown">
+                            <button class="menu-item" data-modal="news"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>News</span></button>
                             <button class="menu-item" data-view="contacts"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0114 0v2"/></svg><span>Contacts</span></button>
                             <button class="menu-item" data-view="transport"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14"/><path d="M5 12h14"/><path d="M5 7h14"/><circle cx="7" cy="17" r="1"/><circle cx="17" cy="17" r="1"/></svg><span>Transport</span></button>
                             <button class="menu-item" data-action="weather"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg><span>Weather</span></button>
@@ -153,6 +154,15 @@ $styles
         </div>
     </div>
 
+    <div class="task-modal-overlay" id="newsModal">
+        <div class="task-modal">
+            <div class="task-modal-header">
+                <h2>News</h2>
+                <button class="task-modal-close" aria-label="Close" data-close="newsModal">&times;</button>
+            </div>
+            <p class="empty-state">News is optional and is not configured for this itinerary.</p>
+        </div>
+    </div>
     <div class="task-modal-overlay" id="overviewModal">
         <div class="task-modal overview-modal">
             <div class="task-modal-header">
