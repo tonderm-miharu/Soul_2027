@@ -202,7 +202,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         })();""")
         try:
             page.goto(self.base_url + "/seoul/itinerary.html", wait_until="domcontentloaded")
-            page.wait_for_selector(".tz-block[data-timezone]")
+            page.wait_for_selector(".tz-block[data-timezone]", state="attached")
             page.wait_for_function("typeof window.__clockUpdateCallback === 'function'")
             result = page.evaluate("""() => {
               const NativeDate = Date;
@@ -1403,6 +1403,17 @@ class BrowserIntegrationTests(unittest.TestCase):
                         dialog.locator(".data-section h3").all_text_contents(),
                         ["Accommodation records", "Booked stays"],
                     )
+                if dialog_id == "links-dialog":
+                    links = dialog.locator(".link-row")
+                    self.assertGreater(links.count(), 0)
+                    for link_index in range(links.count()):
+                        link = links.nth(link_index)
+                        self.assertEqual(link.get_attribute("target"), "_blank")
+                        self.assertIn("noopener", link.get_attribute("rel") or "")
+                        self.assertNotIn(
+                            "none",
+                            link.evaluate("el => getComputedStyle(el, '::after').content"),
+                        )
                 self.page.screenshot(
                     path=str(self.artifacts / f"seoul-{dialog_id}-{viewport_label}.png"),
                     full_page=False,
