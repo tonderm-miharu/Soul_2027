@@ -323,3 +323,20 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Browser test commit `bd0e101` checks that visible buttons, form controls and `role=button` elements expose a non-empty name through the tested DOM sources; it also checks that each native dialog's `aria-labelledby` resolves to non-empty title text and that the page exposes a main landmark, labelled navigation and labelled itinerary section.
 - Full Chromium integration suite passed in CI [#49292830952](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49292830952); Pages deployment [#49292829049](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49292829049) succeeded.
 - Evidence is deliberately limited: the name check is a project regression heuristic, not a standards-complete accessible-name computation. No full WCAG/axe scan, measured contrast audit, screen-reader session or iOS/Android assistive-technology validation has been completed.
+
+
+## Accessibility: preliminary theme-token contrast measurement — 2026-12-14
+
+Measured WCAG relative-luminance contrast ratios for the pinned dark-theme text tokens against the three base dashboard surfaces. Values are calculated from the exact sRGB hex tokens in `engine/assets/japan2026-dashboard.css`; the current Seoul/sample theme uses the same blue accent values.
+
+| Foreground token | `#0a0a0a` page | `#141414` card | `#1a1a1a` hover |
+|---|---:|---:|---:|
+| Primary text `#f5f5f5` | 18.16:1 | 16.90:1 | 15.96:1 |
+| Dim text `#b8b8b8` | 9.98:1 | 9.29:1 | 8.77:1 |
+| Muted text `#8a8a8a` | 5.73:1 | 5.34:1 | 5.04:1 |
+| Accent `#60a5fa` | 7.79:1 | 7.25:1 | 6.85:1 |
+| Bright accent `#93c5fd` | 10.98:1 | 10.22:1 | 9.65:1 |
+
+All measured token pairs exceed the WCAG 2.2 AA 4.5:1 threshold for normal text; the lowest pair in this limited set is muted text on the hover surface at 5.04:1. This is a token-level calculation, **not** a complete contrast audit or WCAG conformance claim.
+
+Not covered: alpha-blended text/surfaces, gradients, phase/tag/status-specific foreground/background combinations, disabled/hover/focus states, borders and icons as non-text content, weather/news overlays, or actual computed styles of every rendered component. The pinned Japan reference CSS remains immutable. Next accessibility work: add a browser regression for core token pairs, inspect component-level computed contrast and reading order, and continue non-dialog keyboard paths; actual screen-reader/device testing remains a separate gate.
