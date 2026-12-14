@@ -27,6 +27,7 @@ Suggested prompt for a new conversation:
 ### Verified repository and CI
 
 - **Latest verified application/test commit:** `b9901cf47d2b7c64829654f53164bf2ab1ec263e` — `Use pinned CJK fonts in Seoul browser and A4 validation`.
+- **Current main HEAD (documentation checkpoint):** `36b2af186e15397654613e8cac12c9cbc17416dd` — `Refresh project checkpoint and close verified parity gates`.
 - **Current full validation:** [#49328167800](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328167800) — success. It passed schema/semantic validation, legacy migration preservation, canonical and Seoul candidate validation, 29 engine/renderer tests, 28 Chromium integration tests, two real-source CJK end-to-end tests, staging smoke test and schema JSON validation.
 - **Pages build/deployment:** [#49328163669](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328163669) — success. This is the existing Pages build behavior; it is not approval to publish or replace the Seoul sample with real trip data.
 - **Evidence artifacts:** browser/A4 artifact `16775982053`; Seoul migration candidate artifact `16775637122`. The current browser artifact includes desktop/mobile task-overview screenshots, the 11-page Seoul A4 PDF, the Japan reference PDF and the mixed JP/KR CJK reports.
@@ -38,7 +39,7 @@ Suggested prompt for a new conversation:
 - **Real Japanese/Korean CJK pipeline:** the official Noto Serif CJK Version 2.003 TTC remains pinned to upstream commit `9b0f1436e455d902de067a2501422e5dc71ad16b` and SHA-256 `5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d`. The migrated Seoul staging candidate now builds with both local JP and KR subsets; the source TTC is not committed.
   - Japanese stress fixture: 214 required glyphs, 116,740-byte JP subset, seven-page A4 PDF, embedded glyph outlines, no system CJK fallback and offline service-worker fetch HTTP 200.
   - Seoul candidate: JP subset 6,332 bytes and KR subset 7,156 bytes; 7 JP-range, 9 KR-range and 2 Hangul code points covered. The 11-page PDF embeds Noto Serif JP/KR, has extractable Japanese/Korean text, no WenQuanYi fallback and both subsets are available offline (HTTP 200).
-- **A4 page count correction:** the pinned Japan reference PDF in the current artifact is **42 pages**, not 45. The two-day sample is four pages and the Seoul pilot is 11 pages. Active project documentation is being corrected to use the verified 42-page count.
+- **A4 page count correction:** the pinned Japan reference PDF in the current artifact is **42 pages**, not 45. The two-day sample is four pages and the Seoul pilot is 11 pages. Active project documentation now uses the verified 42-page count.
 
 ### Visual parity and evidence boundaries
 
@@ -160,7 +161,7 @@ Suggested prompt for a new conversation:
 
 ### Guide, PWA and accessibility
 - A4 guide renderer includes cover, contents, overview, regional chapters, feature/content blocks, hotel spotlights and reference sections.
-- Seoul sample guide PDF is 11 pages; not directly comparable to the 45-page Japan reference because content volume differs.
+- Seoul sample guide PDF is 11 pages; not directly comparable to the 42-page Japan reference because content volume differs.
 - Region heading fallback and sample guide rendering visually inspected. Licensed local CJK font packaging and full typography/page composition parity remain open.
 - Chromium tests cover responsive breakpoints, keyboard activation, dialogs, offline reload and service-worker cache isolation between root and nested Seoul scopes.
 - These are Chromium results only. Real iOS Safari Add to Home Screen, standalone launch, safe-area layout, update lifecycle, VoiceOver and offline launch have not been device-verified.
@@ -604,7 +605,7 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - The real-source fixture contains eight days, two regions, four schedule events per day and 214 distinct required Japanese/CJK glyphs. The generated JP WOFF2 is 116,740 bytes; the resulting A4 PDF is seven pages, all nonblank, with extractable Japanese text.
 - The PDF embeds the generated Noto Serif JP glyphs and contains no WenQuanYi/system CJK fallback font resources. The service-worker cache contains the font, and a browser fetch with networking disabled returns HTTP 200 and all 116,740 bytes.
 - Visual artifact [16767118596](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49318365831) was inspected: cover title, multi-line Japanese subtitle, six cover highlights, TOC, overview and regional schedule pages render without clipping. Cover features use a centered compact row for up to three items and a three-column grid for larger sets. The immutable Japan reference CSS was not modified; engine-only overrides are injected in the generated guide.
-- Remaining A4 gate: final full-reference 45-page typography/page-composition comparison, plus physical-device iOS Safari/PWA/offline and screen-reader testing. No release approval is implied.
+- Remaining A4 gate: final full-reference 42-page typography/page-composition comparison, plus physical-device iOS Safari/PWA/offline and screen-reader testing. No release approval is implied.
 
 
 ### Trip overview and countdown refinements — verified (2026-12-14)
