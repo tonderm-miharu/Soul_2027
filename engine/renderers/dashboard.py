@@ -922,11 +922,6 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .countdown {{ display: none !important; }}
   .nav-buttons {{ grid-area: actions; display: flex !important; flex-wrap: nowrap !important; align-items: center; justify-content: flex-end; gap: 3px; width: 100%; min-width: 0; }}
   .filter-row {{ display: none !important; }}
-  .filter-row.mobile-open {{ display: block !important; position: absolute; top: calc(100% - 1px); left: 14px; right: 14px; padding: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 12px 28px #000b; z-index: 20; }}
-  .filter-row.mobile-open .filter-buttons {{ display: flex; flex-wrap: wrap; gap: 5px; }}
-  .filter-row.mobile-open .filter-btn[data-tag] {{ display: flex !important; }}
-  .filter-row.mobile-open .filter-btn .tag-icon {{ display: block; width: 22px; height: 22px; flex-shrink: 0; stroke: #9ca3af; stroke-width: 2; fill: none; }}
-  .menu-item[data-mobile-filter-toggle] {{ display: block !important; }}
   .nav-right {{ display: flex !important; flex: 1 1 auto; align-items: center; width: auto; min-width: 0; margin: 0; gap: 0; }}
   .view-row {{ display: flex !important; flex: 1 1 auto; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; }}
   .view-btn {{ display: none !important; position: relative; width: 32px; height: 32px; min-width: 32px; padding: 4px; justify-content: center; white-space: nowrap; }}
@@ -1002,7 +997,6 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
       <div class="menu-container">
         <button class="nav-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuDropdown" aria-label="More actions"><span class="nav-btn-icon">☰</span></button>
         <div class="menu-dropdown" id="menuDropdown">
-          <button class="menu-item" type="button" data-mobile-filter-toggle aria-expanded="false" aria-controls="filterRow"><span>Filters</span></button>
           <button class="menu-item" type="button" data-open-dialog="news-dialog"><span>News</span></button>
           <button class="menu-item" type="button" data-open-dialog="contacts-dialog"><span>Contacts</span></button>
           <button class="menu-item" type="button" data-open-dialog="transport-dialog"><span>Transport</span></button>
@@ -1076,7 +1070,6 @@ window.addEventListener('afterprint',restoreAfterPrint);
 document.getElementById('print-itinerary')?.addEventListener('click',()=>window.print());
 document.getElementById('menu-print')?.addEventListener('click',()=>{{menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');window.print();}});
 menuBtn?.addEventListener('click',()=>{{const open=!menuDropdown?.classList.contains('open');menuDropdown?.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',String(open));}});
-const mobileFilterItem=document.querySelector('[data-mobile-filter-toggle]');
 const mobileFilterRow=document.querySelector('.filter-row');
 const closeMobileFilter=()=>{{mobileFilterRow?.classList.remove('mobile-open');mobileFilterItem?.setAttribute('aria-expanded','false');if(window.matchMedia('(max-width: 600px)').matches)menuBtn?.focus();}};
 mobileFilterItem?.addEventListener('click',()=>{{const open=!mobileFilterRow?.classList.contains('mobile-open');mobileFilterRow?.classList.toggle('mobile-open',open);mobileFilterItem.setAttribute('aria-expanded',String(open));menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');if(open)requestAnimationFrame(()=>document.querySelector('.filter-btn[data-tag="all"]')?.focus());else menuBtn?.focus();}});
