@@ -701,6 +701,9 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 </style><style>{reference_css}</style>
 <style>
 /* Engine-specific corrections layered over the pinned reference design tokens. */
+/* Keep source links inside native dialogs consistent with the dashboard palette. */
+#news-dialog a {{ color:var(--accent); text-decoration:none; }}
+#news-dialog a:hover, #news-dialog a:focus-visible {{ text-decoration:underline; }}
 /* Match the reference composition: progress strip above the header in one sticky shell. */
 .sticky-header {{ position: sticky; top: 0; z-index: 100; }}
 .sticky-header > header {{ position: relative; top: auto; z-index: auto; }}

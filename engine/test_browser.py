@@ -589,6 +589,11 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.locator("#menuBtn").click()
         self.page.locator('#menuDropdown [data-open-dialog="news-dialog"]').click()
         self.assertIn(empty_text, self.page.locator("#news-modal-list").inner_text())
+        source_link = self.page.locator('#news-dialog a').filter(has_text="Open news source")
+        self.assertEqual(source_link.count(), 1)
+        link_style = source_link.evaluate("(el) => ({color:getComputedStyle(el).color, decoration:getComputedStyle(el).textDecorationLine})")
+        self.assertNotEqual(link_style["color"], "rgb(0, 0, 238)")
+        self.assertEqual(link_style["decoration"], "none")
         self.page.screenshot(path=str(self.artifacts / "news-empty-state.png"), full_page=True)
 
     def test_news_provider_error_has_recoverable_state(self):
