@@ -806,3 +806,11 @@ Remaining parity/release work:
 - Initial mobile screenshot showed the price wrapping over two lines. Renderer commit `5d24246b062a6f848f0fbea7a8b1a2577e7960bd` adds a no-wrap mobile price rule; test correction commit `df199669597e2320ba2a45fb3d749639e6d109c5` asserts computed `white-space` rather than the stretched grid cell height.
 - CI #49264310013 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49264306864 succeeded. Artifact 16739094788 visually reviewed at desktop/tablet/mobile; mobile price now reads `65 EUR` on one line.
 - Remaining: compare long policy/provider text edge cases and verify real-device Safari. Resume consolidated visual parity audit, then timeline markers and POI/map affordances.
+
+
+### Day-card date marker and canonical tag colors — 2026-12-14
+- Kept the pinned Japan CSS reference immutable. The engine-specific renderer override now uses the canonical phase color for weekday date markers, a muted phase blend for weekends and the canonical tag color for the tag frame and SVG icon. The Japan-specific fixed weekday green and HOME OFFICE marker logic were not copied into the generic engine.
+- Renderer commit `4966bfe823741b05a078c3533515c0912de4a452`; generated browser fixture and responsive color assertions in `166626f207c44cd1160264d81acb096acceb9a8a`; screenshot wait refinement in `43c07081b1f0146a30880968477321e328ce2e4b`.
+- CI #49267296173 passed after renderer implementation. Final CI #49267791255 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49267789120 succeeded.
+- Artifact 16741202130 was visually inspected at 1365 px desktop, 768 px tablet and 390 px mobile. Phase/date and tag colors are correct, and the expanded schedule/places sections are fully captured. Reference CSS was restored byte-for-byte; no canonical trip data or Seoul source was changed.
+- Next: finish title/location spacing and long-title edge cases, then timeline category density/markers and POI/map affordances. Device-level Safari verification remains open.
