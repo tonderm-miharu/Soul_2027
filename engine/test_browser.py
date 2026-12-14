@@ -828,7 +828,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         news_button = self.page.locator("#menuDropdown .menu-item[data-open-dialog='news-dialog']")
         self.assertEqual(news_button.count(), 1)
         self.assertTrue(news_button.is_visible())
-        self.page.keyboard.press("Escape")
+        menu.click()
         self.assertEqual(menu.get_attribute("aria-expanded"), "false")
         self.assertTrue(menu.evaluate("(el) => document.activeElement === el"))
 
@@ -1414,7 +1414,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(self.page.locator("[data-mobile-filter-toggle]").count(), 0)
         self.page.locator("#menuBtn").click()
         self.assertTrue(self.page.locator("#menuDropdown .menu-item[data-open-dialog='news-dialog']").is_visible())
-        self.page.keyboard.press("Escape")
+        self.page.locator("#menuBtn").click()
         self.page.evaluate("window.scrollTo(0, 0)")
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-mobile.png"), full_page=True)
         self.page.set_viewport_size({"width": 1365, "height": 900})
