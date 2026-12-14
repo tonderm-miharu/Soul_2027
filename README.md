@@ -120,3 +120,8 @@ Remaining gates:
 VoiceOver/screen-reader testing is out of scope by owner decision. Do not replace published `docs/` or overwrite legacy `trip.json` without explicit approval.
 
 The live implementation status and decision history are maintained in docs/ENGINE_IMPLEMENTATION_PLAN.md.
+
+
+## Release
+
+Master Trip Engine 1.0 was approved by the owner and released on 2026-12-14. See [release notes](RELEASE_NOTES.md) and the [project status](PROJECT_STATUS.md).
