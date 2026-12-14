@@ -395,7 +395,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
             if task.get("day_id") == day.get("id") or day.get("id") in task.get("day_ids", [])
         ]
         day_tasks_html = "".join(
-            f'<label class="day-task-item"><input class="day-task-checkbox" type="checkbox" data-task-id="{_e(task.get("id"))}" data-default-done="{str(task.get("status", "open") == "done").lower()}">'
+            f'<label class="day-task-item"><input class="day-task-checkbox" type="checkbox" data-task-id="{_e(task.get("id"))}" data-default-done="{str(task.get("status", "open") == "done").lower()}"{" disabled" if task.get("status") == "cancelled" else ""}>'
             f'<span class="task-text">{_e(task.get("text", ""))}</span></label>'
             for task in day_tasks
         )
@@ -470,6 +470,16 @@ def render_dashboard(context: dict[str, Any]) -> str:
             f'<div class="calendar-grid">{weekdays}{"".join(cells)}</div></section>'
         )
     calendar_items = "".join(calendar_parts)
+    task_status_counts = {status: sum(1 for task in tasks if task.get("status", "open") == status) for status in ("open", "in_progress", "done", "cancelled")}
+    task_summary = (
+        '<div class="task-overview-summary" role="status" aria-label="Task progress" aria-live="polite" aria-atomic="true">'
+        + "".join(
+            f'<div><strong data-task-count="{status}">{task_status_counts[status]}</strong><span>{label}</span></div>'
+            for status, label in (("open", "Open"), ("in_progress", "In progress"), ("done", "Done"), ("cancelled", "Cancelled"))
+        )
+        + "</div>"
+        if tasks else ""
+    )
     priority_order = {"urgent": 0, "high": 1, "medium": 2, "low": 3}
     dated_tasks = sorted(
         [task for task in tasks if task.get("due_date")],
@@ -491,14 +501,15 @@ def render_dashboard(context: dict[str, Any]) -> str:
             description = f'<small>{_e(task.get("description"))}</small>' if task.get("description") else ""
             task_url = _safe_http_url(task.get("url"))
             link = f'<a href="{_e(task_url)}" target="_blank" rel="noopener noreferrer">Open reference ↗</a>' if task_url else ""
+            disabled = " disabled" if status == "cancelled" else ""
             rows.append(
                 f'<label class="task task-{_e(priority)}" data-canonical-status="{_e(status)}">'
-                f'<input type="checkbox" data-task-id="{_e(task.get("id"))}" data-default-done="{str(status == "done").lower()}">'
+                f'<input type="checkbox" data-task-id="{_e(task.get("id"))}" data-default-done="{str(status == "done").lower()}"{disabled}>'
                 f'<span class="task-content"><strong>{_e(task.get("text", ""))}</strong>'
                 f'<small class="task-meta">{_e(metadata or status.replace("_", " ").title())}</small>{description}{link}</span></label>'
             )
         return f'<section class="task-group"><h3>{_e(heading)}</h3>{"".join(rows)}</section>'
-    task_items = render_task_group(dated_tasks, "By date") + render_task_group(undated_tasks, "No fixed date")
+    task_items = task_summary + render_task_group(dated_tasks, "By date") + render_task_group(undated_tasks, "No fixed date")
     tag_buttons = '<button class="filter-btn active" data-tag="all" data-filter="all"><span class="filter-text">All</span></button>' + "".join(
         f'<button class="filter-btn" data-tag="{_e(tag.get("id"))}" data-filter="{_e(tag.get("id"))}" title="{_e(tag.get("label", tag.get("id")))}">'
         f'{_tag_icon_svg(tag.get("icon", ""), str(tag.get("id", "")))}<span class="filter-text">{_e(tag.get("label", tag.get("id")))}</span></button>'
@@ -618,7 +629,6 @@ def render_dashboard(context: dict[str, Any]) -> str:
         else:
             link_rows.append(f'<article class="data-row">{content}<small>Link unavailable: only HTTP(S) links are supported.</small></article>')
     link_items = "".join(link_rows)
-    task_status_counts = {status: sum(1 for task in tasks if task.get("status", "open") == status) for status in ("open", "in_progress", "done", "cancelled")}
     unique_locations = {((day.get("location") or {}).get("id") or (day.get("location") or {}).get("name")) for day in days if (day.get("location") or {}).get("id") or (day.get("location") or {}).get("name")}
     phase_summaries = []
     for phase in phases:
@@ -756,8 +766,8 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 .calendar-cell.selected{{border-color:var(--accent);background:#26313e;outline:2px solid var(--accent);outline-offset:1px}}
 .calendar-cell.selected strong{{color:#fff}}
 .calendar-cell.today.selected{{outline:2px solid #fff;box-shadow:0 0 0 3px var(--accent)}}.calendar-empty{{min-height:32px}}.calendar-cell{{position:relative;min-width:0;min-height:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 1px;background:var(--hover);border:1px solid var(--border);border-radius:5px;color:var(--text);text-decoration:none;overflow:hidden}}
-.calendar-cell::after{{content:"";position:absolute;left:5px;right:5px;bottom:2px;height:2px;border-radius:3px;background:var(--day-phase-color,var(--border));opacity:.95}}.calendar-cell strong{{font-size:11px;color:var(--accent)}}.calendar-cell.calendar-outside{{color:var(--muted);background:transparent;border-color:transparent;cursor:default}}.calendar-cell.calendar-outside strong{{color:var(--muted);font-weight:400}}.calendar-cell.calendar-outside::after{{display:none}}.calendar-cell.weekend{{background:#20242b}}.calendar-cell.calendar-outside.weekend{{background:transparent}}.calendar-cell.today{{outline:2px solid #fff;outline-offset:1px}}.calendar-cell:focus-visible{{outline:2px solid var(--accent);outline-offset:1px}}.calendar-cell:hover{{border-color:var(--accent);background:#242a33}}.calendar-cell.calendar-outside:hover{{border-color:transparent;background:transparent}}@media(max-width:520px){{.calendar-grid{{gap:3px}}.calendar-cell,.calendar-empty{{min-height:36px}}.calendar-cell strong{{font-size:12px}}}}.weather-icon{{width:20px;height:20px;fill:none;stroke:var(--wi-color,#fbbf24);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}}.wi-sun{{--wi-color:#f59e0b}}.wi-partly{{--wi-color:#d8c08a}}.wi-cloudy,.wi-fog{{--wi-color:var(--muted)}}.wi-rain{{--wi-color:#60a5fa}}.wi-snow{{--wi-color:#93c5fd}}.wi-storm{{--wi-color:#a78bfa}}.wi-flight{{--wi-color:var(--dim)}}.weather-inline{{display:inline-flex;align-items:center;gap:5px;margin-left:7px;vertical-align:middle;color:var(--dim);font-size:11px;font-weight:600;white-space:nowrap}}.weather-inline-temp{{color:var(--text)}}.weather-detail{{display:flex;align-items:center;gap:14px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;margin-bottom:14px;grid-column:1/-1}}.weather-detail-icon .weather-icon{{width:42px;height:42px}}.weather-detail-info{{display:grid;gap:3px}}.weather-detail-temp{{font-size:18px;font-weight:700}}.weather-detail-desc{{font-size:11px;color:var(--muted)}}.weather-badge{{font-size:9px;padding:3px 6px;border-radius:4px;background:var(--hover);color:var(--muted);font-weight:500;vertical-align:middle}}.weather-live{{background:#064e3b;color:#6ee7b7}}.weather-avg{{background:#303030;color:#bbb}}.weather-toolbar{{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}}.weather-toolbar button{{background:var(--hover);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:7px 11px}}.weather-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:12px}}.weather-card{{display:grid;gap:4px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.weather-card strong{{color:var(--text)}}.weather-card small,.weather-status{{color:var(--muted);font-size:11px}}.weather-temp{{font-size:19px;color:var(--accent);font-weight:700}}.weather-live{{color:#34d399}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;align-items:flex-start;padding:10px 0;color:var(--dim);border-bottom:1px solid var(--border)}}.task input{{accent-color:var(--accent);margin-top:4px}}.task-content{{display:grid;gap:3px;min-width:0}}.task-content strong{{font-size:13px;color:var(--text)}}.task-content small,.task-content a{{font-size:11px;color:var(--muted)}}.task-content a{{width:max-content;color:var(--accent)}}.task-urgent .task-meta,.task-high .task-meta{{color:#fbbf24}}.task-group h3,.overview-section h3{{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.task-group+.task-group{{margin-top:18px}}.overview-section{{margin-top:18px}}.overview-status{{display:flex;gap:8px;flex-wrap:wrap}}.overview-status span{{padding:6px 9px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--dim);font-size:12px}}.overview-stays{{display:grid;gap:8px}}.overview-stay{{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.overview-stay-main{{display:grid;gap:3px;min-width:0}}.overview-stay strong{{font-size:13px;color:var(--text);overflow-wrap:anywhere}}.overview-stay small{{font-size:11px;color:var(--muted)}}.overview-stay-status{{font-size:10px;font-weight:700;color:var(--accent);text-align:right}}.overview-stay-price{{grid-column:1/-1;color:var(--dim);font-size:11px}}.overview-phases{{padding-left:20px;color:var(--dim)}}.overview-phases li{{padding:5px 0}}.overview-phases li span{{float:right;color:var(--muted);font-size:12px}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
-[hidden]{{display:none!important}}@media(max-width:650px){{.header-inner{{padding:13px 16px}}main{{padding:0 14px}}.day-tags,.day-hotel{{display:none}}.day-number{{min-width:42px;min-height:42px}}.day-n{{font-size:19px}}.day-details{{padding:16px;grid-template-columns:1fr}}.timeline-item{{grid-template-columns:72px minmax(0,1fr)}}.trip-dates{{display:none}}}}
+.calendar-cell::after{{content:"";position:absolute;left:5px;right:5px;bottom:2px;height:2px;border-radius:3px;background:var(--day-phase-color,var(--border));opacity:.95}}.calendar-cell strong{{font-size:11px;color:var(--accent)}}.calendar-cell.calendar-outside{{color:var(--muted);background:transparent;border-color:transparent;cursor:default}}.calendar-cell.calendar-outside strong{{color:var(--muted);font-weight:400}}.calendar-cell.calendar-outside::after{{display:none}}.calendar-cell.weekend{{background:#20242b}}.calendar-cell.calendar-outside.weekend{{background:transparent}}.calendar-cell.today{{outline:2px solid #fff;outline-offset:1px}}.calendar-cell:focus-visible{{outline:2px solid var(--accent);outline-offset:1px}}.calendar-cell:hover{{border-color:var(--accent);background:#242a33}}.calendar-cell.calendar-outside:hover{{border-color:transparent;background:transparent}}@media(max-width:520px){{.calendar-grid{{gap:3px}}.calendar-cell,.calendar-empty{{min-height:36px}}.calendar-cell strong{{font-size:12px}}}}.weather-icon{{width:20px;height:20px;fill:none;stroke:var(--wi-color,#fbbf24);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}}.wi-sun{{--wi-color:#f59e0b}}.wi-partly{{--wi-color:#d8c08a}}.wi-cloudy,.wi-fog{{--wi-color:var(--muted)}}.wi-rain{{--wi-color:#60a5fa}}.wi-snow{{--wi-color:#93c5fd}}.wi-storm{{--wi-color:#a78bfa}}.wi-flight{{--wi-color:var(--dim)}}.weather-inline{{display:inline-flex;align-items:center;gap:5px;margin-left:7px;vertical-align:middle;color:var(--dim);font-size:11px;font-weight:600;white-space:nowrap}}.weather-inline-temp{{color:var(--text)}}.weather-detail{{display:flex;align-items:center;gap:14px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px;margin-bottom:14px;grid-column:1/-1}}.weather-detail-icon .weather-icon{{width:42px;height:42px}}.weather-detail-info{{display:grid;gap:3px}}.weather-detail-temp{{font-size:18px;font-weight:700}}.weather-detail-desc{{font-size:11px;color:var(--muted)}}.weather-badge{{font-size:9px;padding:3px 6px;border-radius:4px;background:var(--hover);color:var(--muted);font-weight:500;vertical-align:middle}}.weather-live{{background:#064e3b;color:#6ee7b7}}.weather-avg{{background:#303030;color:#bbb}}.weather-toolbar{{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}}.weather-toolbar button{{background:var(--hover);color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:7px 11px}}.weather-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:12px}}.weather-card{{display:grid;gap:4px;padding:12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.weather-card strong{{color:var(--text)}}.weather-card small,.weather-status{{color:var(--muted);font-size:11px}}.weather-temp{{font-size:19px;color:var(--accent);font-weight:700}}.weather-live{{color:#34d399}}.overview-stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}}.overview-stats div{{background:var(--hover);padding:14px;border-radius:8px}}.overview-stats strong,.overview-stats span{{display:block}}.overview-stats strong{{font-size:24px;color:var(--accent)}}.overview-stats span{{font-size:11px;color:var(--muted)}}.panel{{margin-top:30px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}}.panel h2{{margin-top:0}}.task{{display:flex;gap:10px;align-items:flex-start;padding:10px 0;color:var(--dim);border-bottom:1px solid var(--border)}}.task input{{accent-color:var(--accent);margin-top:4px}}.task-content{{display:grid;gap:3px;min-width:0}}.task-content strong{{font-size:13px;color:var(--text)}}.task-content small,.task-content a{{font-size:11px;color:var(--muted)}}.task-content a{{width:max-content;color:var(--accent)}}.task-urgent .task-meta,.task-high .task-meta{{color:#fbbf24}}.task-group h3,.overview-section h3{{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}}.task-group+.task-group{{margin-top:18px}}.task-overview-summary{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 16px}}.task-overview-summary div{{display:grid;gap:4px;padding:10px 12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.task-overview-summary strong{{font-size:20px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}}.task-overview-summary span{{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}}.task input:disabled{{opacity:.45;cursor:not-allowed}}.overview-section{{margin-top:18px}}.overview-status{{display:flex;gap:8px;flex-wrap:wrap}}.overview-status span{{padding:6px 9px;background:var(--hover);border:1px solid var(--border);border-radius:7px;color:var(--dim);font-size:12px}}.overview-stays{{display:grid;gap:8px}}.overview-stay{{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;background:var(--hover);border:1px solid var(--border);border-radius:8px}}.overview-stay-main{{display:grid;gap:3px;min-width:0}}.overview-stay strong{{font-size:13px;color:var(--text);overflow-wrap:anywhere}}.overview-stay small{{font-size:11px;color:var(--muted)}}.overview-stay-status{{font-size:10px;font-weight:700;color:var(--accent);text-align:right}}.overview-stay-price{{grid-column:1/-1;color:var(--dim);font-size:11px}}.overview-phases{{padding-left:20px;color:var(--dim)}}.overview-phases li{{padding:5px 0}}.overview-phases li span{{float:right;color:var(--muted);font-size:12px}}footer{{max-width:1100px;margin:35px auto;padding:0 22px 30px;color:var(--muted);font-size:12px}}
+[hidden]{{display:none!important}}@media(max-width:650px){{.task-overview-summary{{grid-template-columns:repeat(2,minmax(0,1fr))}}.header-inner{{padding:13px 16px}}main{{padding:0 14px}}.day-tags,.day-hotel{{display:none}}.day-number{{min-width:42px;min-height:42px}}.day-n{{font-size:19px}}.day-details{{padding:16px;grid-template-columns:1fr}}.timeline-item{{grid-template-columns:72px minmax(0,1fr)}}.trip-dates{{display:none}}}}
 @media print{{header{{position:static}}.quick-nav,.filters,.panel,header input[type=search],dialog{{display:none!important}}.day-details{{display:grid!important}}.day-toggle{{padding:9px;color:#111}}body{{background:white;color:#111}}.day-card{{break-inside:avoid;border-color:#ccc;background:white;color:#111}}.day-heading small,.day-meta{{color:#555}}}}
 </style><style>{reference_css}</style>
 <style>
@@ -1028,6 +1038,22 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 (()=>{{
 const cfg=JSON.parse(document.getElementById('trip-data').textContent);
 const key='trip:'+cfg.trip_id+':tasks';
+const taskDialog=document.getElementById('tasks-dialog');
+const updateTaskOverview=()=>{{
+ if(!taskDialog)return;
+ const counts={{open:0,in_progress:0,done:0,cancelled:0}};
+ for(const input of taskDialog.querySelectorAll('[data-task-id]')){{
+  const original=input.closest('.task')?.dataset.canonicalStatus||'open';
+  if(original==='cancelled')counts.cancelled++;
+  else if(input.checked)counts.done++;
+  else if(original==='in_progress')counts.in_progress++;
+  else counts.open++;
+ }}
+ for(const target of taskDialog.querySelectorAll('[data-task-count]')){{
+  const status=target.dataset.taskCount;
+  if(Object.prototype.hasOwnProperty.call(counts,status))target.textContent=String(counts[status]);
+ }}
+}};
 const cards=[...document.querySelectorAll('.day-card')];
 const searchInputs=[document.getElementById('search'),document.getElementById('searchHeader')].filter(Boolean);
 const menuBtn=document.getElementById('menuBtn');
@@ -1258,8 +1284,10 @@ taskInputs.forEach(input=>{{
    saved[id]=input.checked;
    taskInputs.filter(other=>other.dataset.taskId===id).forEach(other=>{{other.checked=input.checked;}});
    try{{localStorage.setItem(key,JSON.stringify(saved));}}catch(e){{}}
+   updateTaskOverview();
  }});
 }});
+updateTaskOverview();
 }})();
 </script></body></html>"""
 
