@@ -1145,6 +1145,17 @@ if(weatherCfg.enabled){{
    const region=day.region_id||'';
    return defaults.find(item=>item.region_id===region&&item.month===month)||null;
  }};
+ const unavailableWeatherReason=day=>{{
+   if(!day.coordinates)return 'Location coordinates are not configured.';
+   const target=new Date((day.date||'')+'T00:00:00');
+   if(Number.isNaN(target.getTime()))return 'A valid date is required for a forecast.';
+   const today=new Date();today.setHours(0,0,0,0);
+   const daysAhead=Math.floor((target-today)/86400000);
+   const horizon=Math.min(16,Math.max(1,Number(weatherCfg.forecast_days)||16));
+   if(daysAhead<0)return 'The forecast window for this date has passed.';
+   if(daysAhead>=horizon)return 'Forecast not yet available for this date.';
+   return 'Forecast unavailable; no saved or seasonal data.';
+ }};
  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[ch]));
  let weatherCache={{}};
  try{{const raw=localStorage.getItem(cacheKey);weatherCache=raw?JSON.parse(raw):{{}};if(!weatherCache||typeof weatherCache!=='object'||Array.isArray(weatherCache))weatherCache={{}};}}catch(e){{weatherCache={{}};}}
@@ -1162,7 +1173,7 @@ if(weatherCfg.enabled){{
  const renderWeather=()=>{{
    weatherGrid.innerHTML=weatherDays.map(day=>{{
      const live=weatherCache[day.id];const fallback=fallbackFor(day);const data=fresh(live)?live:fallback;
-     if(!data)return '<article class="weather-card"><strong>'+esc(day.date)+' · '+esc(day.title)+'</strong><small>'+esc(day.location)+'</small><span class="weather-status">No weather data configured</span></article>';
+     if(!data)return '<article class="weather-card"><strong>'+esc(day.date)+' · '+esc(day.title)+'</strong><small>'+esc(day.location)+'</small><span class="weather-status">'+esc(unavailableWeatherReason(day))+'</span></article>';
      const temp=live&&fresh(live)?(Math.round(live.min)+'–'+Math.round(live.max)+'°C'):(data.min_temp_c!==undefined&&data.max_temp_c!==undefined?Math.round(data.min_temp_c)+'–'+Math.round(data.max_temp_c)+'°C':'Seasonal');
      return '<article class="weather-card"><strong>'+esc(day.date)+' · '+esc(day.title)+'</strong><small>'+esc(day.location)+'</small><span class="weather-temp">'+esc(temp)+'</span><span>'+esc(live&&fresh(live)?live.description:(data.description||'Seasonal outlook'))+'</span><small class="'+(live&&fresh(live)?'weather-live':'')+'">'+(live&&fresh(live)?'Live forecast':'Seasonal reference')+'</small></article>';
    }}).join('');
