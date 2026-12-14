@@ -86,6 +86,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         future_weather_data["trip"]["end_date"] = (future_start + timedelta(days=1)).isoformat()
         for index, future_day in enumerate(future_weather_data["days"]):
             future_day["date"] = (future_start + timedelta(days=index)).isoformat()
+        future_weather_data["weather"]["forecast_days"] = 10
         future_weather_data["weather"]["fallback"] = {"strategy": "none", "defaults": []}
         future_weather_path = Path(cls.temp.name) / "future-weather-trip.json"
         future_weather_path.write_text(json.dumps(future_weather_data, ensure_ascii=False), encoding="utf-8")
@@ -1120,7 +1121,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         card = self.page.locator("#weather-grid .weather-card").first
         self.assertIn("Forecast not yet available for this date.", card.inner_text())
         self.assertNotIn("No weather data configured", card.inner_text())
-        self.assertIn("No days with coordinates fall within the 16-day forecast window.", self.page.locator("#weather-status").inner_text())
+        self.assertIn("No days with coordinates fall within the 10-day forecast window.", self.page.locator("#weather-status").inner_text())
 
 
     def test_live_weather_refresh_updates_inline_detail_and_dialog(self):
