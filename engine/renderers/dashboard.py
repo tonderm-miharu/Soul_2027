@@ -906,7 +906,7 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   </div>
   <div class="header-nav">
     <div class="nav-buttons">
-      <div class="filter-row"><div class="filter-buttons">
+      <div class="filter-row" id="filterRow"><div class="filter-buttons">
         {tag_buttons}
         <button class="filter-btn action-btn" type="button" data-open-dialog="tasks-dialog"><span class="filter-text">Tasks</span></button>
         <button class="filter-btn action-btn" type="button" data-open-dialog="hotels-dialog"><span class="filter-text">Hotels</span></button>
@@ -927,9 +927,9 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
         <div class="search-wrapper"><input type="search" class="nav-search" id="search" placeholder="Search…" aria-label="Search itinerary"><button type="button" class="search-clear" aria-label="Clear search">&times;</button></div>
       </div>
       <div class="menu-container">
-        <button class="nav-btn" id="menuBtn" type="button" aria-expanded="false" aria-label="More actions"><span class="nav-btn-icon">☰</span></button>
+        <button class="nav-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuDropdown" aria-label="More actions"><span class="nav-btn-icon">☰</span></button>
         <div class="menu-dropdown" id="menuDropdown">
-          <button class="menu-item" type="button" data-mobile-filter-toggle aria-expanded="false"><span>Filters</span></button>
+          <button class="menu-item" type="button" data-mobile-filter-toggle aria-expanded="false" aria-controls="filterRow"><span>Filters</span></button>
           <button class="menu-item" type="button" data-open-dialog="news-dialog"><span>News</span></button>
           <button class="menu-item" type="button" data-open-dialog="contacts-dialog"><span>Contacts</span></button>
           <button class="menu-item" type="button" data-open-dialog="transport-dialog"><span>Transport</span></button>
@@ -989,8 +989,8 @@ document.getElementById('menu-print')?.addEventListener('click',()=>{{menuDropdo
 menuBtn?.addEventListener('click',()=>{{const open=!menuDropdown?.classList.contains('open');menuDropdown?.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',String(open));}});
 const mobileFilterItem=document.querySelector('[data-mobile-filter-toggle]');
 const mobileFilterRow=document.querySelector('.filter-row');
-const closeMobileFilter=()=>{{mobileFilterRow?.classList.remove('mobile-open');mobileFilterItem?.setAttribute('aria-expanded','false');}};
-mobileFilterItem?.addEventListener('click',()=>{{const open=!mobileFilterRow?.classList.contains('mobile-open');mobileFilterRow?.classList.toggle('mobile-open',open);mobileFilterItem.setAttribute('aria-expanded',String(open));menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');}});
+const closeMobileFilter=()=>{{mobileFilterRow?.classList.remove('mobile-open');mobileFilterItem?.setAttribute('aria-expanded','false');if(window.matchMedia('(max-width: 600px)').matches)menuBtn?.focus();}};
+mobileFilterItem?.addEventListener('click',()=>{{const open=!mobileFilterRow?.classList.contains('mobile-open');mobileFilterRow?.classList.toggle('mobile-open',open);mobileFilterItem.setAttribute('aria-expanded',String(open));menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');if(open)requestAnimationFrame(()=>document.querySelector('.filter-btn[data-tag="all"]')?.focus());else menuBtn?.focus();}});
 document.addEventListener('click',event=>{{if(mobileFilterRow?.classList.contains('mobile-open')&&!mobileFilterRow.contains(event.target)&&!mobileFilterItem?.contains(event.target))closeMobileFilter();}});
 document.addEventListener('click',event=>{{if(menuDropdown&&!menuDropdown.contains(event.target)&&event.target!==menuBtn&&!menuBtn?.contains(event.target)){{menuDropdown.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');}}}});
 const newsCfg=cfg.news||{{}};

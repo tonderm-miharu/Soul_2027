@@ -365,6 +365,34 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertGreaterEqual(audit["landmarks"]["navigation"], 1)
         self.assertTrue(audit["landmarks"]["itinerary"])
 
+    def test_mobile_menu_and_filter_keyboard_focus_path(self):
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
+        menu = self.page.locator("#menuBtn")
+        menu.focus()
+        self.page.keyboard.press("Enter")
+        self.assertEqual(menu.get_attribute("aria-expanded"), "true")
+        filters = self.page.locator("[data-mobile-filter-toggle]")
+        filters.focus()
+        self.page.keyboard.press("Enter")
+        self.assertEqual(filters.get_attribute("aria-expanded"), "true")
+        self.assertEqual(menu.get_attribute("aria-expanded"), "false")
+        self.assertTrue(self.page.locator("#filterRow").evaluate("(el) => el.classList.contains('mobile-open')"))
+        self.page.wait_for_function("document.activeElement === document.querySelector('.filter-btn[data-tag=all]')")
+        self.page.keyboard.press("Enter")
+        self.assertFalse(self.page.locator("#filterRow").evaluate("(el) => el.classList.contains('mobile-open')"))
+        self.assertEqual(filters.get_attribute("aria-expanded"), "false")
+        self.page.wait_for_function("document.activeElement === document.getElementById('menuBtn')")
+        self.assertTrue(menu.evaluate("(el) => document.activeElement === el"))
+
+        search = self.page.locator("#searchHeader")
+        search.fill("text that cannot match")
+        self.assertTrue(self.page.locator("#day-day-01").evaluate("(el) => el.hidden"))
+        search.locator("xpath=..").locator(".search-clear").click()
+        self.assertEqual(search.input_value(), "")
+        self.assertFalse(self.page.locator("#day-day-01").evaluate("(el) => el.hidden"))
+        self.assertTrue(search.locator("xpath=..").locator(".search-clear").get_attribute("aria-label"))
+
     def test_print_mode_restores_day_state(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         card = self.page.locator(".day-card").first
