@@ -103,6 +103,14 @@ class BrowserIntegrationTests(unittest.TestCase):
         visual_path.write_text(json.dumps(visual_data, ensure_ascii=False), encoding="utf-8")
         cls.visual_output = cls.output / "day-card-visual"
         build(visual_path, cls.visual_output)
+        long_text_data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        long_text_data["locations"][0]["name"] = "Historic Riverside District and Central Station"
+        long_text_data["days"][0]["title"] = "Explore the old town, riverside quarter and surrounding neighborhoods"
+        long_text_data["days"][0]["subtitle"] = "with a late transfer and several flexible stops"
+        long_text_path = Path(cls.temp.name) / "day-card-long-text-trip.json"
+        long_text_path.write_text(json.dumps(long_text_data, ensure_ascii=False), encoding="utf-8")
+        cls.long_text_output = cls.output / "day-card-long-text"
+        build(long_text_path, cls.long_text_output)
         reference_dir = ROOT / "engine" / "tests" / "reference" / "japan2026"
         shutil.copyfile(reference_dir / "itinerar.html", cls.output / "japan-reference.html")
         shutil.copyfile(reference_dir / "japan-travel-guide.html", cls.output / "japan-guide-reference.html")
@@ -191,6 +199,51 @@ class BrowserIntegrationTests(unittest.TestCase):
                 "Weekend date boxes should retain a distinct muted treatment",
             )
             self.page.screenshot(path=str(self.artifacts / f"day-card-hierarchy-{label}.png"), full_page=True)
+
+    def test_day_card_long_location_and_title_do_not_overflow(self):
+        for width, height, label in (
+            (1365, 900, "desktop"),
+            (768, 1024, "tablet"),
+            (390, 844, "mobile"),
+            (360, 800, "narrow-mobile"),
+        ):
+            self.page.set_viewport_size({"width": width, "height": height})
+            self.page.goto(self.base_url + "/day-card-long-text/itinerary.html", wait_until="networkidle")
+            card = self.page.locator("#day-day-01")
+            header = card.locator(".day-head")
+            info = card.locator(".day-info")
+            title = info.locator("h3")
+            subtitle = info.locator("p")
+            self.assertIn("Historic Riverside District", title.inner_text())
+            self.assertIn("surrounding neighborhoods", subtitle.inner_text())
+            self.assertIn("flexible stops", subtitle.inner_text())
+            geometry = header.evaluate("""el => {
+              const rect = selector => {
+                const node = el.querySelector(selector);
+                if (!node || getComputedStyle(node).display === "none") return null;
+                const box = node.getBoundingClientRect();
+                return {left: box.left, right: box.right, top: box.top, bottom: box.bottom};
+              };
+              return {
+                date: rect(".day-num-box"),
+                info: rect(".day-info"),
+                hotel: rect(".day-hotel"),
+                expand: rect(".expand-btn"),
+                title: el.querySelector(".day-info h3").getBoundingClientRect(),
+                subtitle: el.querySelector(".day-info p").getBoundingClientRect(),
+                pageWidth: document.documentElement.scrollWidth,
+                viewportWidth: window.innerWidth,
+                infoScrollWidth: el.querySelector(".day-info").scrollWidth,
+                infoClientWidth: el.querySelector(".day-info").clientWidth
+              };
+            }""")
+            self.assertLessEqual(geometry["pageWidth"], geometry["viewportWidth"], f"Page must not overflow at {width}px")
+            self.assertLessEqual(geometry["infoScrollWidth"], geometry["infoClientWidth"] + 1, f"Day text must wrap inside its column at {width}px")
+            right_neighbor = geometry["hotel"] or geometry["expand"]
+            self.assertLessEqual(geometry["info"]["right"], right_neighbor["left"] + 1, f"Day text must not overlap right-hand controls at {width}px")
+            self.assertLessEqual(geometry["title"]["right"], geometry["info"]["right"] + 1)
+            self.assertLessEqual(geometry["subtitle"]["right"], geometry["info"]["right"] + 1)
+            self.page.screenshot(path=str(self.artifacts / f"day-card-long-text-{label}.png"), full_page=True)
 
     def test_calendar_navigation_search_filter_and_task_state(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
