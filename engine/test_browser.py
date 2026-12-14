@@ -317,6 +317,54 @@ class BrowserIntegrationTests(unittest.TestCase):
             self.page.keyboard.press("Escape")
             self.assertFalse(self.page.locator(f"#{view}-dialog").evaluate("(el) => el.open"))
 
+    def test_interactive_controls_have_accessible_names_and_status_landmarks(self):
+        self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
+        audit = self.page.evaluate("""() => {
+          const visible = el => !!el.getClientRects().length &&
+            getComputedStyle(el).visibility !== "hidden" &&
+            !el.closest("[hidden]");
+          const text = value => (value || "").replace(/\\s+/g, " ").trim();
+          const name = el => {
+            const labelledby = el.getAttribute("aria-labelledby");
+            if (labelledby) {
+              const value = labelledby.split(/\\s+/).map(id => text(document.getElementById(id)?.innerText)).filter(Boolean).join(" ");
+              if (value) return value;
+            }
+            const aria = text(el.getAttribute("aria-label"));
+            if (aria) return aria;
+            if (el.labels?.length) {
+              const value = [...el.labels].map(label => text(label.innerText)).filter(Boolean).join(" ");
+              if (value) return value;
+            }
+            return text(el.innerText || el.value);
+          };
+          const controls = [...document.querySelectorAll("button, input, select, textarea, [role=button]")].filter(visible);
+          return {
+            unnamed: controls.filter(el => !name(el)).map(el => ({
+              tag: el.tagName, type: el.getAttribute("type"), id: el.id,
+              className: String(el.className || ""), role: el.getAttribute("role")
+            })),
+            dialogs: [...document.querySelectorAll("dialog")].map(el => {
+              const id = el.getAttribute("aria-labelledby");
+              return {id: el.id, labelledby: id, resolves: !!id && !!document.getElementById(id) && !!text(document.getElementById(id).innerText)};
+            }),
+            status: [...document.querySelectorAll('[role="status"], [aria-live]')].map(el => ({
+              role: el.getAttribute("role"), live: el.getAttribute("aria-live"), id: el.id
+            })),
+            landmarks: {
+              main: document.querySelectorAll("main").length,
+              navigation: document.querySelectorAll("nav[aria-label]").length,
+              itinerary: !!document.querySelector("#days[aria-label]")
+            }
+          };
+        }""")
+        self.assertEqual(audit["unnamed"], [], f"Visible interactive controls need accessible names: {audit['unnamed']}")
+        self.assertTrue(all(dialog["resolves"] for dialog in audit["dialogs"]), audit["dialogs"])
+        self.assertTrue(any(item["role"] == "status" and item["live"] == "polite" and item["id"] == "weather-status" for item in audit["status"]))
+        self.assertEqual(audit["landmarks"]["main"], 1)
+        self.assertGreaterEqual(audit["landmarks"]["navigation"], 1)
+        self.assertTrue(audit["landmarks"]["itinerary"])
+
     def test_print_mode_restores_day_state(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         card = self.page.locator(".day-card").first
