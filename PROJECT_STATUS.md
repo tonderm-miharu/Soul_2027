@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest verified application/test commit:** `f873788fa47da9cca9a4c5b148d48b3e7b130ab5`; full validation [#49172341656](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172341656) passed all jobs, including Chromium, PDF and staging checks. Pages deployment [#49172340057](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172340057) succeeded. The current documentation checkpoint was refreshed after this code/test commit. Always verify current `main` HEAD and latest Actions when resuming.  
+**Latest verified application/test commit:** `661af5c8e313b1c07f46f95ac9b1b7c4ca23dcc4`; full validation [#49258139865](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49258139865) passed all jobs, including Chromium, PDF and staging checks. Pages deployment [#49258138092](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49258138092) succeeded. Handoff, implementation plan and parity audit were refreshed in documentation commit `28507794cd6f28ab8011d9b5be3d54d91d92e02c`. Always verify current `main` HEAD and latest Actions when resuming.  
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
