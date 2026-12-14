@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest application/test change:** `918b6057085c117ce3ab97adc13575b9cbbabbb1` — added keyboard activation regression for progress-strip and calendar day navigation. Full validation [#49302908461](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302908461) and Pages [#49302906776](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302906776) both succeeded. The preceding rendered-component contrast regression passed in [#49302313561](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302313561); reading-order validation [#49301449169](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301449169) also succeeded. Always verify current `main` HEAD and latest Actions when resuming.
+**Latest application/test change:** `faf2b38f8e0708541f095b9319b3e586393159f7` — corrected the focus-indicator regression to traverse the real keyboard Tab order; the preceding renderer change `b2abeba` adds an explicit 2px accent focus ring to calendar day links. Full validation [#49305190285](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305190285) passed all 26 Chromium integration tests and Pages [#49305187633](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305187633) succeeded. Always verify current `main` HEAD and latest Actions when resuming.
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
@@ -23,15 +23,16 @@ Suggested prompt for a new conversation:
 
 ## Authoritative current checkpoint — 2026-12-14
 
-### Accessibility and keyboard navigation — verified
+### Accessibility, keyboard focus and A4 guide — verified
 
-- Latest application/test commit: `918b6057085c117ce3ab97adc13575b9cbbabbb1`. The added Chromium regression covers keyboard operation of the top progress strip and calendar day links.
-- Full Master Schema validation [#49302908461](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302908461) passed, including schema/semantic validation, migration preservation, renderer tests, all 25 Chromium integration tests, A4 PDF generation and staging smoke test.
-- Pages build/deployment [#49302906776](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302906776) succeeded for the same application/test commit.
-- Keyboard regression: Enter and Space activate progress-strip day buttons, select the matching day, and expand its card; Enter activates a calendar day link, closes the dialog, preserves selected-day state and restores focus to the calendar trigger. This complements the existing mobile menu/filter and day-card Enter/Space tests.
-- Component contrast regression [#49302313561](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302313561) passed 23 rendered text combinations at 4.5:1 and a tag SVG stroke at 3:1, including translucent backgrounds and text opacity. Core theme-token contrast [#49301069044](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301069044) and DOM reading order [#49301449169](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301449169) also passed.
-- **Evidence boundary:** these are automated Chromium checks on generated fixtures, not a complete WCAG audit or standards-complete accessible-name computation. Gradients, every hover/focus/disabled combination, screen-reader behavior and physical-device behavior remain open.
-- **Next:** inspect focus-indicator contrast and finish A4 typography/density comparison against the pinned Japan guide. Real screen-reader and iOS Safari/PWA/offline checks remain device gates. No release or publication approval is implied.
+- Latest application/test change: `faf2b38f8e0708541f095b9319b3e586393159f7`. The focus-indicator test now uses real Tab traversal rather than programmatic focus. The renderer change `b2abeba` gives calendar day links an explicit 2px solid accent focus ring.
+- Full Master Schema validation [#49305190285](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305190285) passed all 26 Chromium integration tests, schema/semantic validation, migration preservation, renderer tests, A4 PDF generation and staging smoke test. Pages [#49305187633](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305187633) succeeded.
+- Focus-indicator regression checks the actual keyboard `:focus-visible` state, a solid ring at least 2 CSS px wide and at least 3:1 contrast for progress-strip day buttons, day-card toggles, day-task checkboxes and calendar day links. The earlier failed run [#49304541318](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49304541318) exposed an invalid programmatic-focus test setup; the corrected real-tab test passed in #49305190285.
+- Component contrast [#49302313561](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302313561), DOM reading order [#49301449169](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301449169), and progress-strip/calendar Enter/Space keyboard activation [#49302908461](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302908461) remain green.
+- A4 visual review used artifact `16759784431`: current reference PDF 42 pages, two-day sample 4 pages and Seoul nine-day/four-region pilot 11 pages. All 11 Seoul pages were visually inspected; PDF text bounds across the sample and Seoul outputs stay within the A4 page box, with no blank pages or clipped content. No page-break or general typography change was warranted by this fixture.
+- **Known A4 typography gap:** local Inter, Playfair Display and JetBrains Mono are bundled; Noto Serif JP is not. Japanese/Korean CJK serif text uses available system fallback, so exact offline CJK typography parity remains open. This is documented in `engine/assets/fonts/README.md`.
+- **Evidence boundary:** Chromium checks cover representative rendered states, not all controls/states or complete WCAG conformance. Gradients, every hover/focus/disabled state, screen-reader behavior and physical-device behavior remain open.
+- **Next:** assess a suitably sized/licensed local CJK serif option and build a longer stress fixture for dense A4 content, long schedules and page-break behavior. Then complete real iOS Safari/PWA/offline and screen-reader testing. No release or publication approval is implied.
 
 
 
@@ -88,8 +89,8 @@ Suggested prompt for a new conversation:
 6. Revisit POI/map and timeline only if a consolidated screenshot review identifies a regression; responsive POI actions/metadata and timeline category marker geometry are tested and visually reviewed.
 
 ### P2 — secondary surfaces and guide
-7. Dialog backdrop dismissal, Escape close, Tab/Shift+Tab containment and visible-trigger focus restoration are tested across the desktop dialog set and mobile News dialog. Visible interactive control names, dialog title references, key landmarks and polite weather-status announcements now have Chromium regression coverage. Continue with contrast measurement, reading order, non-dialog keyboard paths and actual screen-reader/device testing.
-8. Continue A4 guide parity: dynamic TOC page numbers now resolve from the final PDF's internal destinations and are tested on sample/Seoul PDFs. Next compare typography, page composition, dense multi-region content, page breaks and print preview against the Japan reference.
+7. Dialog backdrop dismissal, Escape close, Tab/Shift+Tab containment and focus restoration are tested across the desktop dialog set and mobile News dialog. Component text contrast, DOM reading order, progress-strip/calendar keyboard activation and 2px/3:1 focus indicators for progress buttons, day toggles, task checkboxes and calendar links now have Chromium regression coverage. Broader screen-reader/device testing remains open.
+8. A4 sample and Seoul PDFs have been visually reviewed across all 11 Seoul pages; text bounds remain inside the A4 page box and no page-break change was warranted. Remaining: evaluate local CJK serif font size/licensing and stress-test longer, denser guide content against the pinned Japan reference.
 9. Complete broader accessibility review and verify the news/weather live integrations under actual device/network conditions.
 
 ### Release/device gates
