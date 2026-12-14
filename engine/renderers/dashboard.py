@@ -796,22 +796,26 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .tz-mobile .tz-time {{ font-size: 17px; line-height: 1.2; }}
   .tz-mobile .tz-block:not(:first-child) {{ display: none !important; }}
   .countdown {{ display: none !important; }}
-  .nav-buttons {{ grid-area: actions; display: flex !important; align-items: center; justify-content: flex-end; gap: 3px; width: 100%; min-width: 0; }}
+  .nav-buttons {{ grid-area: actions; display: flex !important; flex-wrap: nowrap !important; align-items: center; justify-content: flex-end; gap: 3px; width: 100%; min-width: 0; }}
   .filter-row {{ display: none !important; }}
   .filter-row.mobile-open {{ display: block !important; position: absolute; top: calc(100% - 1px); left: 14px; right: 14px; padding: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 12px 28px #000b; z-index: 20; }}
   .filter-row.mobile-open .filter-buttons {{ display: flex; flex-wrap: wrap; gap: 5px; }}
   .filter-row.mobile-open .filter-btn[data-tag] {{ display: flex !important; }}
   .filter-row.mobile-open .filter-btn .tag-icon {{ display: block; width: 22px; height: 22px; flex-shrink: 0; stroke: #9ca3af; stroke-width: 2; fill: none; }}
   .menu-item[data-mobile-filter-toggle] {{ display: block !important; }}
-  .nav-right {{ display: flex !important; align-items: center; width: auto; min-width: 0; margin: 0; gap: 0; }}
-  .view-row {{ display: flex !important; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; }}
-  .view-btn {{ display: none !important; padding: 5px 5px; font-size: 8px; white-space: nowrap; min-width: 0; }}
-  .view-btn[data-open-dialog="calendar-dialog"],
-  .view-btn[data-open-dialog="tasks-dialog"],
-  .view-btn[data-open-dialog="hotels-dialog"],
-  .view-btn[data-open-dialog="links-dialog"] {{ display: inline-flex !important; }}
+  .nav-right {{ display: flex !important; flex: 1 1 auto; align-items: center; width: auto; min-width: 0; margin: 0; gap: 0; }}
+  .view-row {{ display: flex !important; flex: 1 1 auto; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; }}
+  .view-btn {{ display: none !important; position: relative; width: 32px; height: 32px; min-width: 32px; padding: 4px; justify-content: center; white-space: nowrap; }}
+  .view-btn[data-open-dialog="calendar-dialog"] span,
+  .view-btn[data-open-dialog="tasks-dialog"] span,
+  .view-btn[data-open-dialog="hotels-dialog"] span,
+  .view-btn[data-open-dialog="links-dialog"] span {{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }}
+  .view-btn[data-open-dialog="calendar-dialog"]::before {{ content: "▦"; font-size: 17px; line-height: 1; }}
+  .view-btn[data-open-dialog="tasks-dialog"]::before {{ content: "☑"; font-size: 17px; line-height: 1; }}
+  .view-btn[data-open-dialog="hotels-dialog"]::before {{ content: "▥"; font-size: 17px; line-height: 1; }}
+  .view-btn[data-open-dialog="links-dialog"]::before {{ content: "↗"; font-size: 17px; line-height: 1; }}
   .search-wrapper {{ display: none !important; }}
-  .menu-container {{ display: flex; flex-shrink: 0; margin-left: 2px; }}
+  .menu-container {{ display: flex !important; flex: 0 0 36px !important; width: 36px !important; height: 36px; flex-shrink: 0; margin-left: 2px; }}
   .nav-btn {{ width: 36px; height: 36px; padding: 7px; }}
   .progress-strip {{ margin-bottom: 12px; }}
   main {{ margin-top: 12px; }}
