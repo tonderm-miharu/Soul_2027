@@ -782,3 +782,11 @@ Remaining parity/release work:
 - Regression test was expanded for title/subtitle and stay metadata. Initial CI #49257844549 failed because the test fixture did not associate its stay with a day; fixture correction commit `661af5c8e313b1c07f46f95ac9b1b7c4ca23dcc4` attaches `stay-01` to `day-01`.
 - Full CI #49258139865 passed all jobs, including renderer and Chromium tests; Pages workflow #49258138092 succeeded. Artifact 16736661887 was inspected at desktop, 768 px tablet and mobile sizes. This is browser screenshot evidence only, not device verification.
 - Next: consolidated visual parity audit across day cards and sidebar. Keep Japan reference fixtures immutable and Seoul publication unchanged without explicit approval.
+
+
+### Expanded accommodation metadata visual verification — 2026-12-14
+- Added a generated browser fixture with a day-linked stay and canonical provider, booking status, payment status, meal plan, cancellation deadline/policy and room notes. This fixture is isolated from the canonical master example and the Seoul pilot source.
+- Browser test commit `b4fe852f51cb5745c9b4e99813deb1a1dfa5bdf0`; CI #49258787812 passed. Artifact 16735904376 was inspected and revealed the booking-status label lacked the pill styling used by other badges.
+- Renderer commit `1b173bd7bc53e90b4be2fdc2e63bc4139ffddfad` adds a blue booking-status badge style; the browser test asserts its computed background color.
+- CI #49259228741 passed all validation, renderer and Chromium checks; Pages workflow #49259226759 succeeded. Artifact 16737212284 was visually inspected: provider, confirmed, on-site, breakfast and cancellation badges are consistently styled, with price, room notes and cancellation policy visible.
+- Remaining: compare expanded accommodation detail hierarchy with the reference at tablet/mobile sizes as part of the consolidated parity audit; do not infer missing canonical booking/payment states.

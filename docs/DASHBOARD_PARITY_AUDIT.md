@@ -28,7 +28,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 | Sidebar calendar | Real Monday-first month grid generated from actual trip dates | **Implemented functionally** | Compare visual density, selected/today state and sidebar behavior |
 | Sidebar news and news modal | Optional RSS feed, sanitized links, browser cache, sidebar and dialog | **Implemented with different source model** | Review visual parity, empty/error states and live provider reliability |
 | Day-card date/location/title/subtitle | Canonical date/location plus a combined title–subtitle line; phase-colored date box | **Implemented; automated-tested; visually-reviewed (desktop/tablet/mobile)** | Consolidated audit still needs to compare spacing, typography and information density against the reference |
-| Day-card accommodation and booking badges | Header shows canonical accommodation name, price and tag icons; expanded detail shows provider, known booking/payment status, meal plan, cancellation deadline/policy and room notes | **Partial; renderer unit-tested; header visually-reviewed** | Continue comparing expanded detail badge hierarchy and density; suppress unknown statuses and never infer missing values |
+| Day-card accommodation and booking badges | Header shows canonical accommodation name, price and tag icons; expanded detail shows provider, known booking/payment status, meal plan, cancellation deadline/policy and room notes | **Automated-tested; visually-reviewed (expanded desktop fixture)** | Continue comparing expanded detail hierarchy/density against the reference; suppress unknown statuses and never infer missing values |
 | Day-card tag icons | Canonical tag definitions and generated SVG/emoji icons | **Partial** | Match icon size, placement, color and reference icon vocabulary |
 | Inline weather and weather details | Seasonal fallback inline; optional Open-Meteo live forecast and weather dialog | **Partial** | Verify live values update inline details consistently; match reference detail fields and badges |
 | Day timeline | Canonical typed timeline with time, description and status | **Partial** | Match reference timeline type icons, visual density and labels |
@@ -216,3 +216,11 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - CI #49258139865 passed all jobs; Pages build/deployment #49258138092 succeeded.
 - Artifact 16736661887 was visually inspected at desktop 1365 px, tablet 768 px and mobile 390 px. The desktop/tablet header metadata alignment is visible; mobile intentionally hides the accommodation/tag column. Expanded badge content is unit-tested but was not separately screenshot-reviewed in this artifact.
 - Remaining: consolidated audit of all day-card/sidebar hierarchy and further visual comparison of expanded accommodation details. No real-device Safari claim; no canonical trip data or published Seoul output changed.
+
+
+### Expanded accommodation metadata — browser and visual verification (2026-12-14)
+- Added a dedicated generated test fixture (without changing the canonical master example or Seoul source data) that links `stay-01` to `day-01` and supplies provider, confirmed booking, pay-on-site, breakfast, cancellation deadline/policy and room notes.
+- Browser test commit `b4fe852f51cb5745c9b4e99813deb1a1dfa5bdf0`; CI #49258787812 passed. It expands the day card, checks the visible metadata and captures `stay-metadata-expanded.png`.
+- First screenshot artifact 16735904376 exposed an unstyled booking-status label. Renderer commit `1b173bd7bc53e90b4be2fdc2e63bc4139ffddfad` adds a consistent blue pill treatment and a computed-style regression assertion.
+- CI #49259228741 passed all jobs; Pages workflow #49259226759 succeeded. Artifact 16737212284 visually reviewed: provider, confirmed, on-site, breakfast and cancellation badges read as a coherent group; price, room note and cancellation policy are visible.
+- This is desktop browser screenshot evidence for the expanded accommodation block. Tablet/mobile expanded-state review and real-device Safari verification remain open. No canonical trip data or published Seoul output changed.
