@@ -81,6 +81,21 @@ class BrowserIntegrationTests(unittest.TestCase):
         live_weather_path.write_text(json.dumps(live_weather_data, ensure_ascii=False), encoding="utf-8")
         cls.live_weather_output = cls.output / "live-weather"
         build(live_weather_path, cls.live_weather_output)
+        stay_data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        stay_data["days"][0]["stay_id"] = "stay-01"
+        stay_data["stays"][0].update({
+            "provider": "Booking",
+            "booking_status": "confirmed",
+            "payment_status": "pay_on_site",
+            "meal_plan": "breakfast",
+            "cancellation_deadline": "2027-05-10",
+            "cancellation_policy": "Free cancellation until the deadline.",
+            "room_notes": "Quiet room overlooking the valley."
+        })
+        stay_path = Path(cls.temp.name) / "stay-metadata-trip.json"
+        stay_path.write_text(json.dumps(stay_data, ensure_ascii=False), encoding="utf-8")
+        cls.stay_output = cls.output / "stay-metadata"
+        build(stay_path, cls.stay_output)
         reference_dir = ROOT / "engine" / "tests" / "reference" / "japan2026"
         shutil.copyfile(reference_dir / "itinerar.html", cls.output / "japan-reference.html")
         shutil.copyfile(reference_dir / "japan-travel-guide.html", cls.output / "japan-guide-reference.html")
@@ -248,6 +263,25 @@ class BrowserIntegrationTests(unittest.TestCase):
         reference_pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(reference_pdf.startswith(b"%PDF"))
         (self.artifacts / "japan-reference-guide-a4.pdf").write_bytes(reference_pdf)
+
+    def test_stay_metadata_badges_render_in_expanded_day_card(self):
+        self.page.goto(self.base_url + "/stay-metadata/itinerary.html", wait_until="networkidle")
+        card = self.page.locator("#day-day-01")
+        card.locator(".day-toggle").click()
+        self.page.wait_for_function("""() => {
+          const body = document.querySelector("#day-day-01 .day-body");
+          const inner = body?.querySelector(".day-body-inner");
+          return !!body && !!inner && body.getBoundingClientRect().height > 80 &&
+            inner.scrollHeight <= inner.clientHeight + 1 &&
+            getComputedStyle(body).opacity === "1";
+        }""")
+        badges = card.locator(".hotel-badges .hotel-badge")
+        badge_text = badges.all_text_contents()
+        for expected in ("Booking", "Confirmed", "On-site", "Breakfast", "Cancel by 2027-05-10"):
+            self.assertIn(expected, badge_text)
+        self.assertIn("Free cancellation until the deadline.", card.inner_text())
+        self.assertIn("Quiet room overlooking the valley.", card.inner_text())
+        self.page.screenshot(path=str(self.artifacts / "stay-metadata-expanded.png"), full_page=True)
 
     def test_seasonal_weather_fallback_updates_inline_and_dialog(self):
         self.page.goto(self.base_url + "/weather/itinerary.html", wait_until="networkidle")
