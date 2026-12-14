@@ -449,3 +449,9 @@ Consequences for this audit:
 - Treat the Seoul pilot only as a portability check with different content. It is not the primary product and remains unapproved for publication.
 - Keep the pinned reference HTML/CSS and Japan production data immutable. Implement required reusable behavior in engine-owned code.
 - Do not add features outside the gold-standard template and approved release gates. The objective is completion and verification of a reusable template.
+
+
+## Weather forecast horizon and no-data semantics — 2026-12-14
+
+- The Seoul sample has Open-Meteo enabled with a 16-day forecast horizon, but its sample dates are far beyond the live forecast window and it has no seasonal fallback. This is expected provider behavior, not a provider outage; the app now states that the forecast is not yet available for those dates instead of incorrectly labelling weather as unconfigured.
+- The configured horizon (1–16 days) now drives eligibility, request parameters and status text consistently. Missing coordinates and in-window provider failures have separate no-data explanations. A relative-date browser fixture with a 10-day horizon and no fallback covers the behavior; full validation `49382210626` is pending.
