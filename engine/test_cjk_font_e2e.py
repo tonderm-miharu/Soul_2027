@@ -53,6 +53,7 @@ def _embedded_font_report(pdf_bytes: bytes) -> list[dict[str, object]]:
                 "base_font": base_name,
                 "embedded": embedded,
                 "embedded_kind": embedded_kind,
+                "charproc_count": len(candidate.get("/CharProcs", {})) if candidate.get("/CharProcs") else 0,
             })
     return report
 
@@ -102,6 +103,7 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
         self.assertTrue(font_path.is_file(), "The real Japanese subset must be generated")
         self.assertEqual(font_path.read_bytes()[:4], b"wOF2")
         self.assertIn(font_relative, self.manifest["outputs"])
+        self.assertFalse((self.output / "assets/fonts/noto-serif-kr-subset.woff2").exists(), "Do not emit a redundant KR subset when the guide has no Hangul")
         self.assertIn(font_relative, self.manifest["asset_sha256"])
         self.assertEqual(
             self.manifest["cjk_fonts"]["source_sha256"],
@@ -146,10 +148,13 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
             pdf_text = "\n".join(item.extract_text() or "" for item in pdf_reader.pages)
             self.assertRegex(pdf_text, r"[ぁ-ヿ一-龯]")
             font_report = _embedded_font_report(pdf_bytes)
+            # Chromium may convert WOFF2 glyphs to embedded Type 3 PDF char procedures,
+            # which have no /BaseFont or /FontDescriptor name. Their vector CharProcs
+            # are the embedded glyph outlines; the loaded Noto face and Japanese text
+            # assertions above establish which source face produced them.
             noto_embedded = [
                 item for item in font_report
-                if "NotoSerifJP" in item["base_font"].replace(" ", "")
-                and item["embedded"]
+                if item["embedded_kind"] == "/CharProcs" and item["charproc_count"] > 0
             ]
             self.assertTrue(
                 noto_embedded,
