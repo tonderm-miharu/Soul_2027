@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest application/test change:** `faf2b38f8e0708541f095b9319b3e586393159f7` — focus-indicator regression uses real Tab traversal; renderer commit `b2abeba` adds the calendar day-link focus ring. Full validation [#49305190285](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305190285) passed all 26 Chromium tests. The latest font-feasibility documentation checkpoint `b17712d` also passed full validation [#49307166487](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49307166487) (26 Chromium tests) and Pages [#49307164035](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49307164035). Always verify current `main` HEAD and latest Actions when resuming.
+**Latest application/test change:** `d0a8f9d4cd90d37200cf28ae05d9be2051f12470` — fixed OpenType timestamps in guide-specific CJK WOFF2 generation for deterministic output without fontTools timestamp warnings. Full validation [#49309554306](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49309554306) passed all semantic, migration, renderer, 29 engine/renderer tests, 26 Chromium tests and staging smoke test for the immediately preceding implementation commit `8defb12851c16cdde5defb2ab9dca3c49e2d12d2`; Pages [#49310152608](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49310152608) succeeded for the current code commit. The timestamp-only follow-up validation [#49310154468](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49310154468) is in progress. Always verify current `main` HEAD and latest Actions when resuming.
 
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
@@ -550,3 +550,13 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 
 
 - Follow-up hardening: corrected the injected font-face CSS separator to use actual newlines and expanded the synthetic font test to cover every supported Japanese/CJK Unicode range, including supplementary-plane code points. Pinned upstream Noto Serif CJK 2.003 source TTC and matching OFL license paths to commit `9b0f1436e455d902de067a2501422e5dc71ad16b`; the font itself remains an explicit local/CI input, not a committed binary.
+
+
+### CJK font subset pipeline — implementation and validation checkpoint (2026-12-14)
+
+- Added `engine/cjk_fonts.py` and optional staging-builder flags `--cjk-font-source` / `--cjk-font-license`. The builder extracts visible guide text, includes CSS-generated Japanese labels, subsets the required CJK Unicode ranges, fails on missing glyphs, generates WOFF2, copies the OFL notice, injects local font-face rules, and includes the fonts in build hashes and service-worker precache.
+- Supported source inputs: a single Noto Serif JP TTF/OTF, or the official JP/KR Noto Serif CJK TTC. The TTC is pinned in `engine/assets/fonts/README.md` to upstream Noto CJK release commit `9b0f1436e455d902de067a2501422e5dc71ad16b` (Version 2.003). Source files remain outside the repository and must be provided explicitly to the builder.
+- Added four tests: HTML text extraction, deterministic WOFF2 output/license retention, fail-fast missing glyph detection, and staging/manifest/service-worker integration. These passed in validation [#49309554306](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49309554306), along with 26 Chromium tests and the staging smoke test.
+- Follow-up commit `d0a8f9d` uses a fixed OpenType-epoch timestamp (2020-01-01) for deterministic font metadata; this removes fontTools' low-timestamp warnings. Validation [#49310154468](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49310154468) is pending at this checkpoint.
+- The previous run [#49309483642](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49309483642) was cancelled because a later commit corrected the generated CSS newline separators; it was superseded, not a test failure.
+- **Still open:** run a full build against the actual pinned upstream TTC rather than the synthetic test font; verify browser font loading, PDF embedding and offline retrieval end-to-end. No actual source-font binary is committed and no production/published trip has been changed.
