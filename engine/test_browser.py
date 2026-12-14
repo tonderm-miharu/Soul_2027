@@ -188,6 +188,48 @@ class BrowserIntegrationTests(unittest.TestCase):
                 finally:
                     context.close()
 
+    def test_timezone_clocks_refresh_for_both_configured_zones(self):
+        context = self.browser.new_context(viewport={"width": 1365, "height": 900})
+        page = context.new_page()
+        page.add_init_script("""(() => {
+          const NativeDate = Date;
+          let fixedTime = NativeDate.parse('2027-06-22T00:00:00Z');
+          class FixedDate extends NativeDate {
+            constructor(...args) { super(...(args.length ? args : [fixedTime])); }
+            static now() { return fixedTime; }
+          }
+          window.Date = FixedDate;
+          window.__setFixedTime = value => { fixedTime = NativeDate.parse(value); };
+          window.__intervalDelays = [];
+          const nativeSetInterval = window.setInterval.bind(window);
+          window.setInterval = (callback, delay, ...args) => {
+            window.__intervalDelays.push(delay);
+            if (delay === 30000) window.__clockUpdateCallback = callback;
+            return nativeSetInterval(callback, delay, ...args);
+          };
+        })();""")
+        try:
+            page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
+            result = page.evaluate("""() => {
+              const read = () => Object.fromEntries(
+                [...document.querySelectorAll('.tz-block[data-timezone]')].map(el => [
+                  el.dataset.timezone,
+                  el.querySelector('.tz-time')?.textContent
+                ])
+              );
+              const first = read();
+              window.__setFixedTime('2027-06-22T12:00:00Z');
+              window.__clockUpdateCallback?.();
+              return {first, second: read(), interval_delays: window.__intervalDelays};
+            }""")
+            self.assertIn(30000, result["interval_delays"])
+            self.assertEqual(result["first"]["Asia/Seoul"], "09:00")
+            self.assertEqual(result["first"]["Europe/Vienna"], "02:00")
+            self.assertEqual(result["second"]["Asia/Seoul"], "21:00")
+            self.assertEqual(result["second"]["Europe/Vienna"], "14:00")
+        finally:
+            context.close()
+
     def test_sticky_header_matches_japan_reference_composition(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         shell = self.page.locator("body > .sticky-header")
