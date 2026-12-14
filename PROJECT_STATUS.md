@@ -28,7 +28,7 @@ Suggested prompt for a new conversation:
 
 - **Live repository checkpoint:** latest code/test commit `b66d7e37954cb43f101262f97c52d154a17bc7d9`; latest documentation update before this status refresh `d840ce21a1e04fbd7b0b209d69adc62d289510c3`. Full validation [#49381652307](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381652307) is queued. The font-deterministic reference validation [#49381057879](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381057879) passed.
 - **Latest completed full validation:** [#49381057879](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381057879) — all steps passed, including the new wait for network idle/font readiness, four-family web-font assertion and exact 45-page reference PDF check. Browser/A4 artifact `16804171571`; Seoul migration candidate `16804831016`. Earlier full run [#49380233038](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49380233038) also passed the region-theme and manifest changes. New generic-region edge-case validation [#49381652307](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381652307) is queued.
-- **Latest Pages build/deployment:** [#49381054864](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381054864) succeeded for the font-deterministic test commit. Latest code/test Pages run [#49381650663](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381650663) is queued; docs-only Pages run [#49381535842](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381535842) succeeded.
+- **Latest Pages build/deployment:** [#49381054864](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381054864) succeeded for the font-deterministic test commit. Latest Pages run [#49381719042](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381719042) is building the current checkpoint; previous code/test Pages run #49381054864 succeeded.
 - **Latest validation artifacts:** browser/A4 artifact `16804171571`; Seoul migration candidate artifact `16804831016`. The browser artifact includes the 45-page font-loaded Japan reference, canonical sample PDF, combined Seoul A4 PDF, JP/KR CJK E2E PDFs/reports and responsive screenshots.
 - **Manual release checklist:** VoiceOver has been removed from the checklist by owner decision in commit `4e5385b6c88d5e4d5aa2f0b7848504b6080aabb4`. Remaining manual checks are physical iOS Safari/PWA behavior, live Weather/News provider behavior and owner content/release review.
 - **Dashboard parity audit:** latest update `911477f48dceda0e63470b0b890b5c57f359e8f5`; it records the font-loaded 45-page A4 reference and excludes VoiceOver by owner decision.
@@ -43,6 +43,7 @@ Suggested prompt for a new conversation:
 - To prevent the same discrepancy recurring, `engine/test_browser.py` waits for network idle and `document.fonts.ready`, asserts Inter, Playfair Display, Noto Serif JP and JetBrains Mono are loaded, and asserts the reference PDF is 45 pages. Code/test commit `9e9348e36764d4f39efefa9cf0bca0e7dba3ed69`; full validation [#49381057879](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381057879) passed.
 - Evidence level: independent PDF structural inspection + complete reference contact sheet review + selected full-resolution inspection. Physical iOS Safari print behavior remains unverified.
 
+### Latest implementation in progress — reusable guide-region themes
 
 - Removed the hard-coded seven-name Japan region allowlist from the A4 guide renderer. It now discovers supported region-header theme selectors from the immutable pinned guide stylesheet and derives the class from the semantic region ID; unknown region IDs use the optional validated six-digit hex color fallback.
 - Added the optional `guide.regions[].color` property to Master Trip Schema 1.0. Canonical trip data does not store CSS class names. Japan's pinned guide CSS and production data remain unchanged.
@@ -71,7 +72,7 @@ Suggested prompt for a new conversation:
 
 ### Next actions — completion gates
 
-1. **Finish the latest full validation.** Check [#49380233038](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49380233038), inspect every job and generated guide/browser artifacts. If it fails, diagnose and fix before marking the code commit verified.
+1. **Finish the latest full validation.** Check [#49381652307](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381652307), inspect every job and generated guide/browser artifacts. If it fails, diagnose and fix before marking the generic region-ID normalization change verified.
 2. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area, update-lifecycle, offline launch/recovery and print-preview checks using [the manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
 3. Recheck live weather/news behavior on a real network. Current provider states and refresh/cache paths are browser-tested with controlled responses; provider uptime is not certified.
 4. Review the Seoul migration report and confirm whether its content remains sample data or is approved real itinerary content. It remains a staging pilot/sample, not publication-ready.
