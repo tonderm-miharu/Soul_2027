@@ -55,11 +55,12 @@ Record the device, OS/Safari version, date, and result. Do not include account c
 
 | Gate | Result | Evidence / notes |
 |---|---|---|
-| Home Screen install and launch | Pending | |
-| Responsive layout and core interactions | Pending | |
-| Offline launch and asset cache | Pending | |
-| Task state persistence | Pending | |
-| Live Weather and News | Pending | |
+| Home Screen install and launch | Pass — owner-reported | 2026-12-14; device details not supplied |
+| Responsive layout and core interactions | Pass — owner-reported; News recheck pending | News action/dialog fix deployed in Pages #49390995133 |
+| Offline launch and asset cache | Pass — owner-reported | 2026-12-14 |
+| Task state persistence | Pass — owner-reported | 2026-12-14 |
+| Live Weather | Pass — owner-reported | 2026-12-14 |
+| News menu/dialog | Recheck required | Feed is not configured for the published legacy trip; verify the action and explanatory empty state |
 | Content owner review | Pending | |
 | Release approval | Pending | |
 
@@ -70,12 +71,11 @@ Passing this checklist is necessary evidence for release review, not automatic p
 
 ## Final owner run — shortest practical sequence
 
-This is the only remaining hands-on verification. Use the deployed app on the iPhone in Safari:
+The owner has already completed the physical-device run. After the deployed fix, only the News action/dialog needs a focused recheck in the updated iPhone PWA:
 
-1. Open the deployed site in Safari, add it to the Home Screen, launch the icon, rotate once and confirm the header/content are not clipped.
-2. Open a day, Tasks and one secondary dialog; search and clear search; confirm the controls work and the task state persists after closing/reopening.
-3. Load the guide while online, switch to Airplane Mode, close/reopen the Home Screen app and confirm the dashboard/guide still load. Reconnect and reopen once to exercise the update path.
-4. Open Weather and News while online; confirm their live/empty/fallback states are understandable. Open the guide's print preview and confirm it is readable.
-5. Record device model, iOS/Safari version, date and any failures in the sign-off table below. Do not include personal data or credentials.
+1. Close the Home Screen app fully and reopen it while online; allow the new service-worker cache to activate.
+2. Open the hamburger menu and select News; confirm the dialog opens, closes correctly and explains that no feed is configured for this trip.
+3. Confirm the mobile menu no longer contains Work, Car, Bike, Wellness or Meetup filter entries. Desktop category filters must remain available.
+4. If the installed app still shows the old menu, open the site once in Safari, wait for the update, then close/reopen the Home Screen app.
 
 If all checks pass, the implementation is ready for the owner's final content/release decision. This checklist does not authorize publication by itself.
