@@ -10,7 +10,7 @@ Reusable trip-dashboard and A4-guide engine derived from the owner's Japan 2026 
 
 ## Product objective
 
-The primary deliverable is a reusable itinerary template. The Japan 2026 dashboard and 42-page editorial guide define the quality bar for information architecture, interactions, visual language, A4 output and offline/mobile behavior. Future trips should be created by supplying validated canonical trip data, not by editing renderer code or copying Japan-specific constants. Keep the pinned Japan reference and production data immutable.
+The primary deliverable is a reusable itinerary template. The Japan 2026 dashboard and 45-page editorial guide define the quality bar for information architecture, interactions, visual language, A4 output and offline/mobile behavior. Future trips should be created by supplying validated canonical trip data, not by editing renderer code or copying Japan-specific constants. Keep the pinned Japan reference and production data immutable.
 
 ## What is in this repository
 
@@ -110,7 +110,7 @@ The CI workflow .github/workflows/master-schema-validation.yml runs schema and s
 ## Open release gates
 
 1. Core responsive dashboard parity is implemented and Chromium-tested across desktop/tablet/mobile, including task overview, live IANA timezone refresh, weather fallback/refresh and news empty/error/cache states. Remaining checks are device-specific safe areas and real provider reliability; use the [manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
-2. The Chromium A4 comparison is complete for the current 42-page Japan reference, seven-page Japanese stress fixture and 11-page Seoul candidate, including page geometry, typography, text bounds, TOC destinations and embedded CJK fonts. Physical iOS Safari print-preview behavior remains part of the device gate.
+2. The Chromium A4 comparison is complete for the current 45-page Japan reference, seven-page Japanese stress fixture and 11-page Seoul candidate, including page geometry, typography, text bounds, TOC destinations and embedded CJK fonts. Physical iOS Safari print-preview behavior remains part of the device gate.
 3. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area layout, update lifecycle and offline launch using the [manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md). VoiceOver/screen-reader testing is out of scope by owner decision (2026-12-14).
 4. Recheck live weather/news provider reliability on a real network. Empty/error/stale-cache and controlled refresh states are browser-tested; live provider uptime is not certified.
 5. Review the Seoul migration report and confirm whether the candidate is still sample data or approved real content. It remains a staging pilot, not publication-ready.
