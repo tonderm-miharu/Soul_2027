@@ -2,9 +2,9 @@
 
 **Status:** Pending owner/device verification. VoiceOver/screen-reader testing is explicitly out of scope by owner decision (2026-12-14). This checklist covers the remaining work that CI cannot certify.
 
-**Build under test:** latest verified application/UI commit `632855963ef492dfd3d81847af86fc647e00abb8`  
-**Automated evidence:** full validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728), Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254).  
-**A4 artifact review:** combined 11-page Seoul PDF includes dynamic TOC page numbers and embedded Noto Serif JP/KR; independent artifact review is recorded in [PROJECT_STATUS.md](../PROJECT_STATUS.md).
+**Build under test:** validated application/test commit `6f2a90157582b0b02c03ae4622c1dd2c9e416c9e`; latest Pages deployment [#49384248986](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49384248986)  
+**Automated evidence:** full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) succeeded; latest Pages deployment [#49384248986](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49384248986) succeeded.  
+**A4 artifact review:** font-loaded Japan reference (45 pages), Seoul guide (11 pages), canonical sample (4 pages); A4 geometry and embedded JP/KR subsets inspected. See [PROJECT_STATUS.md](../PROJECT_STATUS.md).
 
 Record the device, OS/Safari version, date, and result. Do not include account credentials or personal trip details in evidence.
 
@@ -66,3 +66,16 @@ Record the device, OS/Safari version, date, and result. Do not include account c
 **Release blockers:** missing CJK glyphs, broken offline launch, horizontal overflow, clipped or unreachable controls, lost task state, misleading provider status, or unapproved/incorrect trip content.
 
 Passing this checklist is necessary evidence for release review, not automatic publication approval.
+
+
+## Final owner run — shortest practical sequence
+
+This is the only remaining hands-on verification. Use the deployed app on the iPhone in Safari:
+
+1. Open the deployed site in Safari, add it to the Home Screen, launch the icon, rotate once and confirm the header/content are not clipped.
+2. Open a day, Tasks and one secondary dialog; search and clear search; confirm the controls work and the task state persists after closing/reopening.
+3. Load the guide while online, switch to Airplane Mode, close/reopen the Home Screen app and confirm the dashboard/guide still load. Reconnect and reopen once to exercise the update path.
+4. Open Weather and News while online; confirm their live/empty/fallback states are understandable. Open the guide's print preview and confirm it is readable.
+5. Record device model, iOS/Safari version, date and any failures in the sign-off table below. Do not include personal data or credentials.
+
+If all checks pass, the implementation is ready for the owner's final content/release decision. This checklist does not authorize publication by itself.
