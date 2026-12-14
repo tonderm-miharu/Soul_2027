@@ -797,6 +797,9 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .countdown {{ display: none !important; }}
   .nav-buttons {{ grid-area: actions; display: flex !important; align-items: center; gap: 4px; width: auto; min-width: 0; }}
   .filter-row {{ display: none !important; }}
+  .filter-row.mobile-open {{ display: block !important; position: absolute; top: calc(100% - 1px); left: 14px; right: 14px; padding: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 12px 28px #000b; z-index: 20; }}
+  .filter-row.mobile-open .filter-buttons {{ display: flex; flex-wrap: wrap; gap: 5px; }}
+  .menu-item[data-mobile-filter-toggle] {{ display: block !important; }}
   .nav-right {{ display: flex !important; align-items: center; width: auto; min-width: 0; margin: 0; gap: 0; }}
   .view-row {{ display: flex !important; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; }}
   .view-btn {{ display: none !important; padding: 6px 6px; font-size: 9px; white-space: nowrap; }}
@@ -863,6 +866,7 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
       <div class="menu-container">
         <button class="nav-btn" id="menuBtn" type="button" aria-expanded="false" aria-label="More actions"><span class="nav-btn-icon">☰</span></button>
         <div class="menu-dropdown" id="menuDropdown">
+          <button class="menu-item" type="button" data-mobile-filter-toggle aria-expanded="false"><span>Filters</span></button>
           <button class="menu-item" type="button" data-open-dialog="news-dialog"><span>News</span></button>
           <button class="menu-item" type="button" data-open-dialog="contacts-dialog"><span>Contacts</span></button>
           <button class="menu-item" type="button" data-open-dialog="transport-dialog"><span>Transport</span></button>
@@ -920,6 +924,11 @@ window.addEventListener('afterprint',restoreAfterPrint);
 document.getElementById('print-itinerary')?.addEventListener('click',()=>window.print());
 document.getElementById('menu-print')?.addEventListener('click',()=>{{menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');window.print();}});
 menuBtn?.addEventListener('click',()=>{{const open=!menuDropdown?.classList.contains('open');menuDropdown?.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',String(open));}});
+const mobileFilterItem=document.querySelector('[data-mobile-filter-toggle]');
+const mobileFilterRow=document.querySelector('.filter-row');
+const closeMobileFilter=()=>{{mobileFilterRow?.classList.remove('mobile-open');mobileFilterItem?.setAttribute('aria-expanded','false');}};
+mobileFilterItem?.addEventListener('click',()=>{{const open=!mobileFilterRow?.classList.contains('mobile-open');mobileFilterRow?.classList.toggle('mobile-open',open);mobileFilterItem.setAttribute('aria-expanded',String(open));menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');}});
+document.addEventListener('click',event=>{{if(mobileFilterRow?.classList.contains('mobile-open')&&!mobileFilterRow.contains(event.target)&&!mobileFilterItem?.contains(event.target))closeMobileFilter();}});
 document.addEventListener('click',event=>{{if(menuDropdown&&!menuDropdown.contains(event.target)&&event.target!==menuBtn&&!menuBtn?.contains(event.target)){{menuDropdown.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');}}}});
 const newsCfg=cfg.news||{{}};
 if(newsCfg.enabled&&newsCfg.feed_url&&newsCfg.api_url){{
@@ -1097,7 +1106,7 @@ searchInputs.forEach(input=>{{
  input.addEventListener('input',()=>{{searchInputs.forEach(other=>{{if(other!==input)other.value=input.value;}});input.parentElement?.classList.toggle('has-value',!!input.value);apply();}});
  input.parentElement?.querySelector('.search-clear')?.addEventListener('click',()=>{{searchInputs.forEach(other=>{{other.value='';other.parentElement?.classList.remove('has-value');}});apply();input.focus();}});
 }});
-document.querySelectorAll('.filter-btn[data-tag]').forEach(btn=>btn.addEventListener('click',()=>{{document.querySelectorAll('.filter-btn[data-tag]').forEach(other=>other.classList.toggle('active',other===btn));apply();}}));
+document.querySelectorAll('.filter-btn[data-tag]').forEach(btn=>btn.addEventListener('click',()=>{{document.querySelectorAll('.filter-btn[data-tag]').forEach(other=>other.classList.toggle('active',other===btn));apply();closeMobileFilter();}}));
 document.querySelectorAll('[data-phase-target]').forEach(btn=>btn.addEventListener('click',()=>{{
  const target=cards.find(card=>card.dataset.phase===btn.dataset.phaseTarget);
  if(target){{target.hidden=false;target.scrollIntoView({{behavior:'smooth',block:'start'}});if(!target.classList.contains('expanded'))target.querySelector('.day-toggle')?.click();}}
