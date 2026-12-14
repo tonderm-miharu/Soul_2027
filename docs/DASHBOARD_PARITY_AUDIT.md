@@ -40,7 +40,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 | Trip overview | Counts, phase summary and task status | **Partial** | Expand to reference-level journey overview, including useful place/stay summaries |
 | Countdown and timezone clocks | Countdown label and configured IANA timezone clocks | **Partial** | Compare rolling countdown treatment and exact responsive placement |
 | Print behavior | Reversible expansion before print and restoration after print | **Implemented functionally** | Review browser print preview and page breaks against reference |
-| Keyboard/dialog accessibility | Keyboard day-card activation, accessible labels and native dialogs | **Partial** | Run full accessibility audit and keyboard review of every control |
+| Keyboard/dialog accessibility | Native dialogs have tested Escape/backdrop dismissal, Tab/Shift+Tab containment and focus restoration; visible controls are covered by a DOM-level accessible-name audit; weather status has a polite live region | **Partially automated-tested** | Audit contrast, reading order and keyboard paths outside dialogs; test with real screen readers and devices |
 
 ## Confirmed architectural differences
 
@@ -315,3 +315,11 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - The mobile News dialog is opened from the hamburger menu and checked for keyboard containment, Escape dismissal and focus return to the visible menu button. This avoids trying to restore focus to a menu item after its dropdown has been hidden.
 - Renderer commit `24f4f8e2bf06e389d5d2074c67f582be08b8ab21` adds explicit focus-loop handling for edge cases such as a dialog with a single focusable control, and defers focus restoration until after the modal leaves the top layer. Browser test commit `28d7aeabecb0cb085e5e655635d01bc63167b084` covers the interactions.
 - Full CI [#49281167084](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281167084) passed; Pages [#49281165424](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281165424) succeeded. Remaining accessibility work includes screen-reader/assistive-technology review, contrast, semantics, reading order and keyboard paths outside dialogs.
+
+
+## Accessibility checkpoint — 2026-12-14
+
+- Renderer commit `a6126b9` adds `role="status"`, `aria-live="polite"` and `aria-atomic="true"` to the weather status message so asynchronous forecast updates can be announced without moving focus.
+- Browser test commit `bd0e101` checks that visible buttons, form controls and `role=button` elements expose a non-empty name through the tested DOM sources; it also checks that each native dialog's `aria-labelledby` resolves to non-empty title text and that the page exposes a main landmark, labelled navigation and labelled itinerary section.
+- Full Chromium integration suite passed in CI [#49292830952](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49292830952); Pages deployment [#49292829049](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49292829049) succeeded.
+- Evidence is deliberately limited: the name check is a project regression heuristic, not a standards-complete accessible-name computation. No full WCAG/axe scan, measured contrast audit, screen-reader session or iOS/Android assistive-technology validation has been completed.

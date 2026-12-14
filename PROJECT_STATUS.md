@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest verified application/test commit:** `fa28da9d7176a4cdc4289c838c2d641557499ee9`; full validation [#49281167084](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281167084) passed all jobs, including dialog keyboard-focus integration, PDF and staging checks. Pages deployment [#49281165424](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281165424) succeeded. The status, implementation plan and parity audit are refreshed after this validation. Always verify current `main` HEAD and latest Actions when resuming.  
+**Latest verified application/test commit:** `bd0e101b97f5db635abca48c7662f05aa38b30c4` — accessible control-name regression audit corrected and passed. Full validation [#49292830952](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49292830952) passed all jobs; Pages deployment [#49292829049](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49292829049) succeeded. Always verify current `main` HEAD and latest Actions when resuming.  
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
@@ -22,6 +22,9 @@ Suggested prompt for a new conversation:
 > Continue the Soul_2027 Master Trip Engine project. First read and verify the current state in [PROJECT_STATUS.md](https://github.com/tonderm-miharu/Soul_2027/blob/main/PROJECT_STATUS.md), then inspect the latest GitHub commits and Actions. Continue from its Next actions without reopening approved architecture decisions. Keep the checkpoint current as you work.
 
 ## Authoritative current checkpoint — 2026-12-14
+
+- **Latest verified application/test commit:** `bd0e101b97f5db635abca48c7662f05aa38b30c4` — `Use text content in accessible-name regression audit`. The preceding implementation commit `a6126b9` adds a polite live status announcement to weather refresh and an automated audit of visible interactive control names, dialog title references and key page landmarks. Full validation [CI #49292830952](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49292830952) passed, including all 20 Chromium integration tests, renderer/model tests, schema/migration validation and staging smoke test. Pages deployment [#49292829049](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49292829049) succeeded.
+- **Accessibility evidence boundary:** this checkpoint verifies accessible-name presence using a DOM-level regression audit, dialog title references, key landmarks and a live weather status region. It is not a full accessible-name computation engine, WCAG conformance audit, screen-reader test, contrast audit or real-device assistive-technology test. The first audit run [#49292470635](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49292470635) failed because the test used `innerText` for clipped-but-accessible text; switching the test helper to `textContent` corrected the false positive, and the next full run passed.
 
 > This section is authoritative and supersedes older pending/next/latest statements in the historical notes below. Repository and Actions were re-verified on 2026-12-14.
 
@@ -62,7 +65,7 @@ Suggested prompt for a new conversation:
 6. Revisit POI/map and timeline only if a consolidated screenshot review identifies a regression; responsive POI actions/metadata and timeline category marker geometry are tested and visually reviewed.
 
 ### P2 — secondary surfaces and guide
-7. Dialog backdrop dismissal, Escape close, Tab/Shift+Tab containment and visible-trigger focus restoration are now tested across the desktop dialog set and mobile News dialog. Continue the broader accessibility review: labels, reading order, contrast, screen-reader announcements and non-dialog keyboard paths.
+7. Dialog backdrop dismissal, Escape close, Tab/Shift+Tab containment and visible-trigger focus restoration are tested across the desktop dialog set and mobile News dialog. Visible interactive control names, dialog title references, key landmarks and polite weather-status announcements now have Chromium regression coverage. Continue with contrast measurement, reading order, non-dialog keyboard paths and actual screen-reader/device testing.
 8. Continue A4 guide parity: dynamic TOC page numbers now resolve from the final PDF's internal destinations and are tested on sample/Seoul PDFs. Next compare typography, page composition, dense multi-region content, page breaks and print preview against the Japan reference.
 9. Complete broader accessibility review and verify the news/weather live integrations under actual device/network conditions.
 

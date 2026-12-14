@@ -865,3 +865,19 @@ Remaining parity/release work:
 - Browser tests cover eight desktop dialogs for focus containment, backdrop dismissal and trigger restoration, and the mobile News dialog for keyboard containment, Escape close and menu-button restoration.
 - CI [#49281167084](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281167084) and Pages [#49281165424](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281165424) passed. This is dialog-specific interaction evidence, not complete WCAG/assistive-technology certification.
 - Next: broaden accessibility review to semantics, labels, contrast, screen-reader announcements, reading order and non-dialog keyboard navigation.
+
+
+### Accessibility progress — 2026-12-14
+
+Implemented and verified:
+- Weather forecast status now uses a polite live region (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`) so asynchronous updates are exposed to assistive technology without stealing focus.
+- Chromium integration coverage audits visible buttons, inputs, selects, textareas and custom `role=button` controls for non-empty accessible-name sources; checks native dialog `aria-labelledby` targets; and asserts the main, labelled navigation and itinerary landmarks.
+- Dialog focus containment, Escape/backdrop dismissal and opener restoration remain covered by the preceding dialog accessibility work.
+- Full CI [#49292830952](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49292830952) passed all jobs; Pages deployment [#49292829049](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49292829049) succeeded.
+
+Remaining:
+- Measure text/background contrast for the actual rendered states and responsive variants.
+- Review heading hierarchy, landmark order and reading order, including hidden mobile filter/menu states.
+- Test keyboard operation of all non-dialog interactions, including filters, search clear, calendar navigation and menu/filter overlays.
+- Validate with real screen readers and assistive technologies; automated DOM heuristics do not establish WCAG conformance.
+- Complete real iOS Safari PWA/offline checks separately; Chromium emulation is not a substitute for a physical iPhone.
