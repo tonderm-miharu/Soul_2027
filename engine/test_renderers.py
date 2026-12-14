@@ -257,6 +257,7 @@ class RendererTests(unittest.TestCase):
     def test_dashboard_day_cards_render_tag_timeline_and_hotel_context(self):
         data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
         data["presentation"]["tags"][0].update({"icon": "🚲", "color": "#22c55e"})
+        data["days"][0]["stay_id"] = "stay-01"
         data["days"][1]["subtitle"] = "A relaxed day on two wheels"
         data["stays"][0].update({
             "provider": "Booking",
