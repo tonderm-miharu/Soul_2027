@@ -107,13 +107,15 @@ The CI workflow .github/workflows/master-schema-validation.yml runs schema and s
 - Keep generated candidate outputs in staging until all release gates pass.
 - Do not replace docs/, overwrite the legacy trip.json, or switch the published site without explicit review and approval.
 
-## Open release gates
+## Final release gates
 
-1. Core responsive dashboard parity is implemented and Chromium-tested across desktop/tablet/mobile, including task overview, live IANA timezone refresh, weather fallback/refresh and news empty/error/cache states. Remaining checks are device-specific safe areas and real provider reliability; use the [manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
-2. The Chromium A4 comparison is complete for the current 45-page Japan reference, seven-page Japanese stress fixture and 11-page Seoul candidate, including page geometry, typography, text bounds, TOC destinations and embedded CJK fonts. Physical iOS Safari print-preview behavior remains part of the device gate.
-3. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area layout, update lifecycle and offline launch using the [manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md). VoiceOver/screen-reader testing is out of scope by owner decision (2026-12-14).
-4. Recheck live weather/news provider reliability on a real network. Empty/error/stale-cache and controlled refresh states are browser-tested; live provider uptime is not certified.
-5. Review the Seoul migration report and confirm whether the candidate is still sample data or approved real content. It remains a staging pilot, not publication-ready.
-6. Obtain explicit release approval before publishing the candidate, replacing `docs/` or overwriting legacy `trip.json`.
+The reusable engine, canonical schema, migration adapter, responsive dashboard and A4 guide are implemented. Full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) and latest Pages deployment [#49384248986](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49384248986) succeeded. The font-loaded Japan reference (45 A4 pages) and Seoul portability candidate (11 A4 pages) have been inspected.
+
+Only three gates remain before release approval:
+1. Physical iPhone Safari/PWA/offline/update/print verification — [manual checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
+2. Live-network Weather/News spot-check; browser-controlled error/cache/refresh states already pass.
+3. Owner approval of the actual trip content and explicit publication decision. Seoul remains sample data and is not approved for publication.
+
+VoiceOver/screen-reader testing is out of scope by owner decision. Do not replace published `docs/` or overwrite legacy `trip.json` without explicit approval.
 
 The live implementation status and decision history are maintained in docs/ENGINE_IMPLEMENTATION_PLAN.md.
