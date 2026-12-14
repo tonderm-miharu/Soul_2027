@@ -365,6 +365,117 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertGreaterEqual(audit["landmarks"]["navigation"], 1)
         self.assertTrue(audit["landmarks"]["itinerary"])
 
+    def test_component_text_contrast_in_status_badge_weather_and_news_states(self):
+        self.page.goto(self.base_url + "/stay-metadata/itinerary.html", wait_until="networkidle")
+        audit = self.page.evaluate("""() => {
+          const host = document.createElement("div");
+          host.id = "contrast-component-probes";
+          host.style.backgroundColor = getComputedStyle(document.body).getPropertyValue("--bg-card").trim();
+          host.innerHTML = `
+            <span class="hotel-badge badge-paid">Paid</span>
+            <span class="hotel-badge badge-onsite">Pay on site</span>
+            <span class="hotel-badge badge-breakfast">Breakfast</span>
+            <span class="hotel-badge badge-halfboard">Half board</span>
+            <span class="hotel-badge badge-cancel">Cancellation</span>
+            <span class="hotel-badge badge-trip">Trip provider</span>
+            <span class="hotel-badge badge-agoda">Agoda</span>
+            <span class="hotel-badge badge-booking">Booking</span>
+            <span class="hotel-badge badge-japanican">Japanican</span>
+            <span class="hotel-badge badge-ikyu">Ikyu</span>
+            <span class="hotel-badge badge-revolut">Revolut</span>
+            <span class="hotel-badge badge-hotelweb">Hotel web</span>
+            <span class="hotel-badge badge-klook">Klook</span>
+            <span class="task-priority priority-high">High</span>
+            <span class="task-priority priority-med">Medium</span>
+            <span class="task-text done">Completed task</span>
+            <span class="task-date today">Today</span>
+            <span class="task-date late">Overdue</span>
+            <span class="weather-badge weather-live">Live</span>
+            <span class="weather-badge weather-avg">Seasonal</span>
+            <div class="news-item news-warning">
+              <div class="news-item-title">Warning headline</div>
+              <div class="news-item-meta">Updated just now</div>
+            </div>
+            <div class="news-item news-transport">
+              <div class="news-item-title">Transport headline</div>
+            </div>
+            <div class="tag-box"><svg class="tag-icon" viewBox="0 0 24 24"><path d="M3 12h18"/></svg></div>
+          `;
+          document.body.appendChild(host);
+          const parse = value => {
+            const match = String(value).match(/rgba?\\(([^)]+)\\)/);
+            if (!match) return null;
+            const parts = match[1].split(",").map(part => Number.parseFloat(part.trim()));
+            return {r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1};
+          };
+          const blend = (front, back) => {
+            const a = front.a + back.a * (1 - front.a);
+            if (!a) return {r: 0, g: 0, b: 0, a: 0};
+            return {
+              r: (front.r * front.a + back.r * back.a * (1 - front.a)) / a,
+              g: (front.g * front.a + back.g * back.a * (1 - front.a)) / a,
+              b: (front.b * front.a + back.b * back.a * (1 - front.a)) / a,
+              a
+            };
+          };
+          const linear = value => {
+            const channel = value / 255;
+            return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+          };
+          const luminance = color => 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b);
+          const ratio = (a, b) => {
+            const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+            return (values[0] + 0.05) / (values[1] + 0.05);
+          };
+          const background = el => {
+            const chain = [];
+            for (let node = el; node; node = node.parentElement) chain.push(node);
+            let result = {r: 255, g: 255, b: 255, a: 1};
+            for (const node of chain.reverse()) {
+              const color = parse(getComputedStyle(node).backgroundColor);
+              if (color && color.a > 0) result = blend(color, result);
+            }
+            return result;
+          };
+          const effectiveForeground = (el, property) => {
+            const color = parse(getComputedStyle(el)[property]);
+            if (!color) return null;
+            let opacity = 1;
+            for (let node = el; node; node = node.parentElement) opacity *= Number.parseFloat(getComputedStyle(node).opacity || "1");
+            color.a *= opacity;
+            return blend(color, background(el));
+          };
+          const selectors = [
+            [".badge-paid", "color", 4.5], [".badge-onsite", "color", 4.5],
+            [".badge-breakfast", "color", 4.5], [".badge-halfboard", "color", 4.5],
+            [".badge-cancel", "color", 4.5], [".badge-trip", "color", 4.5],
+            [".badge-agoda", "color", 4.5], [".badge-booking", "color", 4.5],
+            [".badge-japanican", "color", 4.5], [".badge-ikyu", "color", 4.5],
+            [".badge-revolut", "color", 4.5], [".badge-hotelweb", "color", 4.5],
+            [".badge-klook", "color", 4.5], [".priority-high", "color", 4.5],
+            [".priority-med", "color", 4.5], [".task-text.done", "color", 4.5],
+            [".task-date.today", "color", 4.5], [".task-date.late", "color", 4.5],
+            [".weather-live", "color", 4.5], [".weather-avg", "color", 4.5],
+            [".news-warning .news-item-title", "color", 4.5],
+            [".news-warning .news-item-meta", "color", 4.5],
+            [".news-transport .news-item-title", "color", 4.5],
+            [".tag-icon", "stroke", 3]
+          ];
+          const results = selectors.map(([selector, property, minimum]) => {
+            const el = host.querySelector(selector);
+            const foreground = el && effectiveForeground(el, property);
+            const ratioValue = foreground ? ratio(foreground, background(el)) : null;
+            return {selector, property, minimum, ratio: ratioValue === null ? null : Number(ratioValue.toFixed(2))};
+          });
+          host.remove();
+          return results;
+        }""")
+        failures = [item for item in audit if item["ratio"] is None or item["ratio"] < item["minimum"]]
+        self.assertEqual(
+            failures, [],
+            f"Rendered status/badge/weather/news text and tag icon contrast must meet their applicable thresholds: {failures}; measured={audit}",
+        )
+
     def test_landmark_and_primary_content_reading_order(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         audit = self.page.evaluate("""() => {
