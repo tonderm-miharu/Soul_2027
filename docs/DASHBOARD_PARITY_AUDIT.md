@@ -454,4 +454,9 @@ Consequences for this audit:
 ## Weather forecast horizon and no-data semantics — 2026-12-14
 
 - The Seoul sample has Open-Meteo enabled with a 16-day forecast horizon, but its sample dates are far beyond the live forecast window and it has no seasonal fallback. This is expected provider behavior, not a provider outage; the app now states that the forecast is not yet available for those dates instead of incorrectly labelling weather as unconfigured.
-- The configured horizon (1–16 days) now drives eligibility, request parameters and status text consistently. Missing coordinates and in-window provider failures have separate no-data explanations. A relative-date browser fixture with a 10-day horizon and no fallback covers the behavior; full validation `49382210626` is pending.
+- The configured horizon (1–16 days) now drives eligibility, request parameters and status text consistently. Missing coordinates and in-window provider failures have separate no-data explanations. A relative-date browser fixture with a 10-day horizon and no fallback covers the behavior; full validation `49382210626` succeeded; the relative-date 10-day/no-fallback browser regression passed.
+
+
+## Verification update — region identity and weather horizon
+
+Full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) succeeded on `6f2a90157582b0b02c03ae4622c1dd2c9e416c9e`. The generic region-ID prefix regression and relative-date weather horizon regression passed in the complete Chromium suite. The browser artifact confirms the Japan reference remains 45 A4 pages and the Seoul candidate 11 A4 pages. This closes the automated validation gate for these two changes; it does not close physical iOS, real-network provider or final visual parity gates.
