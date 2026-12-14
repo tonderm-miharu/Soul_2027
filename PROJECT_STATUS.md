@@ -547,3 +547,6 @@ Conclusion at this checkpoint: the reported notifications correspond to genuine 
 - Pinned `fonttools==4.63.0` and `brotli==1.2.0`; added deterministic subset, missing-glyph and staging integration tests. CI outcome pending.
 - The source font is an explicit build input, not automatically downloaded. A reproducible CI source-font acquisition/cache and a standalone Korean TTF input remain future improvements.
 - fontTools documents WOFF2 output through `--flavor=woff2` and requires Brotli support; this implementation uses its Python subset API and pins both dependencies. See [fontTools subset documentation](https://fonttools.readthedocs.io/en/stable/subset/).
+
+
+- Follow-up hardening: corrected the injected font-face CSS separator to use actual newlines and expanded the synthetic font test to cover every supported Japanese/CJK Unicode range, including supplementary-plane code points. Pinned upstream Noto Serif CJK 2.003 source TTC and matching OFL license paths to commit `9b0f1436e455d902de067a2501422e5dc71ad16b`; the font itself remains an explicit local/CI input, not a committed binary.

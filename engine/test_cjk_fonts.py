@@ -9,7 +9,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 from engine.build import ROOT, build
-from engine.cjk_fonts import extract_guide_text, generate_cjk_subsets
+from engine.cjk_fonts import JP_RANGES, _in_ranges, extract_guide_text, generate_cjk_subsets
 from engine.model import build_model, guide_context
 from engine.renderers.guide import render_guide
 
@@ -69,7 +69,7 @@ class CjkFontSubsetTests(unittest.TestCase):
             license_file.write_text("Test license", encoding="utf-8")
             html = "<main>日本語 文化</main>"
             text = extract_guide_text(html)
-            codepoints = {ord(char) for char in text if 0x3000 <= ord(char) <= 0x9FFF}
+            codepoints = {ord(char) for char in text if _in_ranges(ord(char), JP_RANGES)}
             _make_test_jp_font(source, codepoints)
             first = generate_cjk_subsets(html, source, license_file, root / "one")
             second = generate_cjk_subsets(html, source, license_file, root / "two")
@@ -101,7 +101,7 @@ class CjkFontSubsetTests(unittest.TestCase):
         data = json.loads(trip_path.read_text(encoding="utf-8"))
         guide_html = render_guide(guide_context(build_model(data)))
         guide_text = extract_guide_text(guide_html)
-        codepoints = {ord(char) for char in guide_text if 0x3000 <= ord(char) <= 0x9FFF}
+        codepoints = {ord(char) for char in guide_text if _in_ranges(ord(char), JP_RANGES)}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "source.ttf"
