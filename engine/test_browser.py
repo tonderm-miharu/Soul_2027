@@ -821,17 +821,12 @@ class BrowserIntegrationTests(unittest.TestCase):
         menu.focus()
         self.page.keyboard.press("Enter")
         self.assertEqual(menu.get_attribute("aria-expanded"), "true")
-        filters = self.page.locator("[data-mobile-filter-toggle]")
-        filters.focus()
-        self.page.keyboard.press("Enter")
-        self.assertEqual(filters.get_attribute("aria-expanded"), "true")
+        self.assertEqual(self.page.locator("[data-mobile-filter-toggle]").count(), 0)
+        news_button = self.page.locator("#menuDropdown .menu-item[data-open-dialog='news-dialog']")
+        self.assertEqual(news_button.count(), 1)
+        self.assertTrue(news_button.is_visible())
+        self.page.keyboard.press("Escape")
         self.assertEqual(menu.get_attribute("aria-expanded"), "false")
-        self.assertTrue(self.page.locator("#filterRow").evaluate("(el) => el.classList.contains('mobile-open')"))
-        self.page.wait_for_function("document.activeElement === document.querySelector('.filter-btn[data-tag=all]')")
-        self.page.keyboard.press("Enter")
-        self.assertFalse(self.page.locator("#filterRow").evaluate("(el) => el.classList.contains('mobile-open')"))
-        self.assertEqual(filters.get_attribute("aria-expanded"), "false")
-        self.page.wait_for_function("document.activeElement === document.getElementById('menuBtn')")
         self.assertTrue(menu.evaluate("(el) => document.activeElement === el"))
 
         search = self.page.locator("#searchHeader")
@@ -1391,26 +1386,12 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.screenshot(path=str(self.artifacts / "seoul-trip-overview.png"), full_page=True)
         self.page.keyboard.press("Escape")
         self.page.set_viewport_size({"width": 390, "height": 844})
-        self.assertEqual(self.page.locator(".filter-row .filter-btn:not(.action-btn) .tag-icon").count(), 5)
-        all_filter = self.page.locator('.filter-btn[data-filter="all"] .filter-text')
+        self.assertEqual(self.page.locator(".filter-row .filter-btn[data-tag]").count(), 6)
         self.assertFalse(self.page.locator(".filter-row").is_visible())
+        self.assertEqual(self.page.locator("[data-mobile-filter-toggle]").count(), 0)
         self.page.locator("#menuBtn").click()
-        self.page.locator("[data-mobile-filter-toggle]").click()
-        self.assertTrue(self.page.locator(".filter-row").is_visible())
-        self.assertTrue(all_filter.is_visible())
-        self.assertEqual(all_filter.inner_text(), "All")
-        self.assertGreaterEqual(
-            self.page.locator('.filter-btn[data-filter="all"]').evaluate("(el) => el.getBoundingClientRect().width"),
-            40,
-        )
-        self.assertTrue(all(
-            item["has_path"] and item["stroke"] and item["width"] > 0
-            for item in self.page.locator(".filter-row .filter-btn:not(.action-btn) .tag-icon").evaluate_all(
-                "(els) => els.map(el => ({has_path: !!el.querySelector('path, circle, rect'), stroke: el.getAttribute('stroke'), width: el.getBoundingClientRect().width}))"
-            )
-        ))
-        self.page.locator('.filter-btn[data-filter="all"]').click()
-        self.assertFalse(self.page.locator(".filter-row").is_visible())
+        self.assertTrue(self.page.locator("#menuDropdown .menu-item[data-open-dialog='news-dialog']").is_visible())
+        self.page.keyboard.press("Escape")
         self.page.evaluate("window.scrollTo(0, 0)")
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-mobile.png"), full_page=True)
         self.page.set_viewport_size({"width": 1365, "height": 900})
