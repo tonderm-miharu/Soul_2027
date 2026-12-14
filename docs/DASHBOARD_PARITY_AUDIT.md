@@ -460,3 +460,12 @@ Consequences for this audit:
 ## Verification update — region identity and weather horizon
 
 Full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) succeeded on `6f2a90157582b0b02c03ae4622c1dd2c9e416c9e`. The generic region-ID prefix regression and relative-date weather horizon regression passed in the complete Chromium suite. The browser artifact confirms the Japan reference remains 45 A4 pages and the Seoul candidate 11 A4 pages. This closes the automated validation gate for these two changes; it does not close physical iOS, real-network provider or final visual parity gates.
+
+
+## Finalization disposition — 2026-12-14
+
+The latest full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) and Pages deployment [#49384248986](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49384248986) succeeded. The latest artifact review confirms the font-loaded Japan reference at 45 A4 pages and the Seoul portability candidate at 11 A4 pages. The region identity and forecast-horizon regressions passed.
+
+**Core template parity is implementation-complete for this release candidate** across the reusable dashboard, interactions, responsive layouts, task/overview views, weather/news state handling and A4 guide pipeline, with automated evidence and representative visual review documented above. This is not a claim of pixel-identical reproduction: native dialogs intentionally differ from bespoke reference overlays, map actions are provider-neutral external links, and Japan-specific news/hotel/payment semantics remain data/configuration-dependent rather than hard-coded.
+
+Only three release gates remain: (1) physical iPhone Safari/PWA/offline/update/print verification, (2) a live-network Weather/News spot-check, and (3) owner approval of actual trip content and publication. VoiceOver is explicitly out of scope. Keep the Japan reference CSS/HTML and production trip data immutable until an approved production migration.
