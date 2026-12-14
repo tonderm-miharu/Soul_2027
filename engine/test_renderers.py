@@ -125,6 +125,21 @@ class RendererTests(unittest.TestCase):
         self.assertIn("Keep exploring.", rendered)
 
 
+    def test_guide_region_theme_is_data_driven_without_japan_region_allowlist(self):
+        data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
+        data["guide"]["regions"] = [
+            {"id": "region-osaka", "title": "Osaka", "day_ids": ["day-01"]},
+            {"id": "guide-arrival", "title": "The valley", "day_ids": ["day-02"], "color": "#f59e0b"},
+            {"id": "region-custom", "theme_class": "custom-region", "title": "Custom", "day_ids": ["day-01"], "color": "#0f766e"},
+        ]
+        rendered = render_guide(guide_context(build_model(data)))
+        self.assertIn('class="region-header osaka"', rendered)
+        self.assertNotIn('class="region-header osaka" style=', rendered)
+        self.assertIn('class="region-header guide-arrival" style="background:#f59e0b"', rendered)
+        self.assertIn('class="region-header custom-region"', rendered)
+        self.assertNotIn('class="region-header custom-region" style=', rendered)
+
+
     def test_dashboard_renders_phase_navigation_clocks_and_reference_panels(self):
         data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
         data["contacts"] = [{"id": "contact-1", "name": "Local host", "phone": "+43 123"}]
