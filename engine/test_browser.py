@@ -559,6 +559,77 @@ class BrowserIntegrationTests(unittest.TestCase):
         failures = [item for item in audit["results"] if item["ratio"] < 4.5]
         self.assertEqual(failures, [], f"Core theme text tokens must meet WCAG AA 4.5:1 on base surfaces: {failures}")
 
+    def test_keyboard_focus_indicators_meet_non_text_contrast(self):
+        self.page.goto(self.base_url + "/weather/itinerary.html", wait_until="networkidle")
+        first_day = self.page.locator("#day-day-01")
+        first_day.locator(".day-toggle").click()
+
+        targets = [
+            ("progress day button", self.page.locator('.progress-strip .day-block[data-day-target="day-01"]')),
+            ("day card toggle", first_day.locator(".day-toggle")),
+            ("day task checkbox", first_day.locator(".day-task-item input.day-task-checkbox")),
+        ]
+
+        self.page.locator('.view-btn[data-open-dialog="calendar-dialog"]').click()
+        calendar = self.page.locator("#calendar-dialog")
+        targets.append(("calendar day link", calendar.locator(".calendar-cell:not(.calendar-outside)").first))
+
+        for label, target in targets:
+            target.focus()
+            self.page.keyboard.press("Tab")
+            self.page.keyboard.press("Shift+Tab")
+            audit = target.evaluate("""el => {
+              const parse = value => {
+                const match = String(value).match(/rgba?\\(([^)]+)\\)/);
+                if (!match) return null;
+                const parts = match[1].split(",").map(part => Number.parseFloat(part.trim()));
+                return {r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1};
+              };
+              const blend = (front, back) => {
+                const a = front.a + back.a * (1 - front.a);
+                return {
+                  r: (front.r * front.a + back.r * back.a * (1 - front.a)) / a,
+                  g: (front.g * front.a + back.g * back.a * (1 - front.a)) / a,
+                  b: (front.b * front.a + back.b * back.a * (1 - front.a)) / a,
+                  a
+                };
+              };
+              const linear = value => {
+                const channel = value / 255;
+                return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+              };
+              const luminance = color => 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b);
+              const contrast = (a, b) => {
+                const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+                return (values[0] + 0.05) / (values[1] + 0.05);
+              };
+              const parentBackground = node => {
+                let result = {r: 255, g: 255, b: 255, a: 1};
+                const chain = [];
+                for (let current = node.parentElement; current; current = current.parentElement) chain.push(current);
+                for (const current of chain.reverse()) {
+                  const color = parse(getComputedStyle(current).backgroundColor);
+                  if (color && color.a > 0) result = blend(color, result);
+                }
+                return result;
+              };
+              const style = getComputedStyle(el);
+              const foreground = parse(style.outlineColor);
+              const background = parentBackground(el);
+              return {
+                outlineStyle: style.outlineStyle,
+                outlineWidth: Number.parseFloat(style.outlineWidth),
+                outlineColor: style.outlineColor,
+                ratio: foreground ? Number(contrast(foreground, background).toFixed(2)) : null,
+                focusVisible: el.matches(":focus-visible")
+              };
+            }""")
+            self.assertTrue(audit["focusVisible"], f"{label} must expose keyboard focus-visible state: {audit}")
+            self.assertEqual(audit["outlineStyle"], "solid", f"{label} must use a visible solid focus ring: {audit}")
+            self.assertGreaterEqual(audit["outlineWidth"], 2, f"{label} focus ring must be at least 2 CSS px: {audit}")
+            self.assertIsNotNone(audit["ratio"], f"{label} focus ring color must be measurable: {audit}")
+            self.assertGreaterEqual(audit["ratio"], 3.0, f"{label} focus indicator must reach 3:1 against its adjacent surface: {audit}")
+
     def test_progress_strip_and_calendar_are_keyboard_operable(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         first = self.page.locator('.progress-strip .day-block[data-day-target="day-01"]')
