@@ -27,7 +27,6 @@ Suggested prompt for a new conversation:
 ### Verified repository and CI
 
 - **Latest verified application/test commit:** `b9901cf47d2b7c64829654f53164bf2ab1ec263e` — `Use pinned CJK fonts in Seoul browser and A4 validation`.
-- **Current main HEAD (documentation checkpoint):** `36b2af186e15397654613e8cac12c9cbc17416dd` — `Refresh project checkpoint and close verified parity gates`.
 - **Current full validation:** [#49328167800](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328167800) — success. It passed schema/semantic validation, legacy migration preservation, canonical and Seoul candidate validation, 29 engine/renderer tests, 28 Chromium integration tests, two real-source CJK end-to-end tests, staging smoke test and schema JSON validation.
 - **Pages build/deployment:** [#49328163669](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328163669) — success. This is the existing Pages build behavior; it is not approval to publish or replace the Seoul sample with real trip data.
 - **Evidence artifacts:** browser/A4 artifact `16775982053`; Seoul migration candidate artifact `16775637122`. The current browser artifact includes desktop/mobile task-overview screenshots, the 11-page Seoul A4 PDF, the Japan reference PDF and the mixed JP/KR CJK reports.
