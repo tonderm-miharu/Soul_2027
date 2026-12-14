@@ -1140,6 +1140,7 @@ if(weatherCfg.enabled){{
  const cacheKey='trip:'+cfg.trip_id+':weather:v1';
  const weatherDays=cfg.weather_days||[];
  const defaults=((weatherCfg.fallback||{{}}).defaults)||[];
+ const forecastHorizon=Math.min(16,Math.max(1,Number(weatherCfg.forecast_days)||16));
  const fallbackFor=day=>{{
    const month=Number((day.date||'').slice(5,7));
    const region=day.region_id||'';
@@ -1151,7 +1152,7 @@ if(weatherCfg.enabled){{
    if(Number.isNaN(target.getTime()))return 'A valid date is required for a forecast.';
    const today=new Date();today.setHours(0,0,0,0);
    const daysAhead=Math.floor((target-today)/86400000);
-   const horizon=Math.min(16,Math.max(1,Number(weatherCfg.forecast_days)||16));
+   const horizon=forecastHorizon;
    if(daysAhead<0)return 'The forecast window for this date has passed.';
    if(daysAhead>=horizon)return 'Forecast not yet available for this date.';
    return 'Forecast unavailable; no saved or seasonal data.';
@@ -1193,15 +1194,15 @@ if(weatherCfg.enabled){{
  const refreshWeather=async()=>{{
    const now=new Date();const eligible=weatherDays.filter(day=>{{
      const date=new Date((day.date||'')+'T00:00:00');const ahead=Math.floor((date-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
-     return ahead>=0&&ahead<Math.min(16,Number(weatherCfg.forecast_days||16))&&day.coordinates&&Number.isFinite(day.coordinates.latitude)&&Number.isFinite(day.coordinates.longitude);
+     return ahead>=0&&ahead<forecastHorizon&&day.coordinates&&Number.isFinite(day.coordinates.latitude)&&Number.isFinite(day.coordinates.longitude);
    }});
    const groups=new Map();eligible.forEach(day=>{{const coords=day.coordinates;const key=coords.latitude.toFixed(4)+','+coords.longitude.toFixed(4);if(!groups.has(key))groups.set(key,{{coords,days:[]}});groups.get(key).days.push(day);}});
-   if(!groups.size){{weatherStatus.textContent='No days with coordinates fall within the 16-day forecast window.';return;}}
+   if(!groups.size){{weatherStatus.textContent='No days with coordinates fall within the '+forecastHorizon+'-day forecast window.';return;}}
    if(navigator.onLine===false){{weatherStatus.textContent='Offline · showing seasonal outlook or saved forecast.';renderWeather();return;}}
    weatherStatus.textContent='Updating forecast…';
    try{{
      for(const group of groups.values()){{
-       const p=new URLSearchParams({{latitude:String(group.coords.latitude),longitude:String(group.coords.longitude),daily:'weather_code,temperature_2m_max,temperature_2m_min',timezone:'auto',forecast_days:String(Math.min(16,Number(weatherCfg.forecast_days||16)))}});
+       const p=new URLSearchParams({{latitude:String(group.coords.latitude),longitude:String(group.coords.longitude),daily:'weather_code,temperature_2m_max,temperature_2m_min',timezone:'auto',forecast_days:String(forecastHorizon)}});
        const response=await fetch('https://api.open-meteo.com/v1/forecast?'+p.toString(),{{cache:'no-store'}});
        if(!response.ok)throw new Error('Forecast request failed: '+response.status);
        const result=await response.json();const daily=result.daily||{{}};
@@ -1211,7 +1212,7 @@ if(weatherCfg.enabled){{
        }});
      }}
      try{{localStorage.setItem(cacheKey,JSON.stringify(weatherCache));}}catch(e){{}}
-     weatherStatus.textContent='Forecast updated · Open-Meteo · 16-day maximum horizon';renderWeather();
+     weatherStatus.textContent='Forecast updated · Open-Meteo · '+forecastHorizon+'-day maximum horizon';renderWeather();
    }}catch(error){{
      weatherStatus.textContent='Forecast unavailable · showing seasonal outlook or saved data.';
      renderWeather();
