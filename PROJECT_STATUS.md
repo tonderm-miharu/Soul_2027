@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest application/test change:** `9454147965bd18e15ce82692fd9ed701074c83e4` — added automated WCAG AA contrast regression for core theme text tokens. Validation [#49298527040](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49298527040) was still running at the last check; Pages [#49298524627](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49298524627) completed successfully. Mobile search fix `2abd644711b85ba5eb0e12dc29f847c18b233b8a` was fully validated in CI [#49298121386](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49298121386); Pages deployment [#49298168742](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49298168742) succeeded. Always verify current `main` HEAD and latest Actions when resuming.  
+**Latest application/test change:** `9f91ee8f998961bf3d86f60a006608b59588b8d6` — contrast regression parser now accepts CSS hex and RGB color values. Validation [#49301069044](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301069044) was still running its Chromium integration suite at the last check; Pages [#49301065630](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301065630) succeeded. Mobile search fix `2abd644711b85ba5eb0e12dc29f847c18b233b8a` was fully validated in CI [#49298121386](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49298121386); Pages deployment [#49298168742](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49298168742) succeeded. Always verify current `main` HEAD and latest Actions when resuming.  
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
@@ -22,6 +22,14 @@ Suggested prompt for a new conversation:
 > Continue the Soul_2027 Master Trip Engine project. First read and verify the current state in [PROJECT_STATUS.md](https://github.com/tonderm-miharu/Soul_2027/blob/main/PROJECT_STATUS.md), then inspect the latest GitHub commits and Actions. Continue from its Next actions without reopening approved architecture decisions. Keep the checkpoint current as you work.
 
 ## Authoritative current checkpoint — 2026-12-14
+
+### Resume update — contrast regression test correction
+
+- Re-verified `main` at `47f98a075649db2e0e6abb486c2139fc83ba3996`. Previous contrast-test run [#49298527040](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49298527040) failed only in the newly added contrast browser test. The browser test tried to parse CSS custom-property values as `rgb()` only, while the actual dashboard tokens are expressed as hex values such as `#f5f5f5`; the colors were present and this was a test-parser defect, not a visual contrast failure.
+- Corrected `engine/test_browser.py` in commit `9f91ee8f998961bf3d86f60a006608b59588b8d6` to parse both 3/6-digit hex and `rgb()` values while rejecting unsupported/alpha formats. This keeps the browser check grounded in the actual computed CSS custom properties.
+- Validation [#49301069044](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301069044) reran schema, migration, renderer and engine checks successfully; Chromium integration tests were still in progress at the last poll. Pages [#49301065630](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301065630) succeeded. Do not mark the contrast regression green until the full workflow completes.
+- Next: confirm #49301069044; if green, add a separate reading-order regression covering landmark and core content order. Continue computed component contrast review and non-dialog keyboard paths. Real screen-reader and iOS Safari/PWA/offline checks remain device gates.
+
 
 ### Resume update — mobile search and keyboard path
 
