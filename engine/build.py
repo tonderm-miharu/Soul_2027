@@ -191,7 +191,7 @@ def build(
                         "font-style:normal;font-weight:400;font-display:block}"
                     )
                 if font_css:
-                    guide_html = guide_html.replace("</style>", "\\n".join(font_css) + "\\n</style>", 1)
+                    guide_html = guide_html.replace("</style>", "\n".join(font_css) + "\n</style>", 1)
                 cjk_font_manifest = {
                     "source_sha256": sha256(cjk_font_source),
                     "license_sha256": sha256(cjk_font_license),
