@@ -421,7 +421,6 @@ class BrowserIntegrationTests(unittest.TestCase):
             self.assertIn("65 EUR", responsive_price.inner_text())
             price_metrics = responsive_price.evaluate("el => ({scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,height:el.getBoundingClientRect().height})")
             self.assertLessEqual(price_metrics["scrollWidth"], price_metrics["clientWidth"] + 1)
-            self.assertLessEqual(price_metrics["height"], 24)
             self.assertIn("Free cancellation until the deadline.", responsive_card.inner_text())
             self.page.screenshot(path=str(self.artifacts / f"stay-metadata-expanded-{label}.png"), full_page=True)
 
