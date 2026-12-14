@@ -2,6 +2,7 @@
 import copy
 import json
 import os
+import shutil
 import tempfile
 import threading
 import unittest
@@ -16,7 +17,7 @@ from pypdf import PdfReader
 from playwright.sync_api import sync_playwright
 
 from engine.build import build
-from engine.cjk_fonts import JP_RANGES, _in_ranges, extract_guide_text
+from engine.cjk_fonts import HANGUL_RANGES, JP_RANGES, KR_RANGES, _in_ranges, extract_guide_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -179,6 +180,10 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
             cjk_font_source=source,
             cjk_font_license=license_file,
         )
+        seoul_candidate = os.environ.get("SEOUL_CANDIDATE_DIR")
+        if seoul_candidate:
+            cls.seoul_output = cls.output / "seoul"
+            shutil.copytree(Path(seoul_candidate), cls.seoul_output)
         cls.manifest = json.loads((cls.output / "build-manifest.json").read_text(encoding="utf-8"))
         handler = partial(SimpleHTTPRequestHandler, directory=str(cls.output))
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -199,6 +204,120 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
             cls.server.server_close()
             cls.thread.join(timeout=3)
         cls.temp.cleanup()
+
+    @unittest.skipUnless(os.environ.get("SEOUL_CANDIDATE_DIR"), "migrated Seoul candidate is supplied by the CI workflow")
+    def test_migrated_seoul_guide_uses_real_japanese_and_korean_subsets(self):
+        manifest = json.loads((self.seoul_output / "build-manifest.json").read_text(encoding="utf-8"))
+        guide_html = (self.seoul_output / "guide.html").read_text(encoding="utf-8")
+        guide_text = extract_guide_text(guide_html)
+        required_jp = {ord(char) for char in guide_text if _in_ranges(ord(char), JP_RANGES)}
+        required_kr = {ord(char) for char in guide_text if _in_ranges(ord(char), KR_RANGES)}
+        hangul = {ord(char) for char in guide_text if _in_ranges(ord(char), HANGUL_RANGES)}
+        self.assertIn("서울", guide_text)
+        self.assertTrue(hangul, "The Seoul candidate must exercise Hangul glyph coverage")
+
+        font_files = {
+            "jp": self.seoul_output / "assets/fonts/noto-serif-jp-subset.woff2",
+            "kr": self.seoul_output / "assets/fonts/noto-serif-kr-subset.woff2",
+        }
+        for language, font_path in font_files.items():
+            self.assertTrue(font_path.is_file(), f"The real Noto {language.upper()} subset must be generated")
+            self.assertEqual(font_path.read_bytes()[:4], b"wOF2")
+            subset_font = TTFont(font_path)
+            try:
+                cmap = subset_font.getBestCmap() or {}
+                required = required_jp if language == "jp" else required_kr
+                self.assertTrue(required.issubset(cmap), f"Every required {language.upper()} glyph must be present")
+            finally:
+                subset_font.close()
+            relative = str(font_path.relative_to(self.seoul_output)).replace("\\", "/")
+            self.assertIn(relative, manifest["outputs"])
+            self.assertIn(relative, manifest["asset_sha256"])
+            self.assertIn(font_path.name, manifest["cjk_fonts"]["generated"])
+
+        context = self.browser.new_context()
+        page = context.new_page()
+        font_responses = []
+        page.on("response", lambda response: font_responses.append({
+            "url": response.url, "status": response.status
+        }) if "noto-serif-" in response.url and response.url.endswith(".woff2") else None)
+        try:
+            page.goto(self.base_url + "/seoul/guide.html", wait_until="networkidle")
+            loaded = page.evaluate("""async () => {
+              const jp = await document.fonts.load('400 16px "Noto Serif JP"', '文化概要目次');
+              const kr = await document.fonts.load('400 16px "Noto Serif KR"', '서울');
+              await document.fonts.ready;
+              return {
+                jp_check: document.fonts.check('400 16px "Noto Serif JP"', '文化概要目次'),
+                kr_check: document.fonts.check('400 16px "Noto Serif KR"', '서울'),
+                jp_faces: jp.map(face => ({family: face.family, status: face.status})),
+                kr_faces: kr.map(face => ({family: face.family, status: face.status}))
+              };
+            }""")
+            self.assertTrue(loaded["jp_check"], loaded)
+            self.assertTrue(loaded["kr_check"], loaded)
+            self.assertTrue(any(face["family"] == "Noto Serif JP" and face["status"] == "loaded" for face in loaded["jp_faces"]), loaded)
+            self.assertTrue(any(face["family"] == "Noto Serif KR" and face["status"] == "loaded" for face in loaded["kr_faces"]), loaded)
+            self.assertTrue(all(item["status"] == 200 for item in font_responses), font_responses)
+            self.assertTrue(any("noto-serif-jp-subset.woff2" in item["url"] for item in font_responses), font_responses)
+            self.assertTrue(any("noto-serif-kr-subset.woff2" in item["url"] for item in font_responses), font_responses)
+            page.screenshot(path=str(self.artifacts / "seoul-guide-jp-kr-fonts-loaded.png"), full_page=True)
+            pdf_bytes = page.pdf(format="A4", print_background=True)
+            pdf_path = self.artifacts / "seoul-guide-jp-kr-fonts.pdf"
+            pdf_path.write_bytes(pdf_bytes)
+            pdf_reader = PdfReader(BytesIO(pdf_bytes))
+            pdf_text = "\n".join(item.extract_text() or "" for item in pdf_reader.pages)
+            self.assertIn("서울", pdf_text)
+            self.assertRegex(pdf_text, r"[ぁ-ヿ一-龯]")
+            self.assertTrue(all((item.extract_text() or "").strip() for item in pdf_reader.pages))
+            font_report = _embedded_font_report(pdf_bytes)
+            system_cjk_fallbacks = [item for item in font_report if "WenQuanYi" in item["base_font"]]
+            self.assertFalse(system_cjk_fallbacks, f"Seoul guide must not rely on a system CJK fallback: {system_cjk_fallbacks}")
+            embedded_outlines = [item for item in font_report if item["embedded_kind"] == "/CharProcs" and item["charproc_count"] > 0]
+            self.assertTrue(embedded_outlines, f"Expected embedded CJK glyph outlines: {font_report}")
+
+            page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
+            page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller !== null")
+            cache_state = page.evaluate("""async () => {
+              await navigator.serviceWorker.ready;
+              const names = ['noto-serif-jp-subset.woff2', 'noto-serif-kr-subset.woff2'];
+              const items = await Promise.all(names.map(async name => {
+                const url = new URL('./assets/fonts/' + name, location.href).href;
+                const response = await caches.match(url);
+                return {name, url, cached: !!response, status: response?.status ?? null};
+              }));
+              return items;
+            }""")
+            self.assertTrue(all(item["cached"] and item["status"] == 200 for item in cache_state), cache_state)
+            context.set_offline(True)
+            offline_result = page.evaluate("""async () => {
+              const names = ['noto-serif-jp-subset.woff2', 'noto-serif-kr-subset.woff2'];
+              return await Promise.all(names.map(async name => {
+                const response = await fetch('./assets/fonts/' + name);
+                const bytes = await response.arrayBuffer();
+                return {name, ok: response.ok, status: response.status, bytes: bytes.byteLength};
+              }));
+            }""")
+            self.assertTrue(all(item["ok"] and item["status"] == 200 and item["bytes"] > 0 for item in offline_result), offline_result)
+            (self.artifacts / "seoul-cjk-font-e2e-report.json").write_text(
+                json.dumps({
+                    "font_load": loaded,
+                    "font_responses": font_responses,
+                    "pdf_pages": len(pdf_reader.pages),
+                    "pdf_fonts": font_report,
+                    "system_cjk_fallback_fonts": system_cjk_fallbacks,
+                    "offline_cache": cache_state,
+                    "offline_fetch": offline_result,
+                    "subset_bytes": {language: path.stat().st_size for language, path in font_files.items()},
+                    "required_jp_glyphs": len(required_jp),
+                    "required_kr_glyphs": len(required_kr),
+                    "hangul_glyphs": len(hangul),
+                    "source_sha256": manifest["cjk_fonts"]["source_sha256"],
+                }, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+        finally:
+            context.close()
 
     def test_real_font_loads_embeds_in_pdf_and_is_precached_offline(self):
         font_relative = "assets/fonts/noto-serif-jp-subset.woff2"

@@ -77,6 +77,15 @@ def _render_blocks(blocks: list[dict[str, Any]]) -> str:
     return "".join(rendered)
 
 
+def _render_timeline_item(item: dict[str, Any]) -> str:
+    time_label = str(item.get("time_label", ""))
+    modifier = " timeline-item-long-time" if len(time_label) > 12 else ""
+    return (
+        f'<div class="timeline-item{modifier}"><span class="time">{_e(time_label)}</span>'
+        f'<span class="text">{_e(item.get("text", ""))}</span></div>'
+    )
+
+
 def _render_day(day: dict[str, Any]) -> str:
     day_date = str(day.get("date", ""))
     location = day.get("location") or {}
@@ -85,11 +94,7 @@ def _render_day(day: dict[str, Any]) -> str:
     date_main = _date(day_date, "%d")
     date_month = _date(day_date, "%b")
     weekday = _date(day_date, "%A")
-    timeline = "".join(
-        f'<div class="timeline-item"><span class="time">{_e(item.get("time_label", ""))}</span>'
-        f'<span class="text">{_e(item.get("text", ""))}</span></div>'
-        for item in day.get("timeline", [])
-    )
+    timeline = "".join(_render_timeline_item(item) for item in day.get("timeline", []))
     note_parts = []
     for note in day.get("notes", []):
         if isinstance(note, dict):
@@ -344,6 +349,6 @@ def render_guide(context: dict[str, Any]) -> str:
     reference_css = reference_css.replace("'JetBrains Mono', monospace", f"'JetBrains Mono', {cjk_fallbacks}, monospace")
     return f"""<!doctype html><html lang="{_e(trip.get("language", "en"))}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} · Travel guide</title><style>{reference_css}\n/* Engine print-PDF TOC page-number anchor; pinned reference CSS remains untouched. */\n.toc-item .toc-page-number {{ color:var(--aka); display:inline-block; min-width:24px; text-align:right; text-decoration:none; }}\n.toc-item .toc-page-number span {{ color:transparent; }}\n/* Keep variable-length cover highlights inside the A4 page without editing the pinned reference CSS. */\n.cover-features {{ left:45px; right:45px; width:auto; gap:8px 18px; text-align:left; }}\n.cover-features-grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; }}\n.cover-features-compact {{ display:flex; flex-wrap:wrap; justify-content:center; align-items:start; gap:8px 30px; }}\n.cover-features-compact .cover-feature {{ min-width:0; max-width:45%; }}\n.cover-feature {{ min-width:0; padding-left:8px; font-size:6pt; letter-spacing:1px; line-height:1.35; overflow-wrap:anywhere; }}\n</style></head><body>
+<title>{title} · Travel guide</title><style>{reference_css}\n/* Engine print-PDF TOC page-number anchor; pinned reference CSS remains untouched. */\n.toc-item .toc-page-number {{ color:var(--aka); display:inline-block; min-width:24px; text-align:right; text-decoration:none; }}\n.toc-item .toc-page-number span {{ color:transparent; }}\n/* Keep variable-length cover highlights inside the A4 page without editing the pinned reference CSS. */\n.cover-features {{ left:45px; right:45px; width:auto; gap:8px 18px; text-align:left; }}\n.cover-features-grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; }}\n.cover-features-compact {{ display:flex; flex-wrap:wrap; justify-content:center; align-items:start; gap:8px 30px; }}\n.cover-features-compact .cover-feature {{ min-width:0; max-width:45%; }}\n.cover-feature {{ min-width:0; padding-left:8px; font-size:6pt; letter-spacing:1px; line-height:1.35; overflow-wrap:anywhere; }}\n/* Long local/home-timezone labels need more room than the pinned reference's 60px time column. */\n.timeline-item-long-time {{ grid-template-columns:104px minmax(0,1fr); }}\n.timeline-item-long-time .time {{ font-size:7pt; line-height:1.35; overflow-wrap:break-word; }}\n</style></head><body>
 {cover_html}{toc}{overview_page}{features}{"".join(region_chapters)}{remaining_hotels}{reference_sections}{back_cover}
 </body></html>"""

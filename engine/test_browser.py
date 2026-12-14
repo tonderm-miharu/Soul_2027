@@ -1397,6 +1397,9 @@ class BrowserIntegrationTests(unittest.TestCase):
             "approx. 150 000 KRW / night",
         )
         self.assertNotIn("'amount':", "\n".join(self.page.locator(".region-page").all_inner_texts()))
+        long_time_label = self.page.locator(".timeline-item-long-time .time").first
+        self.assertGreater(long_time_label.evaluate("el => el.getBoundingClientRect().width"), 60)
+        self.page.screenshot(path=str(self.artifacts / "seoul-guide-timezone-label.png"), full_page=True)
         pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(pdf.startswith(b"%PDF"))
         self.assertGreater(pdf.count(b"/Type /Page"), 5)

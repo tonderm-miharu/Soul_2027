@@ -52,7 +52,7 @@ jobs:
       - name: Migrate legacy Seoul trip and validate candidate build
         run: |
           python tools/migrate_legacy_trip.py trip.json --output "$RUNNER_TEMP/seoul-2027.canonical.json" --report "$RUNNER_TEMP/seoul-2027-migration-report.json"
-          python -m engine.build --trip "$RUNNER_TEMP/seoul-2027.canonical.json" --output "$RUNNER_TEMP/seoul-2027-candidate"
+          python -m engine.build --trip "$RUNNER_TEMP/seoul-2027.canonical.json" --output "$RUNNER_TEMP/seoul-2027-candidate" --cjk-font-source "$RUNNER_TEMP/noto-cjk/NotoSerifCJK-Regular.ttc" --cjk-font-license "$RUNNER_TEMP/noto-cjk/LICENSE"
       - name: Upload Seoul migration candidate
         uses: actions/upload-artifact@v4
         with:
@@ -69,6 +69,7 @@ jobs:
         env:
           CJK_FONT_SOURCE: ${{ runner.temp }}/noto-cjk/NotoSerifCJK-Regular.ttc
           CJK_FONT_LICENSE: ${{ runner.temp }}/noto-cjk/LICENSE
+          SEOUL_CANDIDATE_DIR: ${{ runner.temp }}/seoul-2027-candidate
           BROWSER_ARTIFACT_DIR: ${{ runner.temp }}/browser-artifacts
         run: python -m unittest engine.test_cjk_font_e2e -v
       - name: Upload browser screenshots and A4 PDF
