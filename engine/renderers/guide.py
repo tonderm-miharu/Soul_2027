@@ -176,7 +176,7 @@ def render_guide(context: dict[str, Any]) -> str:
         dates = region.get("date_label") or (
             f'{_date(first, "%b %d")} – {_date(last, "%b %d")}' if first and last else ""
         )
-        theme_name = str(region.get("id", "")).replace("region-", "")
+        theme_name = str(region.get("id", "")).removeprefix("region-")
         theme = _e(theme_name)
         # Recognize themes from the pinned stylesheet itself, not a trip-specific list.
         # Unknown/custom classes fall back to the canonical region color.
