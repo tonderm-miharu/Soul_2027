@@ -115,13 +115,13 @@ class BrowserIntegrationTests(unittest.TestCase):
         cls.long_text_output = cls.output / "day-card-long-text"
         build(long_text_path, cls.long_text_output)
         task_data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))
-        task_data["tasks"] = [
+        task_data["tasks"].extend([
             {"id": "task-open", "text": "Reserve a bicycle", "status": "open", "priority": "urgent", "due_date": "2027-05-14", "category": "Booking"},
             {"id": "task-progress", "text": "Check the rail timetable", "status": "in_progress", "priority": "high", "due_date": "2027-05-15", "category": "Transport"},
             {"id": "task-done", "text": "Book accommodation", "status": "done", "priority": "medium", "due_date": "2027-05-14"},
             {"id": "task-cancelled", "text": "Discarded option", "status": "cancelled", "priority": "low"},
             {"id": "task-undated", "text": "Pack a travel adapter", "status": "open", "priority": "low", "url": "https://example.com/reference"},
-        ]
+        ])
         task_path = Path(cls.temp.name) / "task-overview-trip.json"
         task_path.write_text(json.dumps(task_data, ensure_ascii=False), encoding="utf-8")
         cls.task_output = cls.output / "task-overview"
@@ -363,7 +363,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(dialog.evaluate("(el) => el.open"))
         summary = dialog.locator(".task-overview-summary")
         self.assertEqual(summary.get_attribute("aria-live"), "polite")
-        expected = {"open": "2", "in_progress": "1", "done": "1", "cancelled": "1"}
+        expected = {"open": "3", "in_progress": "1", "done": "1", "cancelled": "1"}
         for task_status, count in expected.items():
             self.assertEqual(summary.locator(f'[data-task-count="{task_status}"]').inner_text(), count)
         self.assertEqual(dialog.locator(".task-group").count(), 2)
@@ -376,7 +376,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(summary.locator('[data-task-count="in_progress"]').inner_text(), "0")
         self.assertEqual(summary.locator('[data-task-count="done"]').inner_text(), "3")
         dialog.locator('[data-task-id="task-done"]').uncheck()
-        self.assertEqual(summary.locator('[data-task-count="open"]').inner_text(), "2")
+        self.assertEqual(summary.locator('[data-task-count="open"]').inner_text(), "3")
         self.assertEqual(summary.locator('[data-task-count="done"]').inner_text(), "2")
         reference = dialog.locator('[data-task-id="task-undated"]').locator("xpath=..").locator("a")
         self.assertEqual(reference.get_attribute("rel"), "noopener noreferrer")
