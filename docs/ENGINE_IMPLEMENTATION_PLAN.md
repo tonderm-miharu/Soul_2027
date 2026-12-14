@@ -826,3 +826,11 @@ Remaining parity/release work:
 - Test commit `1ebd3e74849431ed2eeb08c981b67a8a11045877`; CI #49268965523 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49268963520 succeeded.
 - Artifact 16741242345 visually reviewed at 1365, 768 and 390 px; category markers and timeline spacing are consistent. Existing reference CSS already supplies the intended treatment, so no CSS change was needed.
 - Next: POI/map affordances and missing-coordinate behavior, followed by notes/tasks hierarchy.
+
+
+### POI map actions and responsive metadata — 2026-12-14
+- Renderer commit `4364036971adfd0f4d0cd5f264d493c1a67038d3` groups each map action with its category/status metadata, notes and optional Details link; uses an SVG pin; and avoids empty map anchors. Safe map target order: explicit HTTP(S) map_url, map_query, address, numeric coordinates, location name.
+- Unit tests cover explicit/query/address/coordinate/name fallbacks, empty targets and unsafe schemes. Browser tests verify responsive POI stacking and no page overflow at tablet/mobile widths. CI #49269832047 passed; artifact 16741633362 visually reviewed.
+- Mobile Seoul screenshot exposed a long accommodation price overflow. Renderer commit `7a58adaaea769a0b0ddcdd1c885b1d9d5cb32a98` stacks the price below accommodation details and permits wrapping; short `65 EUR` stays compact. Browser test correction `8734d37f29059d8add04480b6326e74d24500f4b` measures actual text overflow rather than stretched grid height.
+- Final CI #49270851639 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49270848470 succeeded. Artifact 16741633362 was inspected: POI layout and mobile long-price behavior are readable.
+- Next: notes/tasks spacing and hierarchy, then sidebar/guide parity. Real-device Safari remains open.
