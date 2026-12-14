@@ -1126,7 +1126,7 @@ if(weatherCfg.enabled){{
 let lastFocus=null;
 document.querySelectorAll('[data-open-dialog]').forEach(button=>button.addEventListener('click',()=>{{
  const dialog=document.getElementById(button.dataset.openDialog);if(!dialog)return;
- lastFocus=menuDropdown?.contains(button)?menuBtn:button;menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');dialog.showModal();
+ lastFocus=button.closest('#menuDropdown')?menuBtn:button;menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');dialog.showModal();
 }}));
 document.querySelectorAll('dialog').forEach(dialog=>{{
  dialog.querySelector('.dialog-close')?.addEventListener('click',()=>dialog.close());
@@ -1140,7 +1140,7 @@ document.querySelectorAll('dialog').forEach(dialog=>{{
   if(event.shiftKey&&(active===first||active===dialog||!dialog.contains(active))){{event.preventDefault();last.focus();}}
   else if(!event.shiftKey&&(active===last||!dialog.contains(active))){{event.preventDefault();first.focus();}}
  }});
- dialog.addEventListener('close',()=>lastFocus?.focus());
+ dialog.addEventListener('close',()=>requestAnimationFrame(()=>{{const target=lastFocus&&lastFocus.getClientRects().length?lastFocus:menuBtn;target?.focus();}}));
 }});
 document.querySelectorAll('[data-day-target]').forEach(link=>link.addEventListener('click',event=>{{
  event.preventDefault();

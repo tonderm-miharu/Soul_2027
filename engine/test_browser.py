@@ -364,6 +364,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(news.evaluate("(el) => el.contains(document.activeElement)"))
         self.page.keyboard.press("Escape")
         self.assertFalse(news.evaluate("(el) => el.open"))
+        self.page.wait_for_function("document.activeElement === document.getElementById('menuBtn')")
         self.assertTrue(menu_button.evaluate("(el) => document.activeElement === el"))
 
     def test_mobile_layout_and_a4_guide_pdf(self):
