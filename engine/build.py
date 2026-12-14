@@ -232,7 +232,7 @@ def build(
             "cjk_fonts": cjk_font_manifest,
             "outputs": ["trip.canonical.json", "build-model.json", "itinerary.html", "guide.html", "service-worker.js", "manifest.webmanifest", *asset_paths],
             "renderers": {"dashboard": "foundation", "editorial_guide": "foundation"},
-            "parity_status": "not_yet_compared_to_japan_2026",
+            "parity_status": "dashboard_parity_in_progress_a4_reviewed",
         }
         (temporary / "build-manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
@@ -259,7 +259,7 @@ def main() -> int:
         print(f"Build failed: {error}", file=sys.stderr)
         return 1
     print(f"Renderer foundation staging build written to: {result}")
-    print("Visual/interaction parity with Japan 2026 has not yet been verified.")
+    print("A4 guide composition has been reviewed against Japan 2026; complete dashboard visual/interaction parity remains in progress.")
     return 0
 
 
