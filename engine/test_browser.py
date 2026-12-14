@@ -80,6 +80,12 @@ class BrowserIntegrationTests(unittest.TestCase):
         weather_path.write_text(json.dumps(weather_data, ensure_ascii=False), encoding="utf-8")
         cls.weather_output = cls.output / "weather"
         build(weather_path, cls.weather_output)
+        future_weather_data = json.loads(json.dumps(weather_data))
+        future_weather_data["weather"]["fallback"] = {"strategy": "none", "defaults": []}
+        future_weather_path = Path(cls.temp.name) / "future-weather-trip.json"
+        future_weather_path.write_text(json.dumps(future_weather_data, ensure_ascii=False), encoding="utf-8")
+        cls.future_weather_output = cls.output / "future-weather"
+        build(future_weather_path, cls.future_weather_output)
         live_weather_data = json.loads(json.dumps(weather_data))
         live_today = date.today()
         live_weather_data["trip"]["start_date"] = live_today.isoformat()
@@ -1102,6 +1108,15 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertIn("Mild and partly cloudy", card.inner_text())
         self.assertIn("Seasonal reference", card.inner_text())
         self.page.screenshot(path=str(self.artifacts / "weather-seasonal-fallback.png"), full_page=True)
+
+    def test_future_weather_without_fallback_explains_forecast_window(self):
+        self.page.goto(self.base_url + "/future-weather/itinerary.html", wait_until="networkidle")
+        self.page.locator('.view-btn[data-open-dialog="weather-dialog"]').click()
+        card = self.page.locator("#weather-grid .weather-card").first
+        self.assertIn("Forecast not yet available for this date.", card.inner_text())
+        self.assertNotIn("No weather data configured", card.inner_text())
+        self.assertIn("No days with coordinates fall within the 16-day forecast window.", self.page.locator("#weather-status").inner_text())
+
 
     def test_live_weather_refresh_updates_inline_detail_and_dialog(self):
         today = date.today()
