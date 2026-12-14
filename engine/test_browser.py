@@ -352,6 +352,7 @@ class BrowserIntegrationTests(unittest.TestCase):
             self.assertFalse(dialog.evaluate("(el) => el.open"), f"Backdrop did not dismiss {dialog_id}")
             self.assertTrue(trigger.evaluate("(el) => document.activeElement === el"), f"Focus was not restored for {dialog_id}")
 
+        self.page.set_viewport_size({"width": 390, "height": 844})
         menu_button = self.page.locator("#menuBtn")
         menu_button.click()
         self.page.locator('#menuDropdown [data-open-dialog="news-dialog"]').click()
