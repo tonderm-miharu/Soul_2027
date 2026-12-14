@@ -81,6 +81,11 @@ class BrowserIntegrationTests(unittest.TestCase):
         cls.weather_output = cls.output / "weather"
         build(weather_path, cls.weather_output)
         future_weather_data = json.loads(json.dumps(weather_data))
+        future_start = date.today() + timedelta(days=30)
+        future_weather_data["trip"]["start_date"] = future_start.isoformat()
+        future_weather_data["trip"]["end_date"] = (future_start + timedelta(days=1)).isoformat()
+        for index, future_day in enumerate(future_weather_data["days"]):
+            future_day["date"] = (future_start + timedelta(days=index)).isoformat()
         future_weather_data["weather"]["fallback"] = {"strategy": "none", "defaults": []}
         future_weather_path = Path(cls.temp.name) / "future-weather-trip.json"
         future_weather_path.write_text(json.dumps(future_weather_data, ensure_ascii=False), encoding="utf-8")
