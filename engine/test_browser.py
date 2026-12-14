@@ -562,22 +562,24 @@ class BrowserIntegrationTests(unittest.TestCase):
     def test_keyboard_focus_indicators_meet_non_text_contrast(self):
         self.page.goto(self.base_url + "/weather/itinerary.html", wait_until="networkidle")
         first_day = self.page.locator("#day-day-01")
-        first_day.locator(".day-toggle").click()
-
         targets = [
             ("progress day button", self.page.locator('.progress-strip .day-block[data-day-target="day-01"]')),
             ("day card toggle", first_day.locator(".day-toggle")),
             ("day task checkbox", first_day.locator(".day-task-item input.day-task-checkbox")),
         ]
 
-        self.page.locator('.view-btn[data-open-dialog="calendar-dialog"]').click()
-        calendar = self.page.locator("#calendar-dialog")
-        targets.append(("calendar day link", calendar.locator(".calendar-cell:not(.calendar-outside)").first))
+        def tab_to(target, label, max_tabs=120):
+            for _ in range(max_tabs):
+                if target.evaluate("(el) => document.activeElement === el"):
+                    return
+                self.page.keyboard.press("Tab")
+            self.fail(f"Could not reach {label} through normal Tab navigation")
 
+        # Start from the document's initial focus position and traverse the real tab order.
+        tab_to(targets[0][1], targets[0][0])
         for label, target in targets:
-            target.focus()
-            self.page.keyboard.press("Tab")
-            self.page.keyboard.press("Shift+Tab")
+            if not target.evaluate("(el) => document.activeElement === el"):
+                tab_to(target, label)
             audit = target.evaluate("""el => {
               const parse = value => {
                 const match = String(value).match(/rgba?\\(([^)]+)\\)/);
@@ -629,6 +631,30 @@ class BrowserIntegrationTests(unittest.TestCase):
             self.assertGreaterEqual(audit["outlineWidth"], 2, f"{label} focus ring must be at least 2 CSS px: {audit}")
             self.assertIsNotNone(audit["ratio"], f"{label} focus ring color must be measurable: {audit}")
             self.assertGreaterEqual(audit["ratio"], 3.0, f"{label} focus indicator must reach 3:1 against its adjacent surface: {audit}")
+
+            if label == "day card toggle":
+                self.page.keyboard.press("Enter")
+            if label == "day task checkbox":
+                self.page.locator('.view-btn[data-open-dialog="calendar-dialog"]').click()
+                calendar = self.page.locator("#calendar-dialog")
+                calendar_day = calendar.locator(".calendar-cell[data-day-target]").first
+                tab_to(calendar_day, "calendar day link")
+                calendar_audit = calendar_day.evaluate("""el => {
+                  const style = getComputedStyle(el);
+                  const color = style.outlineColor.match(/rgba?\\(([^)]+)\\)/);
+                  const background = getComputedStyle(el.parentElement).backgroundColor.match(/rgba?\\(([^)]+)\\)/);
+                  if (!color || !background) return {outlineStyle: style.outlineStyle, outlineWidth: parseFloat(style.outlineWidth), ratio: null, focusVisible: el.matches(":focus-visible")};
+                  const parse = value => value.split(",").map(part => Number.parseFloat(part.trim()));
+                  const fg = parse(color[1]), bg = parse(background[1]);
+                  const linear = value => { const c = value / 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
+                  const lum = c => .2126 * linear(c[0]) + .7152 * linear(c[1]) + .0722 * linear(c[2]);
+                  const values = [lum(fg), lum(bg)].sort((a,b) => b-a);
+                  return {outlineStyle: style.outlineStyle, outlineWidth: parseFloat(style.outlineWidth), ratio: Number(((values[0]+.05)/(values[1]+.05)).toFixed(2)), focusVisible: el.matches(":focus-visible")};
+                }""")
+                self.assertTrue(calendar_audit["focusVisible"], f"calendar day link must expose keyboard focus-visible state: {calendar_audit}")
+                self.assertEqual(calendar_audit["outlineStyle"], "solid", f"calendar day link must use a visible solid focus ring: {calendar_audit}")
+                self.assertGreaterEqual(calendar_audit["outlineWidth"], 2, f"calendar day link focus ring must be at least 2 CSS px: {calendar_audit}")
+                self.assertGreaterEqual(calendar_audit["ratio"] or 0, 3.0, f"calendar day link focus indicator must reach 3:1: {calendar_audit}")
 
     def test_progress_strip_and_calendar_are_keyboard_operable(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
