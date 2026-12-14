@@ -800,6 +800,7 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .filter-row {{ display: none !important; }}
   .filter-row.mobile-open {{ display: block !important; position: absolute; top: calc(100% - 1px); left: 14px; right: 14px; padding: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 12px 28px #000b; z-index: 20; }}
   .filter-row.mobile-open .filter-buttons {{ display: flex; flex-wrap: wrap; gap: 5px; }}
+  .filter-row.mobile-open .filter-btn[data-tag] {{ display: flex !important; }}
   .filter-row.mobile-open .filter-btn .tag-icon {{ display: block; width: 22px; height: 22px; flex-shrink: 0; stroke: #9ca3af; stroke-width: 2; fill: none; }}
   .menu-item[data-mobile-filter-toggle] {{ display: block !important; }}
   .nav-right {{ display: flex !important; align-items: center; width: auto; min-width: 0; margin: 0; gap: 0; }}
