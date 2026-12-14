@@ -40,9 +40,16 @@ def build_model(data: dict[str, Any]) -> dict[str, Any]:
             for stop in sorted(day.get("stops", []), key=lambda item: item.get("order", 0))
         ]
         day_tasks = [tasks[task_id] for task_id in day.get("task_ids", [])]
+        day_location = locations.get(day.get("location_id"))
+        overnight_location = (
+            locations.get(accommodation.get("location_id"))
+            if accommodation and accommodation.get("location_id")
+            else None
+        ) or day_location
         resolved_days.append({
             **day,
-            "location": locations.get(day.get("location_id")),
+            "location": day_location,
+            "overnight_location": overnight_location,
             "weather_location": locations.get(day.get("weather_location_id")),
             "stay": stay,
             "accommodation": accommodation,
