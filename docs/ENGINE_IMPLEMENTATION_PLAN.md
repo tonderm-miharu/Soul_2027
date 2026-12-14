@@ -774,3 +774,11 @@ Remaining parity/release work:
 - Current main HEAD `f873788fa47da9cca9a4c5b148d48b3e7b130ab5`; CI #49172341656 passed all validation, migration, renderer, Chromium, PDF and staging smoke steps. Pages build/deployment #49172340057 succeeded.
 - Commit f873788 adds browser coverage for rendered timeline category markers. Artifact 16700178718 was inspected at desktop/mobile screenshot level; real iOS Safari/device testing remains open.
 - Resume from `PROJECT_STATUS.md` Next actions. Highest priority remains day-card metadata and remaining dashboard visual parity; keep all evidence levels distinct.
+
+
+### Day-card header metadata refinement — 2026-12-14
+- Renderer commit `db075e63b503c0c8a864433836d8eed1f947c475` refines the day header to match the pinned Japan reference's information hierarchy: location in the heading, title and optional subtitle on a single secondary line, and accommodation name with canonical price/tag icons in the right-hand metadata column.
+- Expanded accommodation detail now displays canonical provider, booking status, payment status, meal plan, cancellation deadline/policy, room notes and price. Unknown booking/payment states are not rendered. Provider CSS classes are allow-listed and all dynamic values remain escaped.
+- Regression test was expanded for title/subtitle and stay metadata. Initial CI #49257844549 failed because the test fixture did not associate its stay with a day; fixture correction commit `661af5c8e313b1c07f46f95ac9b1b7c4ca23dcc4` attaches `stay-01` to `day-01`.
+- Full CI #49258139865 passed all jobs, including renderer and Chromium tests; Pages workflow #49258138092 succeeded. Artifact 16736661887 was inspected at desktop, 768 px tablet and mobile sizes. This is browser screenshot evidence only, not device verification.
+- Next: consolidated visual parity audit across day cards and sidebar. Keep Japan reference fixtures immutable and Seoul publication unchanged without explicit approval.

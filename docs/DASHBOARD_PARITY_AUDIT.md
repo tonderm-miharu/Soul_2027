@@ -27,8 +27,8 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 | Sidebar timezones | Configured clocks rendered in sidebar and mobile header | **Implemented; automated-tested** | Mobile visibility assertion passed in CI #49157950301; inspect the latest mobile artifact visually and verify live clock updates |
 | Sidebar calendar | Real Monday-first month grid generated from actual trip dates | **Implemented functionally** | Compare visual density, selected/today state and sidebar behavior |
 | Sidebar news and news modal | Optional RSS feed, sanitized links, browser cache, sidebar and dialog | **Implemented with different source model** | Review visual parity, empty/error states and live provider reliability |
-| Day-card date/location/title/subtitle | Canonical date and location/title fields | **Partial** | Compare hierarchy, date box, day metadata and spacing |
-| Day-card accommodation and booking badges | Stay price, meal plan, status and warning notes; A4 guide now formats canonical money objects using display override or amount/currency fallback | **Partial** | Dashboard accommodation/provider/payment/cancellation badge vocabulary remains partial; preserve unknown rather than inventing |
+| Day-card date/location/title/subtitle | Canonical date/location plus a combined title–subtitle line; phase-colored date box | **Implemented; automated-tested; visually-reviewed (desktop/tablet/mobile)** | Consolidated audit still needs to compare spacing, typography and information density against the reference |
+| Day-card accommodation and booking badges | Header shows canonical accommodation name, price and tag icons; expanded detail shows provider, known booking/payment status, meal plan, cancellation deadline/policy and room notes | **Partial; renderer unit-tested; header visually-reviewed** | Continue comparing expanded detail badge hierarchy and density; suppress unknown statuses and never infer missing values |
 | Day-card tag icons | Canonical tag definitions and generated SVG/emoji icons | **Partial** | Match icon size, placement, color and reference icon vocabulary |
 | Inline weather and weather details | Seasonal fallback inline; optional Open-Meteo live forecast and weather dialog | **Partial** | Verify live values update inline details consistently; match reference detail fields and badges |
 | Day timeline | Canonical typed timeline with time, description and status | **Partial** | Match reference timeline type icons, visual density and labels |
@@ -207,3 +207,12 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Current main HEAD `f873788fa47da9cca9a4c5b148d48b3e7b130ab5`; full CI #49172341656 passed, including Chromium integration and screenshot/PDF generation.
 - Browser regression coverage now exercises the rendered timeline category markers. Latest artifact 16700178718 reviewed at desktop and mobile; this does not establish real-device Safari parity.
 - Latest Pages workflow #49172340057 succeeded. Seoul remains a staging pilot; no publication approval is implied.
+
+
+### Day-card header metadata refinement — 2026-12-14
+- Renderer commit `db075e63b503c0c8a864433836d8eed1f947c475` combines the day title and optional subtitle on one reference-style line. The header's right column now groups canonical accommodation name, price and day tag icons into a compact metadata treatment.
+- Expanded accommodation details now render only canonical stay fields: provider, known booking status, known payment status, meal plan, cancellation deadline/policy, room notes and price. Unknown booking/payment values are omitted. Provider CSS classes use an allow-list; dynamic text is escaped.
+- Renderer regression test covers the title/subtitle line and Booking, pay-on-site, breakfast and cancellation details. The first run failed because the fixture stay was not attached to a day; test fixture correction commit `661af5c8e313b1c07f46f95ac9b1b7c4ca23dcc4` links `stay-01` to `day-01`.
+- CI #49258139865 passed all jobs; Pages build/deployment #49258138092 succeeded.
+- Artifact 16736661887 was visually inspected at desktop 1365 px, tablet 768 px and mobile 390 px. The desktop/tablet header metadata alignment is visible; mobile intentionally hides the accommodation/tag column. Expanded badge content is unit-tested but was not separately screenshot-reviewed in this artifact.
+- Remaining: consolidated audit of all day-card/sidebar hierarchy and further visual comparison of expanded accommodation details. No real-device Safari claim; no canonical trip data or published Seoul output changed.

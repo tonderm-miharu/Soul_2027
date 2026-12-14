@@ -1,6 +1,6 @@
 # Project status and continuation checkpoint
 
-**Last updated:** 2026-12-13 (UTC)  
+**Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
 **Latest verified application/test commit:** `f873788fa47da9cca9a4c5b148d48b3e7b130ab5`; full validation [#49172341656](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172341656) passed all jobs, including Chromium, PDF and staging checks. Pages deployment [#49172340057](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172340057) succeeded. The current documentation checkpoint was refreshed after this code/test commit. Always verify current `main` HEAD and latest Actions when resuming.  
@@ -21,32 +21,29 @@ Suggested prompt for a new conversation:
 
 > Continue the Soul_2027 Master Trip Engine project. First read and verify the current state in [PROJECT_STATUS.md](https://github.com/tonderm-miharu/Soul_2027/blob/main/PROJECT_STATUS.md), then inspect the latest GitHub commits and Actions. Continue from its Next actions without reopening approved architecture decisions. Keep the checkpoint current as you work.
 
-## Authoritative current checkpoint — 2026-12-13
+## Authoritative current checkpoint — 2026-12-14
 
-> This section is authoritative and supersedes older pending/next/latest statements in the historical notes below. Always verify current `main` HEAD and latest Actions when resuming.
+> This section is authoritative and supersedes older pending/next/latest statements in the historical notes below. The implementation state and Actions were re-verified on 2026-12-14.
 
-- **Current main HEAD:** `f873788fa47da9cca9a4c5b148d48b3e7b130ab5` — `Exercise rendered timeline category markers in browser fixture`.
-- **Latest full validation:** [CI #49172341656](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172341656), all steps passed: schema/semantic validation, legacy migration, canonical and candidate validation, engine/renderer tests, Chromium integration, browser screenshots/A4 PDF and staging smoke test.
-- **Latest Pages build/deployment:** [#49172340057](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172340057), success. This is a build/deployment result, not approval to replace/publish the Seoul candidate as the live product.
-- **Visual artifact:** [16700178718](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49172341656) downloaded and inspected. Desktop and mobile Seoul candidate screenshots were reviewed. The desktop retains phase strip, header/filter controls, clocks, calendar/news sidebar and day cards; mobile retains compact phase/header controls and readable stacked day cards. The artifact includes sample dashboard, reference screenshots, tablet screenshots, guide PDFs and state screenshots. This is automated-browser screenshot review, not real iOS Safari/device verification.
-- **Latest delta since prior verified application checkpoint:** commit `f873788fa47da9cca9a4c5b148d48b3e7b130ab5` adds a browser regression assertion exercising the rendered timeline category markers. It passed the full Chromium workflow. The preceding documentation checkpoint commit `6e8c231dd0f0147bc15c1e6ea18d105b35f427d5` records previously verified A4 cover/money rendering fixes and dashboard audit state.
-- **A4 cover dates:** renderer commit `982e9cda74ba0bbd51a1b8d00f43ba405d3de7bc` formats fallback date ranges as editorial month/day labels (e.g. `June 22–30, 2027`) while respecting explicit `cover.date_label`. Browser test verifies canonical sample and Seoul candidate. CI #49171464460 passed; cover screenshot in artifact 16700416645 inspected.
-- **Guide accommodation prices:** renderer commit `19a1fd87ac43bf619a058ab54d10186da08a1f01` formats canonical money objects using `display_override`, or amount + currency fallback, rather than serializing the object into the PDF. Browser test asserts the Seoul hotel displays `approx. 150 000 KRW / night` and no raw money object appears. Assertion correction commit `87c874b4ed70bc60b4d2f840eae7e7b8a195c415`; CI #49171908329 passed.
-- **News state coverage:** successful feed + fresh cache, empty feed, provider failure without cache, and stale cache fallback are automated-tested. CI #49170843738 passed; state screenshots were visually reviewed.
-- **Dialogs:** Escape close and focus restoration to the invoking desktop button are tested. Backdrop dismissal and full keyboard traversal remain unverified.
-- **Weather:** seasonal fallback and mocked live Open-Meteo response update inline day cards, expanded details and dialog; CI #49169077879 passed. Real provider uptime/network reliability and stale/error-cache behavior remain unverified.
-- **Dashboard:** phase overview, day-card metadata, selected calendar state, POI/map links, weather, notes/tasks, timeline, clocks and responsive breakpoints have varying automated coverage. Refer to `docs/DASHBOARD_PARITY_AUDIT.md` for component-by-component status; do not interpret a passed CI run as complete visual parity.
-- **Release guardrails:** Master Schema 1.0 approved; Japan 2026 reference fixtures immutable; Seoul 2027 remains a staging pilot/sample, not approved for publication. Never overwrite published `docs/` or legacy `trip.json` without explicit owner approval.
+- **Latest verified implementation/test commit:** `661af5c8e313b1c07f46f95ac9b1b7c4ca23dcc4` — `Attach stay metadata to the tested day fixture`. It follows renderer commit `db075e63b503c0c8a864433836d8eed1f947c475` — `Refine canonical day-card accommodation metadata`.
+- **Latest full validation:** [CI #49258139865](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49258139865), completed successfully. Schema/semantic validation, legacy migration preservation, canonical and Seoul candidate validation, Python compile, renderer tests, Chromium integration, screenshot/A4 PDF upload and staging smoke test all passed.
+- **Latest Pages build/deployment:** [#49258138092](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49258138092), success. This remains a deployment/build result only; it is not approval to replace/publish the Seoul candidate as the live product.
+- **CI correction history:** first renderer validation [#49257844549](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49257844549) failed one new renderer test because the test fixture updated a stay but did not link it to a day. The test now explicitly attaches `stay-01` to `day-01`; rerun #49258139865 passed. No product/schema decision was changed.
+- **Implemented day-card metadata refinement:** canonical day subtitle now shares the reference-style title line (`title – subtitle`); the desktop/tablet header keeps accommodation name above a compact row containing canonical price and day tag icons. Expanded accommodation details now render provider, known booking status, known payment status, meal plan, cancellation deadline/policy, room notes and price from canonical stay data. Unknown booking/payment states are omitted rather than presented as facts. Provider classes are allow-listed; all user-supplied text is HTML-escaped.
+- **Test coverage:** renderer test now asserts title/subtitle hierarchy and provider, payment, meal and cancellation metadata. This is automated-tested by CI #49258139865. It does not imply every badge state has a visual screenshot review.
+- **Visual artifact:** [16736661887](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49258139865) downloaded and inspected. Seoul candidate screenshots were reviewed at desktop (1365 px), tablet (768 px) and mobile (390 px). Desktop/tablet show the accommodation name, price and tag icons in the right-hand header column; mobile intentionally hides that column and retains readable date/title content. Calendar/sidebar and responsive header were also reviewed. This is automated-browser screenshot review, not real iOS Safari/device verification.
+- **Next parity focus:** the first day-card metadata pass and current header/sidebar/calendar screenshot review are complete. Continue the consolidated visual parity audit across day cards and sidebar, then resume P1 timeline density/marker refinement and remaining POI/map, notes/tasks and weather visual comparison.
+- **Release guardrails remain unchanged:** Master Schema 1.0 approved; Japan 2026 reference fixtures immutable; Seoul 2027 remains a staging pilot/sample, not approved for publication. Never overwrite published `docs/` or legacy `trip.json` without explicit owner approval.
 
 ## Next actions — continue in this order
 
 ### P0 — remaining high-visibility parity
-1. Continue day-card header metadata refinement: compare date/location/title/subtitle, accommodation details, badges and tag presentation to the Japan reference. Use canonical fields only; unknown booking/provider/payment states must remain unknown.
-2. Finish desktop/tablet/mobile header and sidebar/calendar comparison using latest successful artifacts. Sticky shell, responsive clocks, All-filter label, complete-month calendar and phase markers have automated coverage; only reopen if visual regression is found.
-3. Continue the consolidated visual parity audit across day cards and sidebar, distinguishing structural, automated, visual and device evidence.
+1. Continue the consolidated visual parity audit across day cards and sidebar, distinguishing structural, automated, visual and device evidence. The first date/location/title/subtitle and accommodation metadata pass is implemented and CI-tested; desktop/tablet/mobile artifacts were reviewed.
+2. Finish any remaining day-card hierarchy gaps found by the consolidated audit. Compare date box, title/location density, accommodation presentation and tag/icon treatment to the pinned Japan reference. Keep canonical-only data and do not infer booking/provider/payment states.
+3. Reopen header/sidebar/calendar work only if the consolidated review identifies a specific visual regression; current desktop/tablet/mobile screenshots have been reviewed.
 
 ### P1 — day-card information hierarchy
-4. Continue timeline category density/markers and visual comparison. Category marker regression now has browser coverage; finer visual parity remains open.
+4. Continue timeline category density/markers and visual comparison. Category marker regression has browser coverage; finer visual parity remains open.
 5. Refine POI/map affordances and missing-coordinate behavior; coordinate-based safe links are tested, broader provider choice/visual parity remains open.
 6. Compare notes/tasks spacing and hierarchy to the reference. Typed note icons and checkbox checked appearance are automated-tested and visually reviewed; cross-reload persistence is not verified.
 7. Weather seasonal fallback and mocked live-response integration are automated-tested and visually reviewed. Real provider uptime, actual network reliability and stale/error-cache behavior remain unverified.
