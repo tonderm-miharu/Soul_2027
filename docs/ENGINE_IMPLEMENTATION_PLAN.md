@@ -555,7 +555,7 @@ Remaining parity/release work:
 - Inspected the actual Chromium screenshots from CI run #180 (`49154979600`) at desktop and 768 px. The day-level phase navigation now renders horizontally with all 9 day controls, and the 768 px header remains non-overlapping. This is a verified structural improvement, not yet full visual parity with Japan 2026.
 - The previous CI #172 screenshot exposed a nested `.progress-phases` wrapper that caused the day buttons to stack vertically. The wrapper was removed, and CI #180 passed the updated browser test asserting the flat structure and day navigation interaction.
 - Inspected the generated A4 guide PDF (11 pages) against the 42-page Japan 2026 reference. The cover, contents, overview and day-card styles render; however, Seoul sample guide region headings were invisible because the reference CSS only defines colored header backgrounds for Japan-specific region classes. A fallback background based on each guide region's color (or slate fallback) has now been added, with a renderer test. CI #186 passed with this fix.
-- The candidate PDF is an 11-page sample itinerary. Page count is not comparable to the 42-page Japan reference because the content volume differs significantly. A full editorial parity assessment remains open.
+- The candidate PDF is an 11-page sample itinerary. Page count is not comparable to the 45-page Japan reference because the content volume differs significantly. A full editorial parity assessment remains open.
 
 
 ### Dashboard footer and non-Japan guide theme cleanup — 2026-12-13
@@ -906,7 +906,7 @@ Remaining:
 - The Seoul migration staging build now receives the pinned official Noto Serif CJK TTC and matching OFL license. Its generated JP subset is 6,332 bytes and KR subset 7,156 bytes; glyph coverage, browser loading, PDF embedding/extractability, absence of WenQuanYi fallback and offline service-worker retrieval are all tested. The source TTC is not committed.
 - The eight-day/two-region Japanese stress guide remains green: 214 required glyphs, 116,740-byte JP subset, seven A4 pages and offline HTTP 200 retrieval.
 - Long dual-timezone labels receive an engine-only 104px time column when the authored label exceeds 12 characters. The pinned Japan reference CSS is unchanged; the Seoul A4 page now avoids the previous narrow vertical wrapping.
-- Verified A4 counts: pinned Japan reference 42 pages; Seoul migration pilot 11 pages; canonical two-day sample four pages. All 11 Seoul pages have been visually reviewed; the 42-page reference contact sheet and selected full-resolution pages have been checked.
+- Verified A4 counts: pinned Japan reference 45 pages with intended web fonts loaded; Seoul migration pilot 11 pages; canonical two-day sample four pages. All 11 Seoul pages have been visually reviewed; the 42-page reference contact sheet and selected full-resolution pages have been checked.
 - Full validation [#49328167800](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328167800) passed: 29 engine/renderer tests, 28 Chromium integration tests and two real-source CJK browser/PDF/offline tests. Pages [#49328163669](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328163669) succeeded.
 - Remaining gates are physical iOS Safari/PWA/offline testing, real weather/news provider reliability, owner review of migrated Seoul content, and explicit release approval. VoiceOver is out of scope.
 
@@ -935,3 +935,10 @@ The product objective is a **reusable trip template/engine for future itinerarie
 - Removed the renderer's hard-coded list of Japan region names. The renderer now reads the immutable guide stylesheet, discovers its supported `.region-header.*` theme selectors and derives a matching class from the semantic region ID (including the existing `region-` prefix convention).
 - Regions without a matching reference theme use the optional validated `guide.regions[].color` hex value, with a neutral fallback. Canonical data does not store CSS class names; the Japan reference CSS and production trip data remain unchanged.
 - Regression tests cover Osaka/Kyoto reference theme retention, generic region IDs and custom color fallback. Full schema/engine/Chromium/CJK validation is pending on the latest code commit; do not mark this work verified until it passes.
+
+
+### Deterministic font-loaded Japan A4 reference — 2026-12-14
+
+- A fresh full validation artifact `16805200163` from run `49380233038` contains a 45-page A4 Japan reference PDF with Noto Serif JP, Inter and Playfair Display embedded. The prior 42-page artifact `16782446257` used fallback WenQuanYi Zen Hei and Liberation fonts, so it was not a valid typography/pagination baseline.
+- The current font-loaded 45-page reference contact sheet and selected full-resolution pages were reviewed. The pinned source contains a few sparse continuation pages; they are part of the source output and were not altered.
+- `engine/test_browser.py` now waits for network idle and `document.fonts.ready`, checks the four expected web font families, and asserts the 45-page reference result. Commit `9e9348e36764d4f39efefa9cf0bca0e7dba3ed69`; validation run `49381057879` pending.
