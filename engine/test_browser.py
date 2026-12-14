@@ -293,6 +293,29 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertIn("Free cancellation until the deadline.", card.inner_text())
         self.assertIn("Quiet room overlooking the valley.", card.inner_text())
         self.page.screenshot(path=str(self.artifacts / "stay-metadata-expanded.png"), full_page=True)
+        for width, label in ((768, "tablet"), (390, "mobile")):
+            self.page.set_viewport_size({"width": width, "height": 1024 if width == 768 else 844})
+            self.page.goto(self.base_url + "/stay-metadata/itinerary.html", wait_until="networkidle")
+            responsive_card = self.page.locator("#day-day-01")
+            responsive_card.locator(".day-toggle").click()
+            self.page.wait_for_function("""() => {
+              const body = document.querySelector("#day-day-01 .day-body");
+              const inner = body?.querySelector(".day-body-inner");
+              return !!body && !!inner && body.getBoundingClientRect().height > 80 &&
+                inner.scrollHeight <= inner.clientHeight + 1 &&
+                getComputedStyle(body).opacity === "1";
+            }""")
+            responsive_badges = responsive_card.locator(".hotel-badges .hotel-badge")
+            responsive_text = responsive_badges.all_text_contents()
+            for expected in ("Booking", "Confirmed", "On-site", "Breakfast", "Cancel by 2027-05-10"):
+                self.assertIn(expected, responsive_text)
+            responsive_status = responsive_card.locator(".hotel-badge.badge-booking-status")
+            self.assertEqual(
+                responsive_status.evaluate("el => getComputedStyle(el).backgroundColor"),
+                "rgba(96, 165, 250, 0.16)"
+            )
+            self.assertIn("Free cancellation until the deadline.", responsive_card.inner_text())
+            self.page.screenshot(path=str(self.artifacts / f"stay-metadata-expanded-{label}.png"), full_page=True)
 
     def test_seasonal_weather_fallback_updates_inline_and_dialog(self):
         self.page.goto(self.base_url + "/weather/itinerary.html", wait_until="networkidle")
