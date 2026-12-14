@@ -363,7 +363,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertGreaterEqual(pdf.count(b"/Type /Page"), 3)
         pdf = add_dynamic_toc_page_numbers(pdf)
         toc_text = PdfReader(BytesIO(pdf)).pages[1].extract_text()
-        self.assertRegex(toc_text, r"(?m)^4$")
+        self.assertRegex(toc_text, r"The valley\\s+4")
         self.assertNotIn("00", toc_text)
         (self.artifacts / "guide-a4.pdf").write_bytes(pdf)
 
