@@ -192,14 +192,6 @@ class BrowserIntegrationTests(unittest.TestCase):
         context = self.browser.new_context(viewport={"width": 1365, "height": 900})
         page = context.new_page()
         page.add_init_script("""(() => {
-          const NativeDate = Date;
-          let fixedTime = NativeDate.parse('2027-06-22T00:00:00Z');
-          class FixedDate extends NativeDate {
-            constructor(...args) { super(...(args.length ? args : [fixedTime])); }
-            static now() { return fixedTime; }
-          }
-          window.Date = FixedDate;
-          window.__setFixedTime = value => { fixedTime = NativeDate.parse(value); };
           window.__intervalDelays = [];
           const nativeSetInterval = window.setInterval.bind(window);
           window.setInterval = (callback, delay, ...args) => {
@@ -209,17 +201,28 @@ class BrowserIntegrationTests(unittest.TestCase):
           };
         })();""")
         try:
-            page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
+            page.goto(self.base_url + "/seoul/itinerary.html", wait_until="domcontentloaded")
+            page.wait_for_selector(".tz-block[data-timezone]")
+            page.wait_for_function("typeof window.__clockUpdateCallback === 'function'")
             result = page.evaluate("""() => {
+              const NativeDate = Date;
+              let fixedTime = NativeDate.parse('2027-06-22T00:00:00Z');
+              class FixedDate extends NativeDate {
+                constructor(...args) { super(...(args.length ? args : [fixedTime])); }
+                static now() { return fixedTime; }
+              }
+              window.Date = FixedDate;
+              const setFixedTime = value => { fixedTime = NativeDate.parse(value); };
               const read = () => Object.fromEntries(
                 [...document.querySelectorAll('.tz-block[data-timezone]')].map(el => [
                   el.dataset.timezone,
                   el.querySelector('.tz-time')?.textContent
                 ])
               );
+              window.__clockUpdateCallback();
               const first = read();
-              window.__setFixedTime('2027-06-22T12:00:00Z');
-              window.__clockUpdateCallback?.();
+              setFixedTime('2027-06-22T12:00:00Z');
+              window.__clockUpdateCallback();
               return {first, second: read(), interval_delays: window.__intervalDelays};
             }""")
             self.assertIn(30000, result["interval_delays"])
@@ -1395,6 +1398,11 @@ class BrowserIntegrationTests(unittest.TestCase):
                 trigger.click()
                 dialog = self.page.locator(f"#{dialog_id}")
                 self.assertTrue(dialog.evaluate("(el) => el.open"), dialog_id)
+                if dialog_id == "hotels-dialog":
+                    self.assertEqual(
+                        dialog.locator(".data-section h3").all_text_contents(),
+                        ["Accommodation records", "Booked stays"],
+                    )
                 self.page.screenshot(
                     path=str(self.artifacts / f"seoul-{dialog_id}-{viewport_label}.png"),
                     full_page=False,
