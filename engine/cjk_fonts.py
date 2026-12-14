@@ -108,8 +108,9 @@ def _subset_face(font: Any, codepoints: list[int], output: Path, label: str) -> 
     # Freeze OpenType timestamps so the same source, text and toolchain produce stable bytes.
     font.recalcTimestamp = False
     if "head" in font:
-        font["head"].created = 0
-        font["head"].modified = 0
+        # Fixed OpenType-epoch timestamp (2020-01-01), avoiding wall-clock drift.
+        font["head"].created = 3660681600
+        font["head"].modified = 3660681600
     font.flavor = "woff2"
     output.parent.mkdir(parents=True, exist_ok=True)
     font.save(str(output))

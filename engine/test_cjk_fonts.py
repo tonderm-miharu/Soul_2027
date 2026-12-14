@@ -47,8 +47,8 @@ def _make_test_jp_font(path: Path, codepoints: set[int]) -> None:
     builder.setupMaxp()
     font = builder.font
     font.recalcTimestamp = False
-    font["head"].created = 0
-    font["head"].modified = 0
+    font["head"].created = 3660681600
+    font["head"].modified = 3660681600
     builder.save(path)
 
 
