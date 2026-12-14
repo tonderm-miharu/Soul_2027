@@ -34,7 +34,13 @@ class RendererTests(unittest.TestCase):
 
         numbered = add_dynamic_toc_page_numbers(source.getvalue())
         result = PdfReader(BytesIO(numbered))
-        self.assertEqual(result.get_destination_page_number(result.named_destinations["/target-section"]), 2)
+        target_annotation = result.pages[1]["/Annots"][0].get_object()
+        target_page_ref = target_annotation["/Dest"][0]
+        self.assertTrue(any(page.indirect_reference == target_page_ref for page in result.pages))
+        self.assertEqual(
+            next(index for index, page in enumerate(result.pages) if page.indirect_reference == target_page_ref),
+            2,
+        )
         toc_text = result.pages[1].extract_text()
         self.assertIn("3", toc_text)
         self.assertIn("Contents", toc_text)
