@@ -365,6 +365,39 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertGreaterEqual(audit["landmarks"]["navigation"], 1)
         self.assertTrue(audit["landmarks"]["itinerary"])
 
+    def test_landmark_and_primary_content_reading_order(self):
+        self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
+        audit = self.page.evaluate("""() => {
+          const nodes = [
+            document.querySelector("nav.progress-strip"),
+            document.querySelector("header"),
+            document.querySelector("main"),
+            document.querySelector("main .sidebar"),
+            document.querySelector("main #days"),
+            document.querySelector("footer.app-footer")
+          ];
+          const missing = nodes.map((node, index) => node ? null : index).filter(index => index !== null);
+          const inOrder = nodes.every((node, index) =>
+            index === 0 || !!(nodes[index - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)
+          );
+          const visible = element => !!element.getClientRects().length &&
+            getComputedStyle(element).visibility !== "hidden" &&
+            !element.closest("[hidden], dialog:not([open])");
+          const headings = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter(visible);
+          return {
+            missing,
+            inOrder,
+            h1Count: document.querySelectorAll("h1").length,
+            firstVisibleHeading: headings[0]?.tagName || null,
+            mainContainsDayList: !!document.querySelector("main #days[aria-label='Daily itinerary']")
+          };
+        }""")
+        self.assertEqual(audit["missing"], [], f"Primary reading-order landmarks must exist: {audit['missing']}")
+        self.assertTrue(audit["inOrder"], "Phase navigation, header, main, sidebar, itinerary and footer must follow a logical DOM reading order")
+        self.assertEqual(audit["h1Count"], 1, "The dashboard must expose one primary page heading")
+        self.assertEqual(audit["firstVisibleHeading"], "H1", "The page title must be the first visible heading")
+        self.assertTrue(audit["mainContainsDayList"], "The daily itinerary must be identified within the main landmark")
+
     def test_core_theme_text_tokens_meet_wcag_aa_on_base_surfaces(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         audit = self.page.evaluate("""() => {
