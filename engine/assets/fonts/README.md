@@ -20,7 +20,7 @@ The full license texts are included next to the files. Do not remove or separate
 
 The staging builder copies this directory into the generated site, records SHA-256 hashes for every asset in `build-manifest.json`, and includes the files in the project-scoped service-worker precache.
 
-The editorial guide uses local Inter, Playfair Display and JetBrains Mono. Noto Serif JP is not yet bundled because the full upstream variable font is large; Japanese serif text uses available system CJK Mincho/serif fallbacks. Exact CJK typography parity remains open work.
+The editorial guide uses local Inter, Playfair Display and JetBrains Mono. Noto Serif JP is not yet bundled; Japanese/Korean serif text currently uses available system CJK fallbacks. Exact offline CJK typography parity remains open work; see the feasibility notes below.
 
 
 ## Noto Serif JP: feasibility and current decision
@@ -30,6 +30,8 @@ Noto Serif JP is not bundled yet. The full official Japanese variable TTF is abo
 A 1.17 MB third-party variable subset is also available, but its documented glyph coverage is ASCII, kana, JIS Level-1 kanji and only part of JIS Level-2. Do not use it as the sole font for arbitrary Japanese trip data without a missing-glyph fallback test.
 
 **Preferred experiment:** generate a guide-specific WOFF2 subset from the exact text of the final guide using a pinned official source font and pinned fontTools/brotli versions. Include only the generated font in the project output and service-worker precache. Verify that Chromium embeds it in the A4 PDF and that the guide remains correct offline. No runtime CDN should be introduced.
+
+A local, uncommitted proof-of-concept was run against the current Japan-reference and Seoul PDF text plus representative cover labels. The container's Noto Serif CJK Regular TTC was Version 2.003 (26 MB; face index 0 = JP, 1 = KR). With fontTools 4.63.0 and brotli 1.2.0, per-guide WOFF2 subsets were generated at about 80 KB for JP and 80 KB for KR for this small character set. Chromium loaded both from data URLs with no network request and embedded both subsets in the resulting PDF; the PDF text remained extractable. The PDF used Type 3 embedded glyph fonts, and any character omitted from the subset fell back to another installed font. This confirms technical feasibility, not yet a production-ready build pipeline: the exact source font, toolchain, final rendered text extraction, missing-glyph detection and offline precache behavior must be pinned and tested.
 
 Noto CJK uses the SIL Open Font License 1.1. Preserve the full license and copyright notices with any redistributed source or generated font. The build-time source-font acquisition and reproducible offline-build strategy remain unresolved, so no font binary has been added.
 
