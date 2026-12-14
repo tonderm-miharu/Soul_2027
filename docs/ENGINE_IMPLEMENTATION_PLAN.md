@@ -909,3 +909,11 @@ Remaining:
 - Verified A4 counts: pinned Japan reference 42 pages; Seoul migration pilot 11 pages; canonical two-day sample four pages. All 11 Seoul pages have been visually reviewed; the 42-page reference contact sheet and selected full-resolution pages have been checked.
 - Full validation [#49328167800](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328167800) passed: 29 engine/renderer tests, 28 Chromium integration tests and two real-source CJK browser/PDF/offline tests. Pages [#49328163669](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328163669) succeeded.
 - Remaining gates are target-browser print-preview and complete 42-page reference review, physical iOS Safari/PWA/offline and screen-reader testing, real weather/news provider reliability, owner review of migrated Seoul content, and explicit release approval.
+
+
+## Live timezone clock regression — 2026-12-14
+
+- Added a deterministic Chromium regression for the Seoul pilot's configured `Asia/Seoul` and `Europe/Vienna` clocks. The test fixes UTC time at two instants, captures the 30-second `setInterval` refresh callback and verifies both displayed clock values change as expected.
+- The full validation [#49330170429](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49330170429) passed with 29 Chromium integration tests, 29 engine/renderer tests and two real-source CJK browser/PDF/offline tests. Pages [#49330163758](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49330163758) succeeded.
+- This closes the automated live-clock logic gap; physical iOS safe-area and screen-reader checks remain manual.
+

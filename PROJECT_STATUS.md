@@ -26,15 +26,16 @@ Suggested prompt for a new conversation:
 
 ### Verified repository and CI
 
-- **Latest verified application/test commit:** `b9901cf47d2b7c64829654f53164bf2ab1ec263e` — `Use pinned CJK fonts in Seoul browser and A4 validation`.
-- **Current full validation:** [#49328167800](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328167800) — success. It passed schema/semantic validation, legacy migration preservation, canonical and Seoul candidate validation, 29 engine/renderer tests, 28 Chromium integration tests, two real-source CJK end-to-end tests, staging smoke test and schema JSON validation.
-- **Pages build/deployment:** [#49328163669](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328163669) — success. This is the existing Pages build behavior; it is not approval to publish or replace the Seoul sample with real trip data.
-- **Evidence artifacts:** browser/A4 artifact `16775982053`; Seoul migration candidate artifact `16775637122`. The current browser artifact includes desktop/mobile task-overview screenshots, the 11-page Seoul A4 PDF, the Japan reference PDF and the mixed JP/KR CJK reports.
+- **Latest verified application/test commit:** `59b8063f42a6cfa9caa82d5a84d2ec7e8e518d7b` — `Test live IANA timezone clock refresh`.
+- **Current full validation:** [#49330170429](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49330170429) — success. It passed schema/semantic validation, legacy migration preservation, canonical and Seoul candidate validation, 29 engine/renderer tests, 29 Chromium integration tests, two real-source CJK end-to-end tests, staging smoke test and schema JSON validation.
+- **Pages build/deployment:** [#49330163758](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49330163758) — success. This is the existing Pages build behavior; it is not approval to publish or replace the Seoul sample with real trip data.
+- **Evidence artifacts:** browser/A4 artifact `16777785663`; Seoul migration candidate artifact `16774879537`. The current browser artifact includes desktop/mobile task-overview screenshots, the 11-page Seoul A4 PDF, the Japan reference PDF and the mixed JP/KR CJK reports.
 
 ### Completed in this work unit
 
 - **Task overview:** the dialog now displays live Open / In progress / Done / Cancelled counts. Completion toggles update the counts using trip-scoped browser-local state; cancelled tasks are read-only. Due-date and no-fixed-date groups remain. Dedicated Chromium coverage and desktop/mobile screenshot review passed.
 - **Long timezone labels in A4:** time labels longer than 12 characters use an engine-only wider time column. The Seoul home-office label now wraps into a few readable lines rather than a narrow vertical stack. The pinned Japan reference CSS remains unchanged.
+- **Live timezone clocks:** a fixed-time Chromium regression verifies both configured IANA zones (Asia/Seoul and Europe/Vienna) update correctly when the 30-second refresh callback runs; the desktop/tablet/mobile layout remains screenshot-reviewed. Real-device safe-area behavior is still a manual gate.
 - **Real Japanese/Korean CJK pipeline:** the official Noto Serif CJK Version 2.003 TTC remains pinned to upstream commit `9b0f1436e455d902de067a2501422e5dc71ad16b` and SHA-256 `5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d`. The migrated Seoul staging candidate now builds with both local JP and KR subsets; the source TTC is not committed.
   - Japanese stress fixture: 214 required glyphs, 116,740-byte JP subset, seven-page A4 PDF, embedded glyph outlines, no system CJK fallback and offline service-worker fetch HTTP 200.
   - Seoul candidate: JP subset 6,332 bytes and KR subset 7,156 bytes; 7 JP-range, 9 KR-range and 2 Hangul code points covered. The 11-page PDF embeds Noto Serif JP/KR, has extractable Japanese/Korean text, no WenQuanYi fallback and both subsets are available offline (HTTP 200).
@@ -43,7 +44,7 @@ Suggested prompt for a new conversation:
 ### Visual parity and evidence boundaries
 
 - All 11 Seoul candidate pages have been visually reviewed; the latest 42-page Japan reference was checked as a complete contact sheet and key pages were inspected at full resolution. No page-count mismatch is treated as a pagination defect because the guide fixtures have different content volumes.
-- Core day-card hierarchy, responsive accommodation details, timeline markers, POI/map actions, trip overview, task overview, dialog focus mechanics, reading order, contrast token checks and focus indicators have representative automated/browser evidence.
+- Core day-card hierarchy, responsive accommodation details, timeline markers, POI/map actions, trip overview, task overview, dialog focus mechanics, live IANA timezone refresh, reading order, contrast token checks and focus indicators have representative automated/browser evidence.
 - Chromium coverage is not full WCAG conformance or a substitute for physical-device testing. Live weather/news provider reliability, VoiceOver/screen-reader output and iOS Safari/PWA lifecycle behavior remain unverified.
 
 ### Next actions — completion gates

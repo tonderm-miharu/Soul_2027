@@ -105,7 +105,7 @@ The CI workflow .github/workflows/master-schema-validation.yml runs schema and s
 
 ## Open release gates
 
-1. Complete the consolidated dashboard parity pass on sidebar density, live timezone presentation and weather/news edge states. Task overview status summary and local completion interactions are implemented, automated-tested and visually reviewed on desktop/mobile.
+1. Core responsive dashboard parity is implemented and Chromium-tested across desktop/tablet/mobile, including task overview, live IANA timezone refresh, weather fallback/refresh and news empty/error/cache states. Remaining checks are device-specific safe areas and real provider reliability; use the [manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
 2. Complete the full 42-page Japan-reference typography/page-composition and target-browser print/page-break review. The Seoul staging candidate now includes local Noto Serif JP/KR subsets; the eight-day Japanese stress guide also passes real-source font loading, PDF embedding and offline retrieval.
 3. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area layout, update lifecycle and offline launch; verify screen-reader/VoiceOver output using the [manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
 4. Recheck live weather/news provider reliability on a real network. Empty/error/stale-cache and controlled refresh states are browser-tested; live provider uptime is not certified.
