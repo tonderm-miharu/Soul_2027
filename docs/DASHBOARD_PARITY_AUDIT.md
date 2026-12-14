@@ -40,7 +40,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 | Trip overview | Counts, phase summary, task status and canonical accommodation details | **Implemented; automated-tested; screenshot-reviewed** | Final reference comparison; do not infer missing booking/payment data |
 | Countdown and timezone clocks | Local-calendar countdown, singular day wording, start-today and trip-completed states; configured IANA clocks | **Countdown and live clock refresh automated-tested (local date, 30-second IANA callback)** | Verify safe-area and final clock presentation on a real device |
 | Print behavior | Reversible expansion before print and restoration after print; dense Japanese A4 subset/PDF/offline gate | **Implemented; automated-tested; Chromium A4 comparison visually reviewed** | Physical iOS Safari print preview remains unverified |
-| Keyboard/dialog accessibility | Native dialogs have tested Escape/backdrop dismissal, Tab/Shift+Tab containment and focus restoration; weather status has a polite live region; progress strip, day toggles, task checkboxes and calendar links have keyboard activation and focus-indicator regression coverage | **Automated-tested for representative paths/states** | Extend coverage to all interactive controls and assistive-technology output; test with real screen readers and devices |
+| Keyboard/dialog accessibility | Native dialogs have tested Escape/backdrop dismissal, Tab/Shift+Tab containment and focus restoration; weather status has a polite live region; progress strip, day toggles, task checkboxes and calendar links have keyboard activation and focus-indicator regression coverage | **Automated-tested for representative paths/states** | Extend coverage to any demonstrated keyboard/focus regressions; physical screen-reader testing is out of scope by owner decision |
 
 ## Confirmed architectural differences
 
@@ -64,7 +64,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Review POI/map and news empty/error/cache behavior in the final consolidated desktop/tablet/mobile pass.
 
 ### P2 — final quality and release gates
-- Dialog keyboard focus/dismissal, accessible names, landmarks, reading order, contrast and focus indicators have representative automated coverage; physical screen-reader verification remains open.
+- Dialog keyboard focus/dismissal, accessible names, landmarks, reading order, contrast and focus indicators have representative automated coverage; physical screen-reader verification is out of scope by owner decision (2026-12-14).
 - A4 has a dense eight-day/two-region Japanese stress fixture and the migrated Seoul mixed JP/KR candidate; both use the pinned official Noto source, embed local subsets in PDFs, avoid system CJK fallback and pass offline retrieval. The Chromium comparison against the complete 42-page reference is complete; physical iOS Safari print preview remains open.
 - Complete real iOS Safari PWA/offline checks, migrated-content owner review and explicit release approval.
 
@@ -318,7 +318,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - The browser suite now exercises eight desktop dialogs (overview, calendar, tasks, hotels, contacts, transport, weather and links). It focuses the first/last controls, presses Tab and Shift+Tab, and asserts focus remains inside the modal. It then clicks the backdrop and verifies dismissal plus focus restoration to the invoking control.
 - The mobile News dialog is opened from the hamburger menu and checked for keyboard containment, Escape dismissal and focus return to the visible menu button. This avoids trying to restore focus to a menu item after its dropdown has been hidden.
 - Renderer commit `24f4f8e2bf06e389d5d2074c67f582be08b8ab21` adds explicit focus-loop handling for edge cases such as a dialog with a single focusable control, and defers focus restoration until after the modal leaves the top layer. Browser test commit `28d7aeabecb0cb085e5e655635d01bc63167b084` covers the interactions.
-- Full CI [#49281167084](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281167084) passed; Pages [#49281165424](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281165424) succeeded. Remaining accessibility work includes focus-indicator and broader state contrast, screen-reader/assistive-technology review, and physical-device validation.
+- Full CI [#49281167084](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281167084) passed; Pages [#49281165424](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281165424) succeeded. Remaining automated accessibility work is limited to any demonstrated focus-indicator or state-contrast regression; physical screen-reader review is out of scope. Physical iOS layout/PWA checks remain a separate device gate.
 
 
 ## Accessibility checkpoint — 2026-12-14
@@ -327,7 +327,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Browser test commit `bd0e101` checks visible interactive control names through the tested DOM sources, dialog title references and key page landmarks. This is a project regression heuristic, not a standards-complete accessible-name computation.
 - Reading-order test commit `5a1abc6` checks phase navigation → header → main → sidebar → itinerary → footer, one primary H1, the first visible heading as H1 and a labelled day list inside main. Full validation [#49301449169](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301449169) passed.
 - The rendered-component contrast regression in commit `b436550953eb4f2924a3a817135180075483cc23` measures computed foreground colors against composited ancestor backgrounds for 23 text states and one tag SVG stroke. Full validation [#49302313561](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302313561) passed all 24 Chromium integration tests; Pages [#49302311653](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302311653) succeeded.
-- Evidence remains limited to the tested generated fixtures and CSS states. There is no full WCAG/axe scan, no exhaustive gradient/hover/focus/disabled-state audit across all controls, no screen-reader session and no iOS/Android assistive-technology validation.
+- Evidence remains limited to the tested generated fixtures and CSS states. There is no full WCAG/axe scan, no exhaustive gradient/hover/focus/disabled-state audit across all controls, no screen-reader session or iOS/Android assistive-technology validation; these are explicitly out of scope.
 
 
 
@@ -345,7 +345,7 @@ Measured WCAG relative-luminance contrast ratios for the pinned dark-theme text 
 
 All measured token pairs exceed the WCAG 2.2 AA 4.5:1 threshold for normal text; the lowest pair in this limited set is muted text on the hover surface at 5.04:1. This is a token-level calculation, **not** a complete contrast audit or WCAG conformance claim.
 
-Not covered: gradient surfaces, every hover/focus/disabled combination across all controls, all border/icon variants beyond the tested tag stroke, complete weather/news overlay combinations, or every rendered component. The pinned Japan reference CSS remains immutable. A Chromium browser regression now reads the rendered dashboard CSS custom properties, parses hex/RGB values and asserts all 15 selected text-token/base-surface pairs meet 4.5:1. It passed in full validation [#49301069044](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301069044), including all 22 browser tests. This remains a core-token check, not a component-by-component contrast audit. Component contrast, DOM reading order, progress-strip/calendar keyboard activation and representative focus-indicator contrast are now covered by passing Chromium regressions. Next: broaden focus-state coverage, assess local CJK serif font parity and stress-test longer A4 content; screen-reader/device testing remains a separate gate.
+Not covered: gradient surfaces, every hover/focus/disabled combination across all controls, all border/icon variants beyond the tested tag stroke, complete weather/news overlay combinations, or every rendered component. The pinned Japan reference CSS remains immutable. A Chromium browser regression now reads the rendered dashboard CSS custom properties, parses hex/RGB values and asserts all 15 selected text-token/base-surface pairs meet 4.5:1. It passed in full validation [#49301069044](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301069044), including all 22 browser tests. This remains a core-token check, not a component-by-component contrast audit. Component contrast, DOM reading order, progress-strip/calendar keyboard activation and representative focus-indicator contrast are now covered by passing Chromium regressions. Next: address only demonstrated focus-state regressions, assess local CJK serif font parity and stress-test longer A4 content; physical screen-reader testing is out of scope.
 
 ### Rendered component contrast regression — verified (2026-12-14)
 
@@ -360,7 +360,7 @@ Not covered: gradient surfaces, every hover/focus/disabled combination across al
 - Browser test commit `918b6057085c117ce3ab97adc13575b9cbbabbb1` checks keyboard activation of progress-strip day buttons with Enter and Space. Each activation selects the matching date, sets `aria-current="location"` and expands the corresponding itinerary card.
 - The same test opens the calendar, focuses a day link and activates it with Enter. It verifies dialog dismissal, selected-day state, expanded day content and focus restoration to the calendar trigger.
 - Full validation [#49302908461](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302908461) passed all 25 Chromium integration tests plus schema, migration, renderer, PDF and staging checks. Pages [#49302906776](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302906776) succeeded.
-- This adds to existing automated checks for mobile menu/filter keyboard operation, day-card Enter/Space activation, and dialog Tab/Shift+Tab containment, Escape/backdrop dismissal and focus restoration. It does not replace physical keyboard, screen-reader or mobile assistive-technology testing.
+- This adds to existing automated checks for mobile menu/filter keyboard operation, day-card Enter/Space activation, and dialog Tab/Shift+Tab containment, Escape/backdrop dismissal and focus restoration. It does not replace physical keyboard testing; screen-reader/mobile assistive-technology testing is out of scope.
 
 
 ### Keyboard focus-indicator contrast — verified (2026-12-14)
@@ -369,7 +369,7 @@ Not covered: gradient surfaces, every hover/focus/disabled combination across al
 - Browser test commit `faf2b38f8e0708541f095b9319b3e586393159f7` traverses the actual tab order and verifies that all four control types enter `:focus-visible`, use a solid outline at least 2 CSS px wide, and reach at least 3:1 contrast against the adjacent surface.
 - An initial attempt in run [#49304541318](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49304541318) failed because the test used programmatic focus and did not reliably activate the browser's keyboard-focus heuristic. The test was corrected to use real Tab traversal; no product defect was inferred from that first failure.
 - Full validation [#49305190285](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305190285) passed all 26 Chromium integration tests and all remaining schema, migration, renderer, PDF and staging checks. Pages [#49305187633](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305187633) succeeded.
-- Coverage is representative, not exhaustive: other buttons/links, hover/disabled states, focus behavior inside every dialog, screen-reader announcements and physical devices still need review.
+- Coverage is representative, not exhaustive: other buttons/links, hover/disabled states, focus behavior inside every dialog, screen-reader announcements are out of scope; physical-device layout/PWA checks remain.
 
 ### A4 typography, page composition and density review — verified (2026-12-14)
 
@@ -415,7 +415,7 @@ Not covered: gradient surfaces, every hover/focus/disabled combination across al
 - The end-to-end fixture uses eight days across two regions, four Japanese schedule events per day and 214 distinct CJK glyphs. The generated JP subset is 116,740 bytes and the A4 PDF is seven nonblank pages.
 - The generated guide uses Noto Serif JP for Japanese glyphs throughout body text and headings while retaining Inter, Playfair Display and JetBrains Mono for Latin glyphs. PDF font inspection reports no WenQuanYi/system CJK fallback resources. The subset is embedded, PDF text remains extractable, and the offline service-worker fetch returns HTTP 200 with all bytes.
 - The six-highlight cover exposed horizontal overflow in the pinned one-row reference layout. The renderer now injects an engine-only responsive override: up to three highlights stay centered in a compact row; four or more use a bounded three-column grid. The pinned `japan2026-guide.css` remains unchanged. The final cover and schedule pages in artifact `16767118596` were visually reviewed.
-- Remaining print gate is a final full 42-page reference comparison and any owner-approved visual adjustments. Real iOS Safari and screen-reader checks remain separate device/accessibility gates.
+- Remaining print gate is a final full 42-page reference comparison and any owner-approved visual adjustments. Real iOS Safari checks remain a device gate; screen-reader checks are out of scope.
 
 
 ### Trip overview and local-calendar countdown — verified (2026-12-14)
@@ -433,7 +433,7 @@ Not covered: gradient surfaces, every hover/focus/disabled combination across al
 - Inspected the complete 42-page Japan reference contact sheet and selected full-resolution reference pages, plus the Japanese stress fixture contact sheet and dense schedule pages. Cover, TOC, overview, region separators, day-header hierarchy, Schedule/Notes columns, Japanese title wrapping and margins are coherent. No blank pages, page-edge text overflow or clipped/split day cards were found in the inspected generated PDFs.
 - The reference contains pages with two or three day cards and substantially more authored content than the eight-day/two-region stress fixture. The stress fixture is a typography/wrapping/pagination regression case, not a claim of identical page count or identical content density. No engine CSS or pinned Japan reference CSS change was justified.
 - Evidence: full Chromium print-to-PDF integration test, direct PDF metadata/font/text inspection, and manual contact-sheet/full-resolution visual review. This does not establish iOS Safari print behavior or physical-device rendering.
-- The latest full validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) succeeded. The A4 artifact comparison gate is complete for the current Chromium output; iOS Safari/PWA, VoiceOver and live provider checks remain separate release gates.
+- The latest full validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) succeeded. The A4 artifact comparison gate is complete for the current Chromium output; iOS Safari/PWA and live provider checks remain separate release gates; VoiceOver is out of scope.
 
 
 ## Owner-confirmed gold standard and interpretation of parity
