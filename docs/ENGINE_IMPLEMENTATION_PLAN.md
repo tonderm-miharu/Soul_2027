@@ -917,3 +917,14 @@ Remaining:
 - The full validation [#49330170429](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49330170429) passed with 29 Chromium integration tests, 29 engine/renderer tests and two real-source CJK browser/PDF/offline tests. Pages [#49330163758](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49330163758) succeeded.
 - This closes the automated live-clock logic gap; physical iOS safe-area and screen-reader checks remain manual.
 
+
+
+## Owner-confirmed product north star — Japan 2026 gold standard
+
+The product objective is a **reusable trip template/engine for future itineraries**, derived from the owner's Japan 2026 project:
+- Live benchmark: https://tonderm-miharu.github.io/japan2026/itinerar.html
+- Pinned source mirror: `engine/tests/reference/japan2026/itinerar.html` and `engine/assets/japan2026-dashboard.css`.
+- Japan 2026 defines the quality bar for dashboard information architecture, visual hierarchy, interaction behavior, editorial A4 guide and practical offline/mobile experience.
+- The reusable engine must preserve those qualities while moving trip-specific content/configuration into the canonical trip document. A new trip should be creatable by supplying data, not by editing renderer code or duplicating Japan-specific constants.
+- Seoul 2027 is a non-Japan migration/pilot fixture only. It is useful to prove portability, but it is not the product's primary objective and its sample content is not approved for publication.
+- Scope remains completion, not feature expansion. Prioritize parity, portability, deterministic builds, data integrity and release verification. Keep the pinned Japan reference HTML/CSS and production data immutable; make generic adaptations in engine-owned code.
