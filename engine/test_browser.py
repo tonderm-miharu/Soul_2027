@@ -1384,6 +1384,25 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(self.page.locator("#contacts-dialog").evaluate("(el) => el.open"))
         self.page.keyboard.press("Escape")
         self.assertTrue(contacts_button.evaluate("(el) => document.activeElement === el"))
+
+        def capture_data_dialogs(viewport_label):
+            for dialog_id in ("hotels-dialog", "transport-dialog", "contacts-dialog", "links-dialog"):
+                trigger = self.page.locator(f'.view-btn[data-open-dialog="{dialog_id}"]').first
+                trigger.click()
+                dialog = self.page.locator(f"#{dialog_id}")
+                self.assertTrue(dialog.evaluate("(el) => el.open"), dialog_id)
+                self.page.screenshot(
+                    path=str(self.artifacts / f"seoul-{dialog_id}-{viewport_label}.png"),
+                    full_page=False,
+                )
+                dialog.locator(".dialog-close").click()
+                self.assertFalse(dialog.evaluate("(el) => el.open"), dialog_id)
+
+        capture_data_dialogs("desktop")
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.page.evaluate("window.scrollTo(0, 0)")
+        capture_data_dialogs("mobile")
+        self.page.set_viewport_size({"width": 1365, "height": 900})
         self.page.locator("#search").fill("DMZ")
         self.assertEqual(self.page.locator("#searchHeader").input_value(), "DMZ")
         self.page.locator("#search").fill("")
