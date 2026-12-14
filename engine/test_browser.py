@@ -143,6 +143,33 @@ class BrowserIntegrationTests(unittest.TestCase):
     def tearDown(self):
         self.context.close()
 
+    def test_countdown_uses_local_calendar_date_and_trip_end(self):
+        cases = (
+            ("2027-06-22T00:30:00+09:00", "Starts today"),
+            ("2027-06-21T23:30:00+09:00", "1 day to go"),
+            ("2027-07-01T00:30:00+09:00", "Trip completed"),
+        )
+        for fixed_now, expected in cases:
+            with self.subTest(fixed_now=fixed_now):
+                context = self.browser.new_context(
+                    viewport={"width": 1365, "height": 900}, timezone_id="Asia/Tokyo"
+                )
+                page = context.new_page()
+                page.add_init_script(f"""(() => {{
+                  const NativeDate = Date;
+                  const fixedTime = NativeDate.parse({json.dumps(fixed_now)});
+                  class FixedDate extends NativeDate {{
+                    constructor(...args) {{ super(...(args.length ? args : [fixedTime])); }}
+                    static now() {{ return fixedTime; }}
+                  }}
+                  window.Date = FixedDate;
+                }})();""")
+                try:
+                    page.goto(self.base_url + "/seoul/itinerary.html", wait_until="networkidle")
+                    self.assertEqual(page.locator("#countdown").inner_text(), expected)
+                finally:
+                    context.close()
+
     def test_sticky_header_matches_japan_reference_composition(self):
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         shell = self.page.locator("body > .sticky-header")

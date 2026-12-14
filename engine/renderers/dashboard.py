@@ -1246,7 +1246,8 @@ document.querySelectorAll('[data-phase-target]').forEach(btn=>btn.addEventListen
 function updateClocks(){{document.querySelectorAll('.tz-block[data-timezone]').forEach(el=>{{const time=el.querySelector('.tz-time');try{{if(time)time.textContent=new Intl.DateTimeFormat([],{{timeZone:el.dataset.timezone,hour:'2-digit',minute:'2-digit',hour12:false}}).format(new Date());}}catch(e){{if(time)time.textContent='--:--';}}}});}}
 updateClocks();setInterval(updateClocks,30000);
 const start=cfg.start_date?new Date(cfg.start_date+'T00:00:00'):null;
-if(start){{const daysLeft=Math.ceil((start-new Date())/86400000);const countdown=document.getElementById('countdown');if(countdown&&daysLeft>0)countdown.textContent=daysLeft+' days to go';else if(countdown&&daysLeft===0)countdown.textContent='Starts today';else if(countdown)countdown.textContent='Trip in progress';}}
+const end=cfg.end_date?new Date(cfg.end_date+'T00:00:00'):null;
+if(start){{const today=new Date();today.setHours(0,0,0,0);const daysLeft=Math.round((start-today)/86400000);const countdown=document.getElementById('countdown');if(countdown&&daysLeft>1)countdown.textContent=daysLeft+' days to go';else if(countdown&&daysLeft===1)countdown.textContent='1 day to go';else if(countdown&&daysLeft===0)countdown.textContent='Starts today';else if(countdown&&end&&today>end)countdown.textContent='Trip completed';else if(countdown)countdown.textContent='Trip in progress';}}
 let saved={{}};try{{saved=JSON.parse(localStorage.getItem(key)||'{{}}')}}catch(e){{}}
 const taskInputs=[...document.querySelectorAll('[data-task-id]')];
 taskInputs.forEach(input=>{{
