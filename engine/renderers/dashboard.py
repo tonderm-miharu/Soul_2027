@@ -718,6 +718,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
     reference_css = (Path(__file__).resolve().parents[1] / "assets" / "japan2026-dashboard.css").read_text(encoding="utf-8")
     payload = _json_script({
         "trip_id": trip.get("id", "trip"), "start_date": trip.get("start_date", ""),
+        "end_date": trip.get("end_date", ""),
         "tasks": [t.get("id") for t in tasks],
         "weather": weather, "weather_days": weather_days,
         "news": {
