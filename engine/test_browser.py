@@ -508,6 +508,24 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(task_checkbox.is_checked())
         self.assertEqual(day_task.locator(".task-text").evaluate("(el) => getComputedStyle(el).textDecorationLine"), "line-through")
         self.page.screenshot(path=str(self.artifacts / "weather-notes-tasks.png"), full_page=True)
+        self.page.reload(wait_until="networkidle")
+        reloaded_day = self.page.locator("#day-day-01")
+        reloaded_day.locator(".day-toggle").click()
+        self.page.wait_for_function("""() => {
+          const body = document.querySelector("#day-day-01 .day-body");
+          const inner = body?.querySelector(".day-body-inner");
+          return !!body && !!inner && body.getBoundingClientRect().height > 150 &&
+            inner.scrollHeight <= inner.clientHeight + 1 &&
+            getComputedStyle(body).opacity === "1";
+        }""")
+        reloaded_task = reloaded_day.locator(".day-task-item input.day-task-checkbox")
+        self.assertTrue(reloaded_task.is_checked(), "Day-task completion should persist across a full page reload")
+        self.assertEqual(reloaded_day.locator(".notes-content .note-item").count(), 2)
+        self.assertEqual(
+            reloaded_day.locator(".day-task-item .task-text").evaluate("(el) => getComputedStyle(el).textDecorationLine"),
+            "line-through",
+        )
+        self.page.screenshot(path=str(self.artifacts / "weather-notes-tasks-reloaded.png"), full_page=True)
         self.page.locator('.view-btn[data-open-dialog="weather-dialog"]').click()
         self.assertTrue(self.page.locator("#weather-dialog").evaluate("(el) => el.open"))
         card = self.page.locator("#weather-grid .weather-card").first
