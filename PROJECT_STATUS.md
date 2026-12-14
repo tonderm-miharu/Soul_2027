@@ -49,7 +49,7 @@ Suggested prompt for a new conversation:
 ### Next actions — completion gates
 
 1. Finish the consolidated 42-page reference typography/page-composition review and browser print-preview comparison. The reference contact sheet and Seoul candidate have been reviewed; target-browser print behavior remains.
-2. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area, update-lifecycle and offline-launch checks; perform screen-reader/VoiceOver verification.
+2. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area, update-lifecycle and offline-launch checks; perform screen-reader/VoiceOver verification using [the manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
 3. Recheck live weather/news behavior on a real network. Current provider states and refresh/cache paths are browser-tested with controlled responses; provider uptime is not certified.
 4. Review the Seoul migration report and confirm whether its content remains sample data or is approved real itinerary content. It remains a staging pilot/sample, not publication-ready.
 5. Obtain explicit owner approval before changing published `docs/`, replacing legacy `trip.json` or switching the live site.
