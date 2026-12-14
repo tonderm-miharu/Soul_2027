@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest verified application/UI commit:** `632855963ef492dfd3d81847af86fc647e00abb8` — `Polish transport and external-link dialog affordances`; full Master Schema/engine/Chromium/CJK validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) both passed. Subsequent documentation-only commits are `b9463e8cdf2ed23766ad31bb51953853f12899ba`, `81263be3b602fdb91ef52ab837e3535f3c441741`, A4 audit/status update `30813e261beae31475045b0fd69d2a273ccd9bad`, manual checklist refresh `62ce353abf7edeaf83df16a8c69ce98865256e1b`, and final parity-audit update `a1d1ce6d950ea6408f46432dcd6d02f33279e256`. The latest live `main` HEAD is `5187e77095b0b5ddf7b73070c3b757e1d771137e` after the Japan gold-standard clarification commits below. These documentation-only commits do not match the application validation workflow's path filters, so no new application validation was expected. Always verify current `main` HEAD and latest Actions when resuming.
+**Latest verified application/UI baseline:** `632855963ef492dfd3d81847af86fc647e00abb8` — `Polish transport and external-link dialog affordances`; full Master Schema/engine/Chromium/CJK validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) passed. A subsequent reusable guide-region theme correction is committed through code/schema commit `6c353ae94eceb719dbe9bc6c2f75bd041f2725b6`; its full validation [#49379216250](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49379216250) is pending and must pass before that code is considered verified. Documentation updates after the code change are `2a3168a7bf2e5dc50a1069b784497d07435e991c`, `b547a9c30f0f4de56494767c7392542de75cbadd`, `66831597e869b3063cd9fde89acb3ab4c31bded6` and `a9f3d2853d1945269866a6843e94edab91d5a033`. The latest live `main` HEAD is `a9f3d2853d1945269866a6843e94edab91d5a033` (documentation-only). Always verify current `main` HEAD and latest Actions when resuming.
 
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
@@ -26,13 +26,22 @@ Suggested prompt for a new conversation:
 
 ### Verified repository and CI
 
-- **Live `main` before this status refresh:** `a1d1ce6d950ea6408f46432dcd6d02f33279e256` (final dashboard parity/A4 audit documentation update). The latest application/UI commit remains `632855963ef492dfd3d81847af86fc647e00abb8`. The A4 audit/status update is `30813e261beae31475045b0fd69d2a273ccd9bad`.
+- **Live `main`:** `a9f3d2853d1945269866a6843e94edab91d5a033` (latest documentation-only update). The latest verified application/UI baseline remains `632855963ef492dfd3d81847af86fc647e00abb8`; the new guide-region theme renderer/schema change is in `6c353ae94eceb719dbe9bc6c2f75bd041f2725b6`, with full validation [#49379216250](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49379216250) pending.
 - **Latest full validation:** [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) — completed successfully. Every job step passed: schema/semantic validation, legacy migration preservation, canonical and Seoul candidate build, engine/renderer tests, Chromium integration, real-source CJK browser/PDF/offline end-to-end tests, staging smoke test and schema JSON validation.
 - **Pages build/deployment:** [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) — all three jobs (build, report status, deploy) completed successfully. This is a successful deployment workflow, not owner approval to publish or replace Seoul production/reference data.
 - **Latest validation artifacts:** browser/A4 artifact `16782446257`; Seoul migration candidate artifact `16779927190`. The browser artifact contains the Japan reference PDF, canonical sample PDF, combined Seoul A4 PDF, separate CJK font E2E PDFs/reports and desktop/tablet/mobile screenshots.
 - **Manual release checklist:** refreshed to the current application build and CI evidence in commit `62ce353abf7edeaf83df16a8c69ce98865256e1b`; all real-device, VoiceOver and real-network checks remain explicitly pending.
 - **Dashboard parity audit:** updated with the combined A4 artifact/font/TOC review in commit `a1d1ce6d950ea6408f46432dcd6d02f33279e256`.
 - **Owner-confirmed product north star:** Japan 2026 is the gold-standard itinerary and the primary goal is a reusable data-driven template for future trips. Clarification recorded in this file and `docs/ENGINE_IMPLEMENTATION_PLAN.md` (commit `be632a62f76580db69d9635207aa2a6a7f75eeb4`) and `docs/DASHBOARD_PARITY_AUDIT.md` (commit `5187e77095b0b5ddf7b73070c3b757e1d771137e`). Seoul remains a portability pilot only.
+
+### Latest implementation in progress — reusable guide-region themes
+
+- Removed the hard-coded seven-name Japan region allowlist from the A4 guide renderer. It now discovers supported region-header theme selectors from the immutable pinned guide stylesheet and derives the class from the semantic region ID; unknown region IDs use the optional validated six-digit hex color fallback.
+- Added the optional `guide.regions[].color` property to Master Trip Schema 1.0. Canonical trip data does not store CSS class names. Japan's pinned guide CSS and production data remain unchanged.
+- Added renderer regression coverage for Osaka/Kyoto reference themes, generic region IDs and custom color fallback.
+- Code/schema commit: `6c353ae94eceb719dbe9bc6c2f75bd041f2725b6`. Full validation [#49379216250](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49379216250) is pending. Intermediate validation attempts were cancelled by subsequent commits while the change was refined; only the latest run is authoritative.
+- Related documentation commits: README objective/A4 gate `2a3168a7bf2e5dc50a1069b784497d07435e991c`, parity audit `b547a9c30f0f4de56494767c7392542de75cbadd`, schema proposal `66831597e869b3063cd9fde89acb3ab4c31bded6`, implementation plan `a9f3d2853d1945269866a6843e94edab91d5a033`.
+- Evidence status: implementation committed; automated validation pending; no new visual/device claim. Pinned Japan CSS and production data are unchanged.
 
 ### Completed in this work unit
 
@@ -54,11 +63,12 @@ Suggested prompt for a new conversation:
 
 ### Next actions — completion gates
 
-1. **A4 artifact comparison completed for the latest Chromium output.** The 42-page reference, seven-page Japanese stress PDF and combined 11-page Seoul PDF were checked for A4 geometry, typography, line wrapping, page density, text bounds, TOC destinations and embedded CJK fonts. No change was justified. Physical iOS Safari print behavior remains unverified.
-2. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area, update-lifecycle and offline-launch checks; perform screen-reader/VoiceOver verification using [the manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
-3. Recheck live weather/news behavior on a real network. Current provider states and refresh/cache paths are browser-tested with controlled responses; provider uptime is not certified.
-4. Review the Seoul migration report and confirm whether its content remains sample data or is approved real itinerary content. It remains a staging pilot/sample, not publication-ready.
-5. Obtain explicit owner approval before changing published `docs/`, replacing legacy `trip.json` or switching the live site.
+1. **Finish validation of the reusable guide-region theme correction.** Check full validation [#49379216250](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49379216250); inspect every job and the generated guide artifact. If it fails, diagnose and fix before marking the code commit verified.
+2. **A4 Chromium artifact comparison is complete** for the 42-page Japan reference, seven-page Japanese stress guide and combined 11-page Seoul candidate. Physical iOS Safari print preview remains unverified.
+3. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area, update-lifecycle and offline-launch checks; perform screen-reader/VoiceOver verification using [the manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
+4. Recheck live weather/news behavior on a real network. Current provider states and refresh/cache paths are browser-tested with controlled responses; provider uptime is not certified.
+5. Review the Seoul migration report and confirm whether its content remains sample data or is approved real itinerary content. It remains a staging pilot/sample, not publication-ready.
+6. Obtain explicit owner approval before changing published `docs/`, replacing legacy `trip.json` or switching the live site.
 
 > No release or publication approval is implied. Keep confirmed implementation, automated evidence, visual review, device verification and owner decisions distinct.
 
