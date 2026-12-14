@@ -371,7 +371,15 @@ class BrowserIntegrationTests(unittest.TestCase):
           const css = getComputedStyle(document.documentElement);
           const read = name => css.getPropertyValue(name).trim();
           const parse = value => {
-            const match = value.match(/^rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)/i);
+            const normalized = value.trim();
+            const hex = normalized.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+            if (hex) {
+              const digits = hex[1].length === 3
+                ? hex[1].split("").map(character => character + character).join("")
+                : hex[1];
+              return [0, 2, 4].map(index => parseInt(digits.slice(index, index + 2), 16));
+            }
+            const match = normalized.match(/^rgb\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)\\s*\\)$/i);
             return match ? match.slice(1, 4).map(Number) : null;
           };
           const luminance = rgb => {
