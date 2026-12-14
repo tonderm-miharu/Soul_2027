@@ -559,6 +559,34 @@ class BrowserIntegrationTests(unittest.TestCase):
         failures = [item for item in audit["results"] if item["ratio"] < 4.5]
         self.assertEqual(failures, [], f"Core theme text tokens must meet WCAG AA 4.5:1 on base surfaces: {failures}")
 
+    def test_progress_strip_and_calendar_are_keyboard_operable(self):
+        self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
+        first = self.page.locator('.progress-strip .day-block[data-day-target="day-01"]')
+        first.focus()
+        self.page.keyboard.press("Enter")
+        self.page.wait_for_function("document.querySelector('#day-day-01')?.classList.contains('expanded')")
+        self.assertEqual(first.get_attribute("aria-current"), "location")
+        self.assertEqual(self.page.locator("#day-day-01 .day-toggle").get_attribute("aria-expanded"), "true")
+
+        second = self.page.locator('.progress-strip .day-block[data-day-target="day-02"]')
+        second.focus()
+        self.page.keyboard.press("Space")
+        self.page.wait_for_function("document.querySelector('#day-day-02')?.classList.contains('expanded')")
+        self.assertEqual(second.get_attribute("aria-current"), "location")
+        self.assertEqual(self.page.locator("#day-day-02 .day-toggle").get_attribute("aria-expanded"), "true")
+
+        calendar_trigger = self.page.locator('.view-btn[data-open-dialog="calendar-dialog"]')
+        calendar_trigger.click()
+        calendar = self.page.locator("#calendar-dialog")
+        self.assertTrue(calendar.evaluate("(el) => el.open"))
+        calendar_day = calendar.locator('[data-day-target="day-01"]')
+        calendar_day.focus()
+        self.page.keyboard.press("Enter")
+        self.assertFalse(calendar.evaluate("(el) => el.open"))
+        self.assertEqual(calendar_day.get_attribute("aria-current"), "location")
+        self.assertTrue(self.page.locator("#day-day-01").evaluate("(el) => el.classList.contains('expanded')"))
+        self.assertTrue(calendar_trigger.evaluate("(el) => document.activeElement === el"))
+
     def test_mobile_menu_and_filter_keyboard_focus_path(self):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
