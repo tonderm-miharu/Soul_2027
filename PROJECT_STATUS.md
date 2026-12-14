@@ -5,7 +5,7 @@
 **Branch:** `main`  
 **Latest code/test commit:** `81d4de1287ce0a3c7d65ba44cbf26bd8e3dcad70` — mobile navigation regression correction. Full validation [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) succeeded; all jobs passed. Latest app Pages deployment [#49390995133](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390995133) succeeded. Latest documentation changes are tracked in the finalization update below.
 
-**Phase:** Finalization / release-candidate verification. The owner reports the physical iPhone checklist passed except News, whose missing menu action has now been restored and deployed. The remaining device action is a focused News recheck after the PWA update, followed by owner content review and explicit release approval. Seoul 2027 remains a portability fixture, not approved publication content.
+**Phase:** **Released — Master Trip Engine 1.0 (2026-12-14).** Owner completed the final iPhone News recheck and explicitly approved the project content. Full CI and Pages deployments passed. Seoul 2027 remains a portability/sample fixture, not an approved real-world itinerary publication.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
 
@@ -754,3 +754,13 @@ This clarification supersedes any interpretation that the immediate objective is
 - Full validation [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) passed all jobs. It includes browser tests against both the published legacy HTML and the generic engine output: News opens, mobile category filters are absent, and desktop filters remain visible. Pages [#49390995133](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390995133) succeeded.
 - Documentation updates: README `a189e5b546db582026de087cffcb7c64b61cb584`, device checklist `b4c0caeda9410b6c48193b6cd2f07b81451d861f`, parity audit `22309d8eed506d4b0924917c4217bf0dbbbf043f`. The status file itself is updated in the current commit.
 - **Next actions:** owner should reopen the installed PWA after its service-worker update and verify News opens the explanatory empty state. Then only content owner review and explicit release approval remain. No pinned Japan reference HTML/CSS or production trip data was changed.
+
+
+### Master Trip Engine 1.0 release — 2026-12-14
+
+- **Owner decision:** final iPhone News menu/dialog recheck passed; owner explicitly approved project content and requested release.
+- **Release:** Master Trip Engine 1.0 is released and published on [GitHub Pages](https://tonderm-miharu.github.io/Soul_2027/).
+- **Release notes:** [RELEASE_NOTES.md](RELEASE_NOTES.md).
+- **Release commit:** `82eff9782d57ec78588b83adbe5d31c27e20f08e` adds the release notes; this status update records the release decision.
+- **Validation:** full automated validation [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) passed; published application deployment [#49390995133](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390995133) passed; final documentation deployment [#49391719496](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49391719496) passed.
+- **Scope boundary:** no further feature expansion is included in 1.0. Japan 2026 reference files/data remain immutable. Seoul remains a portability fixture and is not approved for real-world publication. VoiceOver remains out of scope by owner decision.
