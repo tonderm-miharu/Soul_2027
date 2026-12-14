@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest verified application/UI commit:** `632855963ef492dfd3d81847af86fc647e00abb8` — `Polish transport and external-link dialog affordances`; full Master Schema/engine/Chromium/CJK validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) both passed. Subsequent handoff/status-only commits were `b9463e8cdf2ed23766ad31bb51953853f12899ba` and `81263be3b602fdb91ef52ab837e3535f3c441741`; the latter was the live `main` HEAD immediately before this documentation update. The docs-only commits do not match the validation workflow's path filters, so no new application validation was expected. Always verify current `main` HEAD and latest Actions when resuming.
+**Latest verified application/UI commit:** `632855963ef492dfd3d81847af86fc647e00abb8` — `Polish transport and external-link dialog affordances`; full Master Schema/engine/Chromium/CJK validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) both passed. Subsequent documentation-only commits are `b9463e8cdf2ed23766ad31bb51953853f12899ba`, `81263be3b602fdb91ef52ab837e3535f3c441741`, A4 audit/status update `30813e261beae31475045b0fd69d2a273ccd9bad`, and manual checklist refresh `62ce353abf7edeaf83df16a8c69ce98865256e1b`. The latter was the live `main` HEAD immediately before this status refresh. These documentation-only commits do not match the application validation workflow's path filters, so no new application validation was expected. Always verify current `main` HEAD and latest Actions when resuming.
 
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
@@ -26,10 +26,11 @@ Suggested prompt for a new conversation:
 
 ### Verified repository and CI
 
-- **Live `main` before this documentation update:** `81263be3b602fdb91ef52ab837e3535f3c441741` (status-only commit). The latest application/UI commit is `632855963ef492dfd3d81847af86fc647e00abb8`.
+- **Live `main` before this status refresh:** `62ce353abf7edeaf83df16a8c69ce98865256e1b` (manual checklist documentation update). The latest application/UI commit remains `632855963ef492dfd3d81847af86fc647e00abb8`. The A4 audit/status update is `30813e261beae31475045b0fd69d2a273ccd9bad`.
 - **Latest full validation:** [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) — completed successfully. Every job step passed: schema/semantic validation, legacy migration preservation, canonical and Seoul candidate build, engine/renderer tests, Chromium integration, real-source CJK browser/PDF/offline end-to-end tests, staging smoke test and schema JSON validation.
 - **Pages build/deployment:** [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) — all three jobs (build, report status, deploy) completed successfully. This is a successful deployment workflow, not owner approval to publish or replace Seoul production/reference data.
 - **Latest validation artifacts:** browser/A4 artifact `16782446257`; Seoul migration candidate artifact `16779927190`. The browser artifact contains the Japan reference PDF, canonical sample PDF, combined Seoul A4 PDF, separate CJK font E2E PDFs/reports and desktop/tablet/mobile screenshots.
+- **Manual release checklist:** refreshed to the current application build and CI evidence in commit `62ce353abf7edeaf83df16a8c69ce98865256e1b`; all real-device, VoiceOver and real-network checks remain explicitly pending.
 
 ### Completed in this work unit
 
