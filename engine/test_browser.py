@@ -279,6 +279,11 @@ class BrowserIntegrationTests(unittest.TestCase):
         badge_text = badges.all_text_contents()
         for expected in ("Booking", "Confirmed", "On-site", "Breakfast", "Cancel by 2027-05-10"):
             self.assertIn(expected, badge_text)
+        booking_status = card.locator(".hotel-badge.badge-booking-status")
+        self.assertEqual(
+            booking_status.evaluate("el => getComputedStyle(el).backgroundColor"),
+            "rgba(96, 165, 250, 0.16)"
+        )
         self.assertIn("Free cancellation until the deadline.", card.inner_text())
         self.assertIn("Quiet room overlooking the valley.", card.inner_text())
         self.page.screenshot(path=str(self.artifacts / "stay-metadata-expanded.png"), full_page=True)

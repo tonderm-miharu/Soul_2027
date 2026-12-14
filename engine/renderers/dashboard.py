@@ -722,6 +722,7 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 .news-offline {{ color: var(--muted); font-size: 11px; line-height: 1.5; }}
 .hotel-note {{ margin: 8px 0 0; color: var(--text-muted); font-size: 11px; line-height: 1.45; }}
 .hotel-note-warning {{ color: #fca5a5; }}
+.hotel-badge.badge-booking-status {{ background: rgba(96,165,250,.16); color: #bfdbfe; }}
 .hotel-price {{ color: #34d399 !important; font-size: 10px !important; font-weight: 700; }}
 .hotel-meal {{ color: var(--text-muted) !important; font-size: 9px !important; }}
 .progress-strip {{ background: #0a0a0a; padding: 6px 12px 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
