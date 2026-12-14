@@ -934,18 +934,18 @@ The product objective is a **reusable trip template/engine for future itinerarie
 
 - Removed the renderer's hard-coded list of Japan region names. The renderer now reads the immutable guide stylesheet, discovers its supported `.region-header.*` theme selectors and derives a matching class from the semantic region ID (including the existing `region-` prefix convention).
 - Regions without a matching reference theme use the optional validated `guide.regions[].color` hex value, with a neutral fallback. Canonical data does not store CSS class names; the Japan reference CSS and production trip data remain unchanged.
-- Regression tests cover Osaka/Kyoto reference theme retention, generic region IDs and custom color fallback. Full schema/engine/Chromium/CJK validation is pending on the latest code commit; do not mark this work verified until it passes.
+- Regression tests cover Osaka/Kyoto reference theme retention, generic region IDs and custom color fallback. Full schema/engine/Chromium/CJK validation passed in run [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626).
 
 
 ### Deterministic font-loaded Japan A4 reference — 2026-12-14
 
 - A fresh full validation artifact `16805200163` from run `49380233038` contains a 45-page A4 Japan reference PDF with Noto Serif JP, Inter and Playfair Display embedded. The prior 42-page artifact `16782446257` used fallback WenQuanYi Zen Hei and Liberation fonts, so it was not a valid typography/pagination baseline.
 - The current font-loaded 45-page reference contact sheet and selected full-resolution pages were reviewed. The pinned source contains a few sparse continuation pages; they are part of the source output and were not altered.
-- `engine/test_browser.py` now waits for network idle and `document.fonts.ready`, checks the four expected web font families, and asserts the 45-page reference result. Commit `9e9348e36764d4f39efefa9cf0bca0e7dba3ed69`; validation run `49381057879` pending.
+- `engine/test_browser.py` now waits for network idle and `document.fonts.ready`, checks the four expected web font families, and asserts the 45-page reference result. Commit `9e9348e36764d4f39efefa9cf0bca0e7dba3ed69`; validation run `49381057879` passed.
 
 
 ### Generic region identity and weather forecast horizon — 2026-12-14
 
 - Guide theme normalization strips `region-` only as an ID prefix; internal occurrences in generic IDs are preserved. Regression fixture `guide-region-coast` protects this behavior.
 - Weather no-data cards now distinguish dates beyond the configured Open-Meteo forecast horizon from missing coordinates and from in-window provider failure without cached/seasonal data. The displayed horizon and API request both use the configured value, capped at 16 days.
-- Browser coverage creates a future-dated fixture relative to the test date, sets a 10-day horizon, disables seasonal fallback and checks the explicit not-yet-forecastable message. Full validation run `49382210626` is pending.
+- Browser coverage creates a future-dated fixture relative to the test date, sets a 10-day horizon, disables seasonal fallback and checks the explicit not-yet-forecastable message. Full validation run `49382210626` passed, including the new relative-date forecast-horizon browser regression.
