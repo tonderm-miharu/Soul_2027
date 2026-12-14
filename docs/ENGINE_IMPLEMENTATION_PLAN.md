@@ -890,7 +890,7 @@ Remaining:
 - Engine-only CSS fallback stacks route Japanese/Korean glyphs through the generated Noto subset while Latin continues to use the pinned Inter, Playfair Display and JetBrains Mono assets. The immutable Japan reference CSS is not modified.
 - CI [#49318365831](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49318365831) passed the eight-day/two-region Japanese stress fixture: 214 required CJK glyphs, 116,740-byte JP WOFF2, seven-page A4 PDF, no blank pages, no system CJK fallback font resources, extractable text and HTTP 200 offline service-worker fetch. Artifact `16767118596` was visually inspected.
 - The stress fixture also exposed and fixed variable-length cover-highlight overflow through a renderer-injected responsive layout; the pinned CSS remains unchanged. Up to three highlights remain centered; larger sets use a bounded three-column grid.
-- Remaining: full 45-page reference comparison, physical iOS Safari/PWA/offline testing, screen-reader verification and explicit release approval.
+- Remaining: full 42-page reference comparison, physical iOS Safari/PWA/offline testing, screen-reader verification and explicit release approval.
 
 
 ## Trip overview and countdown refinement — 2026-12-14
@@ -898,3 +898,14 @@ Remaining:
 - Trip overview includes canonical accommodation name, stay date range, distinct location label, booking status and price. Unknown booking state is labelled "Not recorded"; unknown payment state is omitted. Trip-level date range is formatted for readability.
 - Countdown uses local calendar dates rather than UTC date parsing, correct singular/plural day wording, and an explicit trip-completed state after the end date. The trip end date is included in the client configuration.
 - Browser regression cases freeze Asia/Tokyo time at the trip start date, one day before departure and after the trip end. Full validation [#49321998999](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49321998999) passed.
+
+
+## Task overview, mixed-script CJK and final A4 review — 2026-12-14
+
+- Task overview now includes live counts for open, in-progress, done and cancelled items. Counts synchronize with trip-scoped browser-local completion state; cancelled tasks are read-only. Due-date and no-fixed-date groups remain, and the new summary is covered by desktop/mobile Chromium assertions and screenshots.
+- The Seoul migration staging build now receives the pinned official Noto Serif CJK TTC and matching OFL license. Its generated JP subset is 6,332 bytes and KR subset 7,156 bytes; glyph coverage, browser loading, PDF embedding/extractability, absence of WenQuanYi fallback and offline service-worker retrieval are all tested. The source TTC is not committed.
+- The eight-day/two-region Japanese stress guide remains green: 214 required glyphs, 116,740-byte JP subset, seven A4 pages and offline HTTP 200 retrieval.
+- Long dual-timezone labels receive an engine-only 104px time column when the authored label exceeds 12 characters. The pinned Japan reference CSS is unchanged; the Seoul A4 page now avoids the previous narrow vertical wrapping.
+- Verified A4 counts: pinned Japan reference 42 pages; Seoul migration pilot 11 pages; canonical two-day sample four pages. All 11 Seoul pages have been visually reviewed; the 42-page reference contact sheet and selected full-resolution pages have been checked.
+- Full validation [#49328167800](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328167800) passed: 29 engine/renderer tests, 28 Chromium integration tests and two real-source CJK browser/PDF/offline tests. Pages [#49328163669](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328163669) succeeded.
+- Remaining gates are target-browser print-preview and complete 42-page reference review, physical iOS Safari/PWA/offline and screen-reader testing, real weather/news provider reliability, owner review of migrated Seoul content, and explicit release approval.

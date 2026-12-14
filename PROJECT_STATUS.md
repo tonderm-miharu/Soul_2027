@@ -24,18 +24,37 @@ Suggested prompt for a new conversation:
 
 ## Authoritative current checkpoint — 2026-12-14
 
-### Accessibility, keyboard focus and A4 guide — verified
+### Verified repository and CI
 
-- Latest application/test change: `faf2b38f8e0708541f095b9319b3e586393159f7`. The focus-indicator test now uses real Tab traversal rather than programmatic focus. The renderer change `b2abeba` gives calendar day links an explicit 2px solid accent focus ring.
-- Full Master Schema validation [#49305190285](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305190285) passed all 26 Chromium integration tests, schema/semantic validation, migration preservation, renderer tests, A4 PDF generation and staging smoke test. Pages [#49305187633](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305187633) succeeded.
-- Focus-indicator regression checks the actual keyboard `:focus-visible` state, a solid ring at least 2 CSS px wide and at least 3:1 contrast for progress-strip day buttons, day-card toggles, day-task checkboxes and calendar day links. The earlier failed run [#49304541318](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49304541318) exposed an invalid programmatic-focus test setup; the corrected real-tab test passed in #49305190285.
-- Component contrast [#49302313561](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302313561), DOM reading order [#49301449169](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49301449169), and progress-strip/calendar Enter/Space keyboard activation [#49302908461](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49302908461) remain green.
-- A4 visual review used artifact `16759784431`: reference PDF 45 pages, two-day sample 4 pages and Seoul nine-day/four-region pilot 11 pages. All 11 Seoul pages were visually inspected. The new Japanese stress artifact `16767118596` adds an eight-day/two-region guide with 214 distinct CJK glyphs across seven A4 pages; all pages contain text, the Japanese subset is embedded, and the cover's six highlights wrap into a bounded 3×2 grid. The PDF uses no system CJK fallback font and remains extractable.
-- **CJK typography status:** local Inter, Playfair Display and JetBrains Mono are bundled. Noto Serif CJK source is not committed as a binary; the staging builder generates per-guide local JP/KR WOFF2 subsets from the pinned official source. The renderer adds the Noto family after Inter/Playfair/JetBrains so all Japanese text uses the local subset while Latin keeps the reference fonts. CI verifies all required glyphs, no system CJK fallback in the PDF, browser loading, PDF embedding and offline service-worker retrieval. If a local build omits the explicit source/license arguments, system fallbacks remain in use. See `engine/assets/fonts/README.md`.
-- **Evidence boundary:** Chromium checks cover representative rendered states, not all controls/states or complete WCAG conformance. Gradients, every hover/focus/disabled state, screen-reader behavior and physical-device behavior remain open.
-- **Next:** complete the final full-reference A4 page-composition review and the remaining dashboard parity items; then run real iOS Safari/PWA/offline and screen-reader checks. These are separate from the green Chromium/CI suite. No release or publication approval is implied.
+- **Latest verified application/test commit:** `b9901cf47d2b7c64829654f53164bf2ab1ec263e` — `Use pinned CJK fonts in Seoul browser and A4 validation`.
+- **Current full validation:** [#49328167800](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328167800) — success. It passed schema/semantic validation, legacy migration preservation, canonical and Seoul candidate validation, 29 engine/renderer tests, 28 Chromium integration tests, two real-source CJK end-to-end tests, staging smoke test and schema JSON validation.
+- **Pages build/deployment:** [#49328163669](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328163669) — success. This is the existing Pages build behavior; it is not approval to publish or replace the Seoul sample with real trip data.
+- **Evidence artifacts:** browser/A4 artifact `16775982053`; Seoul migration candidate artifact `16775637122`. The current browser artifact includes desktop/mobile task-overview screenshots, the 11-page Seoul A4 PDF, the Japan reference PDF and the mixed JP/KR CJK reports.
 
+### Completed in this work unit
 
+- **Task overview:** the dialog now displays live Open / In progress / Done / Cancelled counts. Completion toggles update the counts using trip-scoped browser-local state; cancelled tasks are read-only. Due-date and no-fixed-date groups remain. Dedicated Chromium coverage and desktop/mobile screenshot review passed.
+- **Long timezone labels in A4:** time labels longer than 12 characters use an engine-only wider time column. The Seoul home-office label now wraps into a few readable lines rather than a narrow vertical stack. The pinned Japan reference CSS remains unchanged.
+- **Real Japanese/Korean CJK pipeline:** the official Noto Serif CJK Version 2.003 TTC remains pinned to upstream commit `9b0f1436e455d902de067a2501422e5dc71ad16b` and SHA-256 `5d9c31a059600193c9d7968a998bde886ccdc77e934006ad243b41794c496a7d`. The migrated Seoul staging candidate now builds with both local JP and KR subsets; the source TTC is not committed.
+  - Japanese stress fixture: 214 required glyphs, 116,740-byte JP subset, seven-page A4 PDF, embedded glyph outlines, no system CJK fallback and offline service-worker fetch HTTP 200.
+  - Seoul candidate: JP subset 6,332 bytes and KR subset 7,156 bytes; 7 JP-range, 9 KR-range and 2 Hangul code points covered. The 11-page PDF embeds Noto Serif JP/KR, has extractable Japanese/Korean text, no WenQuanYi fallback and both subsets are available offline (HTTP 200).
+- **A4 page count correction:** the pinned Japan reference PDF in the current artifact is **42 pages**, not 45. The two-day sample is four pages and the Seoul pilot is 11 pages. Active project documentation is being corrected to use the verified 42-page count.
+
+### Visual parity and evidence boundaries
+
+- All 11 Seoul candidate pages have been visually reviewed; the latest 42-page Japan reference was checked as a complete contact sheet and key pages were inspected at full resolution. No page-count mismatch is treated as a pagination defect because the guide fixtures have different content volumes.
+- Core day-card hierarchy, responsive accommodation details, timeline markers, POI/map actions, trip overview, task overview, dialog focus mechanics, reading order, contrast token checks and focus indicators have representative automated/browser evidence.
+- Chromium coverage is not full WCAG conformance or a substitute for physical-device testing. Live weather/news provider reliability, VoiceOver/screen-reader output and iOS Safari/PWA lifecycle behavior remain unverified.
+
+### Next actions — completion gates
+
+1. Finish the consolidated 42-page reference typography/page-composition review and browser print-preview comparison. The reference contact sheet and Seoul candidate have been reviewed; target-browser print behavior remains.
+2. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area, update-lifecycle and offline-launch checks; perform screen-reader/VoiceOver verification.
+3. Recheck live weather/news behavior on a real network. Current provider states and refresh/cache paths are browser-tested with controlled responses; provider uptime is not certified.
+4. Review the Seoul migration report and confirm whether its content remains sample data or is approved real itinerary content. It remains a staging pilot/sample, not publication-ready.
+5. Obtain explicit owner approval before changing published `docs/`, replacing legacy `trip.json` or switching the live site.
+
+> No release or publication approval is implied. Keep confirmed implementation, automated evidence, visual review, device verification and owner decisions distinct.
 
 ### Resume update — mobile search and keyboard path
 
@@ -91,7 +110,7 @@ Suggested prompt for a new conversation:
 
 ### P2 — secondary surfaces and guide
 7. Dialog backdrop dismissal, Escape close, Tab/Shift+Tab containment and focus restoration are tested across the desktop dialog set and mobile News dialog. Component text contrast, DOM reading order, progress-strip/calendar keyboard activation and 2px/3:1 focus indicators for progress buttons, day toggles, task checkboxes and calendar links now have Chromium regression coverage. Broader screen-reader/device testing remains open.
-8. A4 sample, Seoul 11-page pilot and eight-day/two-region Japanese stress guide are visually reviewed. The official Noto source/toolchain is pinned; the stress fixture covers 214 glyphs, a 116,740-byte JP subset, seven pages, PDF embedding, no system CJK fallback and offline service-worker retrieval. Cover highlights wrap without clipping. Remaining: final full-reference 45-page typography/page-composition review and browser print-preview comparison.
+8. A4 sample, Seoul 11-page pilot and eight-day/two-region Japanese stress guide are visually reviewed. The official Noto source/toolchain is pinned; the stress fixture covers 214 glyphs, a 116,740-byte JP subset, seven pages, PDF embedding, no system CJK fallback and offline service-worker retrieval. Cover highlights wrap without clipping. Remaining: final full-reference 42-page typography/page-composition review and browser print-preview comparison.
 9. Complete broader accessibility review and verify the news/weather live integrations under actual device/network conditions.
 
 ### Release/device gates

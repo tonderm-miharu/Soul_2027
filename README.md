@@ -105,11 +105,11 @@ The CI workflow .github/workflows/master-schema-validation.yml runs schema and s
 
 ## Open release gates
 
-1. Complete the final dashboard parity pass on the remaining task overview hierarchy, sidebar density, live timezone clocks and weather/news edge states. Trip overview now includes phase/task summaries and canonical stay details; countdown behavior is browser-tested across local date boundaries.
-2. The eight-day/two-region Japanese A4 stress fixture now passes: 214 glyphs, seven pages, no clipping, no system CJK fallback and offline font retrieval. Finish the full 45-page Japan-reference typography/page-composition and print/page-break comparison.
-3. Complete responsive review and accessibility checks beyond the current Chromium regression suite.
-4. Verify iOS Safari Add to Home Screen, standalone launch, safe-area layout, update lifecycle and offline launch on a real device.
-5. Review the migrated trip data and report; confirm that it is real approved content rather than the current sample.
-6. Obtain explicit release approval before publishing the candidate.
+1. Complete the consolidated dashboard parity pass on sidebar density, live timezone presentation and weather/news edge states. Task overview status summary and local completion interactions are implemented, automated-tested and visually reviewed on desktop/mobile.
+2. Complete the full 42-page Japan-reference typography/page-composition and target-browser print/page-break review. The Seoul staging candidate now includes local Noto Serif JP/KR subsets; the eight-day Japanese stress guide also passes real-source font loading, PDF embedding and offline retrieval.
+3. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area layout, update lifecycle and offline launch; verify screen-reader/VoiceOver output beyond Chromium regression coverage.
+4. Recheck live weather/news provider reliability on a real network. Empty/error/stale-cache and controlled refresh states are browser-tested; live provider uptime is not certified.
+5. Review the Seoul migration report and confirm whether the candidate is still sample data or approved real content. It remains a staging pilot, not publication-ready.
+6. Obtain explicit release approval before publishing the candidate, replacing `docs/` or overwriting legacy `trip.json`.
 
 The live implementation status and decision history are maintained in docs/ENGINE_IMPLEMENTATION_PLAN.md.
