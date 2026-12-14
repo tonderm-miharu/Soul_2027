@@ -22,6 +22,14 @@ Suggested prompt for a new conversation:
 
 > Continue the Soul_2027 Master Trip Engine project. First read and verify the current state in [PROJECT_STATUS.md](https://github.com/tonderm-miharu/Soul_2027/blob/main/PROJECT_STATUS.md), then inspect the latest GitHub commits and Actions. Continue from its Next actions without reopening approved architecture decisions. Keep the checkpoint current as you work.
 
+### Overnight-city day-card heading rule — 2026-12-14
+
+- The pinned Japan reference labels its day-number-to-location mapping “where to sleep”; the city heading is the overnight city and the day title/subtitle remains the secondary line.
+- Engine model resolves overnight_location from the linked stay → accommodation → accommodation location_id, falling back to the day's location_id.
+- Dashboard uses that resolved overnight city for the card heading, includes it in search terms, and styles the heading uppercase. Schema descriptions clarify the meaning and priority of both location references.
+- Japan reference HTML/CSS and Japan production data remain unchanged.
+- Implementation is committed in the files listed in this checkpoint; CI verification is pending.
+
 ## Authoritative current checkpoint — 2026-12-14
 
 ### Verified repository and CI
