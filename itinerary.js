@@ -45,15 +45,7 @@ const phases = trip.chapters.map(phase => ({...phase, days: phase.days.map(day =
 const days = phases.flatMap(phase => phase.days);
 const dates = new Map(days.map(day => [day.date, day]));
 const desktopFilters = all('[data-filter]');
-const filterButtons = [];
-for (const button of desktopFilters) {
-    const mobile = button.cloneNode(true);
-    mobile.className = 'menu-item mobile-filter';
-    mobile.querySelector('svg').setAttribute('class', 'menu-icon');
-    mobile.querySelector('span').className = '';
-    $('menuDropdown').append(mobile);
-    filterButtons.push(button, mobile);
-}
+const filterButtons = desktopFilters;
 const tagNames = {ho:'Remote work', car:'Car', bike:'Bike', onsen:'Wellness', meet:'Meetup', flight:'Flight'};
 const tagIcons = Object.fromEntries(desktopFilters.map(b => [b.dataset.filter, b.querySelector('svg').outerHTML.replace('filter-icon', 'tag-icon')]));
 const icon = (paths, cls = 'section-icon') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${paths}</svg>`;
@@ -291,7 +283,7 @@ function closeModal(restore = true) {
     activeModal = null;
     if (restore) (modalTrigger?.getClientRects().length ? modalTrigger : $('menuBtn')).focus();
 }
-const modals = {tasks:'taskModal', links:'linksModal', calendar:'calendarModal', overview:'overviewModal', hotels:'hotelsModal', contacts:'contactsModal', transport:'transportModal'};
+const modals = {tasks:'taskModal', links:'linksModal', calendar:'calendarModal', overview:'overviewModal', hotels:'hotelsModal', contacts:'contactsModal', transport:'transportModal', news:'newsModal'};
 all('.task-modal').forEach((el, index) => {
     el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
     el.querySelector('h2').id = `modal-heading-${index}`;
