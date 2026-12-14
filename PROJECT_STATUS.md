@@ -3,9 +3,9 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest code/test commit:** `6f2a90157582b0b02c03ae4622c1dd2c9e416c9e` — generic region-ID normalization and weather forecast-window messaging. Full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) succeeded; all jobs passed. Latest docs checkpoint before this update: `4654e13ff3de311241876f9282fc6b012e16246f`.
+**Latest code/test commit:** `6f2a90157582b0b02c03ae4622c1dd2c9e416c9e` — generic region-ID normalization and weather forecast-window messaging. Full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) succeeded; all jobs passed. Latest repository HEAD is tracked below; documentation-only finalization updates do not change the validated application code.
 
-**Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
+**Phase:** Finalization / release-candidate verification. The reusable engine and current application code pass full CI; Japan 2026 A4 parity is artifact-reviewed. Remaining release gates are a short physical-iPhone verification, real-network provider spot-check and explicit owner release decision. Seoul 2027 remains a portability fixture, not approved publication content.
 
 > This is the primary handoff document for a new ChatGPT/AI coding session. Read it first. It records the verified project state, guardrails and exact next actions so work can continue if a conversation ends or is interrupted.
 
@@ -26,9 +26,9 @@ Suggested prompt for a new conversation:
 
 ### Verified repository and CI
 
-- **Live repository checkpoint:** latest code/test commit `6f2a90157582b0b02c03ae4622c1dd2c9e416c9e`; documentation updates are recorded through `4654e13ff3de311241876f9282fc6b012e16246f`. Full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) succeeded. The older blocking run #49381643549 is cancelled; the Actions queue is clear.
-- **Latest completed full validation:** [#49381057879](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381057879) — all steps passed, including deterministic font-loaded reference A4 checks. Browser/A4 artifact `16804171571`; Seoul migration candidate `16804831016`. New region-ID and weather forecast-horizon regressions are pending in [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626).
-- **Latest Pages build/deployment:** [#49382314611](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382314611) succeeded for the latest documentation checkpoint. Code/test Pages run #49382209504 was cancelled by subsequent commits; no claim is made that the latest app-code commit has been deployed.
+- **Live repository checkpoint:** latest code/test commit `6f2a90157582b0b02c03ae4622c1dd2c9e416c9e`; documentation finalization commits are tracked by the current `main` HEAD. Full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) succeeded. The older blocking run #49381643549 is cancelled.
+- **Latest completed full validation:** [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) — success, all jobs passed, including the region-ID and weather forecast-horizon regressions. Browser/A4 artifact `16803119796`; Seoul migration candidate `16805501562`.
+- **Latest Pages build/deployment:** [#49384248986](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49384248986) succeeded on current app/test commit `6f2a901...` and the latest documentation checkpoint.
 - **Latest validation artifacts:** browser/A4 artifact `16804171571`; Seoul migration candidate artifact `16804831016`. The browser artifact includes the 45-page font-loaded Japan reference, canonical sample PDF, combined Seoul A4 PDF, JP/KR CJK E2E PDFs/reports and responsive screenshots.
 - **Manual release checklist:** VoiceOver has been removed from the checklist by owner decision in commit `4e5385b6c88d5e4d5aa2f0b7848504b6080aabb4`. Remaining manual checks are physical iOS Safari/PWA behavior, live Weather/News provider behavior and owner content/release review.
 - **Dashboard parity audit:** latest update `911477f48dceda0e63470b0b890b5c57f359e8f5`; it records the font-loaded 45-page A4 reference and excludes VoiceOver by owner decision.
@@ -43,7 +43,7 @@ Suggested prompt for a new conversation:
 - To prevent the same discrepancy recurring, `engine/test_browser.py` waits for network idle and `document.fonts.ready`, asserts Inter, Playfair Display, Noto Serif JP and JetBrains Mono are loaded, and asserts the reference PDF is 45 pages. Code/test commit `9e9348e36764d4f39efefa9cf0bca0e7dba3ed69`; full validation [#49381057879](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49381057879) passed.
 - Evidence level: independent PDF structural inspection + complete reference contact sheet review + selected full-resolution inspection. Physical iOS Safari print behavior remains unverified.
 
-### Latest implementation in progress — reusable guide-region themes and weather availability
+### Latest implementation — reusable guide-region themes and weather availability (verified)
 
 - Removed the hard-coded seven-name Japan region allowlist from the A4 guide renderer. It now discovers supported region-header theme selectors from the immutable pinned guide stylesheet and derives the class from the semantic region ID; unknown region IDs use the optional validated six-digit hex color fallback.
 - Added the optional `guide.regions[].color` property to Master Trip Schema 1.0. Canonical trip data does not store CSS class names. Japan's pinned guide CSS and production data remain unchanged.
@@ -70,15 +70,14 @@ Suggested prompt for a new conversation:
 - Core day-card hierarchy, responsive accommodation details, timeline markers, POI/map actions, trip overview, task overview, dialog focus mechanics, live IANA timezone refresh, reading order, contrast token checks and focus indicators have representative automated/browser evidence.
 - Chromium print-to-PDF and artifact visual review are complete for this checkpoint. Physical iOS Safari print behavior remains part of the real-device gate. Chromium coverage is not full WCAG conformance or a substitute for physical-device testing. Live weather/news provider reliability and iOS Safari/PWA lifecycle behavior remain unverified. VoiceOver/screen-reader testing is out of scope by owner decision.
 
-### Next actions — completion gates
+### Next actions — finalization only
 
-1. **Finish the latest full validation.** Check [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626), inspect every job and generated guide/browser artifacts. Confirm the new generic region-ID and future-weather horizon tests pass. If the queue remains blocked by run #49381643549, owner may need to cancel that stale run in GitHub Actions.
-2. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area, update-lifecycle, offline launch/recovery and print-preview checks using [the manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
-3. Recheck live weather/news behavior on a real network. Current provider states and refresh/cache paths are browser-tested with controlled responses; provider uptime is not certified.
-4. Review the Seoul migration report and confirm whether its content remains sample data or is approved real itinerary content. It remains a staging pilot/sample, not publication-ready.
-5. Obtain explicit owner approval before changing published `docs/`, replacing legacy `trip.json` or switching the live site.
+1. **Physical iPhone pass (owner action):** follow the short checklist in [docs/DEVICE_RELEASE_CHECKLIST.md](docs/DEVICE_RELEASE_CHECKLIST.md). CI cannot prove Safari standalone launch, safe areas, offline relaunch, service-worker update or iOS print preview.
+2. **Live provider spot-check (owner action):** while online, open Weather and News. Confirm live/fallback labels and that provider failure does not break navigation. The Seoul sample's dates are outside Open-Meteo's forecast horizon, so an unavailable future forecast is expected; do not treat that as an outage.
+3. **Owner review and release decision:** approve the intended real trip data and explicitly authorize publication. Seoul's present data remains a sample and must not be published as a real itinerary.
+4. After those checks, record the results here and make the release decision. No further feature work is planned unless a concrete blocker is found.
 
-> No release or publication approval is implied. Keep confirmed implementation, automated evidence, visual review, device verification and owner decisions distinct.
+> Automated engine/schema/Chromium/CJK/A4/offline validation and Pages deployment are green. The remaining items are deliberately limited to evidence that requires a physical iPhone, a live provider session or the owner's explicit approval. VoiceOver is out of scope.
 
 ### Resume update — mobile search and keyboard path
 
@@ -725,3 +724,12 @@ This clarification supersedes any interpretation that the immediate objective is
 - Latest Pages build/deployment [#49382513609](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382513609) succeeded on documentation commit `0be88a8101534c5cb7f44a94dcaa7e32db63c697`, which includes the validated application code commit in its ancestry. This supersedes the earlier cancelled Pages run for `6f2a901`.
 - No change was made to pinned Japan reference HTML/CSS or production trip data. Seoul remains a sample/staging portability fixture, not approved publication content.
 - Remaining gates: physical iOS Safari/PWA/offline/update/print checks; live provider behavior on a real network; final Japan-standard dashboard parity review; owner content/release approval. VoiceOver remains out of scope by owner decision.
+
+
+## Finalization checkpoint — 2026-12-14 (latest)
+
+- Current code/test commit: `6f2a90157582b0b02c03ae4622c1dd2c9e416c9e`. Full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) succeeded; all 37 job steps passed. Region-ID portability and configured weather-horizon regressions are included.
+- Latest Pages deployment [#49384248986](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49384248986) succeeded. It is the latest deployment build; no Seoul content or legacy production data was promoted.
+- Latest browser artifact `16803119796` and migration artifact `16805501562` reviewed. Font-loaded Japan reference: 45 A4 pages; Seoul candidate: 11 A4 pages; canonical sample: 4 A4 pages. Current mobile dashboard and weather-dialog screenshots sampled. Evidence is automated Chromium plus artifact inspection, not physical iOS.
+- Final parity disposition: core responsive dashboard behavior, calendar/progress, day cards, tasks/overview, clocks/countdown, POI links, news/weather states and A4/CJK pipeline have automated evidence; relevant screenshots have been reviewed at desktop/tablet/mobile across the audit. Known intentional generic differences remain: native dialogs are not pixel-identical to bespoke Japan overlays; maps are safe external links rather than a Japan/provider-specific embedded map; Japan-only news/provider and hotel/payment semantics are not hard-coded. Do not add bespoke behavior without equivalent canonical data and an explicit parity need.
+- Remaining release gates only: physical iPhone Safari/PWA/offline/update/print check; live Weather/News spot-check; owner approval of actual content and publication. VoiceOver excluded. Pinned Japan reference HTML/CSS and production trip data unchanged.
