@@ -814,3 +814,15 @@ Remaining parity/release work:
 - CI #49267296173 passed after renderer implementation. Final CI #49267791255 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49267789120 succeeded.
 - Artifact 16741202130 was visually inspected at 1365 px desktop, 768 px tablet and 390 px mobile. Phase/date and tag colors are correct, and the expanded schedule/places sections are fully captured. Reference CSS was restored byte-for-byte; no canonical trip data or Seoul source was changed.
 - Next: finish title/location spacing and long-title edge cases, then timeline category density/markers and POI/map affordances. Device-level Safari verification remains open.
+
+
+### Long day-card title/location wrapping — 2026-12-14
+- Added a generated long-text fixture and responsive browser coverage at 1365, 768, 390 and 360 px. Tests assert no page horizontal overflow, no text overflow within the day-info column and no overlap with the date marker or expand control.
+- CI #49268423513 passed; Pages #49268420999 succeeded. Artifact 16741720979 visually reviewed at all four widths; the long location/title/subtitle wrap cleanly without clipping. No renderer change required.
+- Canonical example and Seoul source data remain unchanged.
+
+### Timeline category marker geometry — 2026-12-14
+- Added responsive assertions for the pinned reference's timeline rail width/offset, category-dot dimensions and offsets, category colors (transport/food/sight/work/default), and first/last item spacing at desktop, tablet and mobile.
+- Test commit `1ebd3e74849431ed2eeb08c981b67a8a11045877`; CI #49268965523 passed all validation, migration, renderer, Chromium, PDF and staging checks; Pages #49268963520 succeeded.
+- Artifact 16741242345 visually reviewed at 1365, 768 and 390 px; category markers and timeline spacing are consistent. Existing reference CSS already supplies the intended treatment, so no CSS change was needed.
+- Next: POI/map affordances and missing-coordinate behavior, followed by notes/tasks hierarchy.
