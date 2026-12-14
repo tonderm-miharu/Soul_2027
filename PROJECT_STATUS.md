@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest verified application/UI commit:** `632855963ef492dfd3d81847af86fc647e00abb8` — `Polish transport and external-link dialog affordances`; Master Schema validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) both passed. The session-handoff documentation was then committed as `b9463e8cdf2ed23766ad31bb51953853f12899ba`. Always verify current `main` HEAD and latest Actions when resuming.
+**Latest verified application/UI commit:** `632855963ef492dfd3d81847af86fc647e00abb8` — `Polish transport and external-link dialog affordances`; full Master Schema/engine/Chromium/CJK validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) both passed. Subsequent handoff/status-only commits were `b9463e8cdf2ed23766ad31bb51953853f12899ba` and `81263be3b602fdb91ef52ab837e3535f3c441741`; the latter was the live `main` HEAD immediately before this documentation update. The docs-only commits do not match the validation workflow's path filters, so no new application validation was expected. Always verify current `main` HEAD and latest Actions when resuming.
 
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
@@ -26,10 +26,10 @@ Suggested prompt for a new conversation:
 
 ### Verified repository and CI
 
-- **Latest verified application/test commit:** `59b8063f42a6cfa9caa82d5a84d2ec7e8e518d7b` — `Test live IANA timezone clock refresh`.
-- **Current full validation:** [#49330170429](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49330170429) — success. It passed schema/semantic validation, legacy migration preservation, canonical and Seoul candidate validation, 29 engine/renderer tests, 29 Chromium integration tests, two real-source CJK end-to-end tests, staging smoke test and schema JSON validation.
-- **Pages build/deployment:** [#49330163758](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49330163758) — success. This is the existing Pages build behavior; it is not approval to publish or replace the Seoul sample with real trip data.
-- **Evidence artifacts:** browser/A4 artifact `16777785663`; Seoul migration candidate artifact `16774879537`. The current browser artifact includes desktop/mobile task-overview screenshots, the 11-page Seoul A4 PDF, the Japan reference PDF and the mixed JP/KR CJK reports.
+- **Live `main` before this documentation update:** `81263be3b602fdb91ef52ab837e3535f3c441741` (status-only commit). The latest application/UI commit is `632855963ef492dfd3d81847af86fc647e00abb8`.
+- **Latest full validation:** [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) — completed successfully. Every job step passed: schema/semantic validation, legacy migration preservation, canonical and Seoul candidate build, engine/renderer tests, Chromium integration, real-source CJK browser/PDF/offline end-to-end tests, staging smoke test and schema JSON validation.
+- **Pages build/deployment:** [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) — all three jobs (build, report status, deploy) completed successfully. This is a successful deployment workflow, not owner approval to publish or replace Seoul production/reference data.
+- **Latest validation artifacts:** browser/A4 artifact `16782446257`; Seoul migration candidate artifact `16779927190`. The browser artifact contains the Japan reference PDF, canonical sample PDF, combined Seoul A4 PDF, separate CJK font E2E PDFs/reports and desktop/tablet/mobile screenshots.
 
 ### Completed in this work unit
 
@@ -43,13 +43,15 @@ Suggested prompt for a new conversation:
 
 ### Visual parity and evidence boundaries
 
-- All 11 Seoul candidate pages have been visually reviewed; the latest 42-page Japan reference was checked as a complete contact sheet and key pages were inspected at full resolution. No page-count mismatch is treated as a pagination defect because the guide fixtures have different content volumes.
+- The latest artifact `16782446257` was downloaded and independently inspected. The pinned Japan reference is 42 pages; the combined Seoul candidate is 11 A4 pages; the dense Japanese stress fixture is seven A4 pages. All use the same A4 media box (595.92 × 842.88 pt), all pages contain extractable text, and no page text block crosses the inspected page bounds.
+- **Combined PDF integration is verified:** `seoul-guide-a4.pdf` contains the resolved TOC page numbers (Getting around 4, Eating out 5, Getting there 6, Old Seoul 7, Beyond the centre 9, Back home 11) and embeds both Noto Serif JP and KR subsets. Japanese and Hangul text are extractable; `pdffonts` shows no WenQuanYi fallback. This is the postprocessed Chromium A4 output. The separate `seoul-guide-jp-kr-fonts.pdf` is a raw CJK E2E capture before TOC postprocessing and should not be mistaken for the final combined PDF.
+- Full reference contact sheet and selected full-resolution pages were reviewed against the Japanese stress PDF's cover, TOC, region dividers and dense day-card pages. Japanese titles wrap cleanly; Schedule/Notes columns remain readable; two-day page compositions retain complete cards without clipping. The reference contains some denser two/three-card pages; the stress fixture is intentionally smaller and is not a claim of identical content density or pixel parity. No renderer or pinned reference CSS change was justified.
 - Core day-card hierarchy, responsive accommodation details, timeline markers, POI/map actions, trip overview, task overview, dialog focus mechanics, live IANA timezone refresh, reading order, contrast token checks and focus indicators have representative automated/browser evidence.
-- Chromium coverage is not full WCAG conformance or a substitute for physical-device testing. Live weather/news provider reliability, VoiceOver/screen-reader output and iOS Safari/PWA lifecycle behavior remain unverified.
+- Chromium print-to-PDF and artifact visual review are complete for this checkpoint. Physical iOS Safari print behavior remains part of the real-device gate. Chromium coverage is not full WCAG conformance or a substitute for physical-device testing. Live weather/news provider reliability, VoiceOver/screen-reader output and iOS Safari/PWA lifecycle behavior remain unverified.
 
 ### Next actions — completion gates
 
-1. Finish the consolidated 42-page reference typography/page-composition review and browser print-preview comparison. The reference contact sheet and Seoul candidate have been reviewed; target-browser print behavior remains.
+1. **A4 artifact comparison completed for the latest Chromium output.** The 42-page reference, seven-page Japanese stress PDF and combined 11-page Seoul PDF were checked for A4 geometry, typography, line wrapping, page density, text bounds, TOC destinations and embedded CJK fonts. No change was justified. Physical iOS Safari print behavior remains unverified.
 2. Complete real-device iOS Safari Add to Home Screen, standalone launch, safe-area, update-lifecycle and offline-launch checks; perform screen-reader/VoiceOver verification using [the manual device checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
 3. Recheck live weather/news behavior on a real network. Current provider states and refresh/cache paths are browser-tested with controlled responses; provider uptime is not certified.
 4. Review the Seoul migration report and confirm whether its content remains sample data or is approved real itinerary content. It remains a staging pilot/sample, not publication-ready.
@@ -668,3 +670,13 @@ Copy the prompt below into a new chat:
 
 > Continue the **Soul_2027 Master Trip Engine 1.0** project in GitHub repository `tonderm-miharu/Soul_2027`. The primary handoff is [PROJECT_STATUS.md](https://github.com/tonderm-miharu/Soul_2027/blob/main/PROJECT_STATUS.md). First read the entire file and the linked implementation plan, dashboard parity audit and device release checklist. Then verify the live `main` HEAD, recent commits and latest GitHub Actions; do not assume the handoff SHA or workflow status is still current. Continue autonomously from the latest **Remaining completion gates**, prioritizing completion/release-readiness over new features. Start with the final A4 browser print-preview comparison against the 42-page Japan reference, then address the real-device iOS Safari/PWA, VoiceOver and live-provider gates as far as the available tools allow. Clearly separate automated evidence from manual visual review and physical-device verification. Preserve the immutable Japan reference CSS/data and do not publish or replace production/legacy trip data without my explicit approval. Batch related work into coherent commits, run the relevant validation, and update `PROJECT_STATUS.md` with exact commits, Actions run IDs, evidence and next actions after each meaningful work unit. Do not ask me to repeat decisions already documented; ask only when a genuine owner decision or physical-device action is required.
 
+
+
+### Independent A4 artifact audit — 2026-12-14
+
+- Downloaded the latest CI browser artifact `16782446257` from validation run `49334751728` and inspected the PDFs directly with `pdfinfo`, `pdffonts`, `pdftotext` and page raster/contact sheets.
+- Confirmed Japan reference: 42 pages; canonical sample: 4 pages; Japanese stress fixture: 7 pages; Seoul pilot: 11 pages. All PDF media boxes are A4. No blank pages or extracted text outside the page bounds were found in the combined Seoul output.
+- Confirmed the **combined** Seoul A4 output includes both JP/KR Noto subsets and the dynamic TOC numbers. Extracted text contains Japanese and Hangul; embedded font resources contain no WenQuanYi fallback. All six TOC destinations match their actual pages.
+- Compared reference page composition (including dense day-card pages) with the Japanese stress fixture. Header/date/title hierarchy, region separators, schedule/notes columns, line wrapping and page margins are coherent. The fixture is smaller and has different content volume, so page count and exact content density are not parity criteria. No CSS or renderer modification was warranted; the pinned Japan CSS remains unchanged.
+- Evidence level: automated Chromium print-to-PDF + independent PDF structural inspection + manual visual inspection of contact sheets and selected full-resolution pages. This does not verify iOS Safari print behavior or physical-device layout.
+- Latest application CI `49334751728` and Pages `49334750254` both succeeded. The current checkpoint documentation update does not change application code or production data.
