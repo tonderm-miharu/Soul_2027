@@ -1968,14 +1968,12 @@ header, main { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-
 .transport-route a { color: inherit; }
 .app-footer { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
 .app-footer span { display: block; }
-#menuDropdown .mobile-filter { display: none; }
-#menuDropdown .mobile-filter.active { background: var(--bg-hover); color: var(--accent-bright); }
+#menuDropdown .mobile-filter { display: none !important; }
 @media (min-width: 901px) {
     .progress-strip { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 }
 @media (max-width: 900px) {
     #menuDropdown { max-height: min(65dvh, 35rem); overflow-y: auto; }
-    #menuDropdown .mobile-filter { display: flex; }
     .mobile-search-wrapper, .mobile-search { min-width: 0; }
     .mobile-search { font-size: 1rem; }
 }
@@ -2059,6 +2057,7 @@ header, main { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-
                     <div class="menu-container">
                         <button class="nav-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuDropdown"><span class="nav-btn-icon">☰</span></button>
                         <div class="menu-dropdown" id="menuDropdown">
+                            <button class="menu-item" data-modal="news"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>News</span></button>
                             <button class="menu-item" data-view="contacts"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0114 0v2"/></svg><span>Contacts</span></button>
                             <button class="menu-item" data-view="transport"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14"/><path d="M5 12h14"/><path d="M5 7h14"/><circle cx="7" cy="17" r="1"/><circle cx="17" cy="17" r="1"/></svg><span>Transport</span></button>
                             <button class="menu-item" data-action="weather"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg><span>Weather</span></button>
@@ -2144,6 +2143,15 @@ header, main { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-
         </div>
     </div>
 
+    <div class="task-modal-overlay" id="newsModal">
+        <div class="task-modal">
+            <div class="task-modal-header">
+                <h2>News</h2>
+                <button class="task-modal-close" aria-label="Close" data-close="newsModal">&times;</button>
+            </div>
+            <p class="empty-state">News is optional and is not configured for this itinerary.</p>
+        </div>
+    </div>
     <div class="task-modal-overlay" id="overviewModal">
         <div class="task-modal overview-modal">
             <div class="task-modal-header">
@@ -2205,15 +2213,7 @@ const phases = trip.chapters.map(phase => ({...phase, days: phase.days.map(day =
 const days = phases.flatMap(phase => phase.days);
 const dates = new Map(days.map(day => [day.date, day]));
 const desktopFilters = all('[data-filter]');
-const filterButtons = [];
-for (const button of desktopFilters) {
-    const mobile = button.cloneNode(true);
-    mobile.className = 'menu-item mobile-filter';
-    mobile.querySelector('svg').setAttribute('class', 'menu-icon');
-    mobile.querySelector('span').className = '';
-    $('menuDropdown').append(mobile);
-    filterButtons.push(button, mobile);
-}
+const filterButtons = desktopFilters;
 const tagNames = {ho:'Remote work', car:'Car', bike:'Bike', onsen:'Wellness', meet:'Meetup', flight:'Flight'};
 const tagIcons = Object.fromEntries(desktopFilters.map(b => [b.dataset.filter, b.querySelector('svg').outerHTML.replace('filter-icon', 'tag-icon')]));
 const icon = (paths, cls = 'section-icon') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${paths}</svg>`;
@@ -2451,7 +2451,7 @@ function closeModal(restore = true) {
     activeModal = null;
     if (restore) (modalTrigger?.getClientRects().length ? modalTrigger : $('menuBtn')).focus();
 }
-const modals = {tasks:'taskModal', links:'linksModal', calendar:'calendarModal', overview:'overviewModal', hotels:'hotelsModal', contacts:'contactsModal', transport:'transportModal'};
+const modals = {tasks:'taskModal', links:'linksModal', calendar:'calendarModal', overview:'overviewModal', hotels:'hotelsModal', contacts:'contactsModal', transport:'transportModal', news:'newsModal'};
 all('.task-modal').forEach((el, index) => {
     el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
     el.querySelector('h2').id = `modal-heading-${index}`;
