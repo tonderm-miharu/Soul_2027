@@ -463,7 +463,8 @@
           "type": "string"
         },
         "location_id": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "Fallback city/location for the day. The dashboard card heading uses the overnight city from the linked stay accommodation location_id when available."
         },
         "transport_segment_id": {
           "$ref": "#/$defs/id"
@@ -717,7 +718,8 @@
           "minLength": 1
         },
         "location_id": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/id",
+          "description": "Location/city where this accommodation is situated. This is the preferred source for the daily card city heading."
         },
         "website": {
           "type": "string",
