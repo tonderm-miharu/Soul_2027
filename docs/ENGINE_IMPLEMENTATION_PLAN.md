@@ -928,3 +928,10 @@ The product objective is a **reusable trip template/engine for future itinerarie
 - The reusable engine must preserve those qualities while moving trip-specific content/configuration into the canonical trip document. A new trip should be creatable by supplying data, not by editing renderer code or duplicating Japan-specific constants.
 - Seoul 2027 is a non-Japan migration/pilot fixture only. It is useful to prove portability, but it is not the product's primary objective and its sample content is not approved for publication.
 - Scope remains completion, not feature expansion. Prioritize parity, portability, deterministic builds, data integrity and release verification. Keep the pinned Japan reference HTML/CSS and production data immutable; make generic adaptations in engine-owned code.
+
+
+### Reusable guide-region theme portability — 2026-12-14
+
+- Removed the renderer's hard-coded list of Japan region names. The renderer now reads the immutable guide stylesheet, discovers its supported `.region-header.*` theme selectors and derives a matching class from the semantic region ID (including the existing `region-` prefix convention).
+- Regions without a matching reference theme use the optional validated `guide.regions[].color` hex value, with a neutral fallback. Canonical data does not store CSS class names; the Japan reference CSS and production trip data remain unchanged.
+- Regression tests cover Osaka/Kyoto reference theme retention, generic region IDs and custom color fallback. Full schema/engine/Chromium/CJK validation is pending on the latest code commit; do not mark this work verified until it passes.
