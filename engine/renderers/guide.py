@@ -314,13 +314,14 @@ def render_guide(context: dict[str, Any]) -> str:
     date_label = _e(cover.get("date_label") or _cover_date_label(trip.get("start_date"), trip.get("end_date")))
     highlights = overview.get("highlights", [])
     cover_features = "".join(f'<div class="cover-feature">{_e(item)}</div>' for item in highlights)
+    cover_feature_layout = "cover-features-grid" if len(highlights) > 3 else "cover-features-compact"
     cover_html = (
         '<div class="cover"><div class="cover-corner tl"></div><div class="cover-corner tr"></div>'
         '<div class="cover-corner bl"></div><div class="cover-corner br"></div>'
         f'<div class="cover-hanko"><span>旅</span></div><div class="cover-kanji">{local_title}</div>'
         f'<div class="cover-subtitle">{subtitle}</div><div class="cover-line"></div>'
         f'<div class="cover-dates">{date_label}</div><div class="cover-days">{len(days)} Days</div>'
-        f'<div class="cover-features">{cover_features}</div></div>'
+        f'<div class="cover-features {cover_feature_layout}">{cover_features}</div></div>'
     )
 
     back = context.get("back_cover", {})
@@ -334,8 +335,15 @@ def render_guide(context: dict[str, Any]) -> str:
         )
 
     reference_css = (Path(__file__).resolve().parents[1] / "assets" / "japan2026-guide.css").read_text(encoding="utf-8")
+    # Keep CJK glyphs on the generated local Noto subset while Latin text continues
+    # to use the reference's Inter/Playfair/JetBrains families. The pinned CSS file
+    # itself remains byte-for-byte unchanged.
+    cjk_fallbacks = "'Noto Serif JP', 'Noto Serif KR', 'Noto Serif CJK JP', 'Noto Serif CJK KR'"
+    reference_css = reference_css.replace("'Inter', sans-serif", f"'Inter', {cjk_fallbacks}, sans-serif")
+    reference_css = reference_css.replace("'Playfair Display', serif", f"'Playfair Display', {cjk_fallbacks}, serif")
+    reference_css = reference_css.replace("'JetBrains Mono', monospace", f"'JetBrains Mono', {cjk_fallbacks}, monospace")
     return f"""<!doctype html><html lang="{_e(trip.get("language", "en"))}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} · Travel guide</title><style>{reference_css}\n/* Engine print-PDF TOC page-number anchor; pinned reference CSS remains untouched. */\n.toc-item .toc-page-number {{ color:var(--aka); display:inline-block; min-width:24px; text-align:right; text-decoration:none; }}\n.toc-item .toc-page-number span {{ color:transparent; }}\n/* Keep variable-length cover highlights inside the A4 page without editing the pinned reference CSS. */\n.cover-features {{ left:45px; right:45px; width:auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:8px 18px; text-align:left; }}\n.cover-feature {{ min-width:0; padding-left:8px; font-size:6pt; letter-spacing:1px; line-height:1.35; overflow-wrap:anywhere; }}\n</style></head><body>
+<title>{title} · Travel guide</title><style>{reference_css}\n/* Engine print-PDF TOC page-number anchor; pinned reference CSS remains untouched. */\n.toc-item .toc-page-number {{ color:var(--aka); display:inline-block; min-width:24px; text-align:right; text-decoration:none; }}\n.toc-item .toc-page-number span {{ color:transparent; }}\n/* Keep variable-length cover highlights inside the A4 page without editing the pinned reference CSS. */\n.cover-features {{ left:45px; right:45px; width:auto; gap:8px 18px; text-align:left; }}\n.cover-features-grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; }}\n.cover-features-compact {{ display:flex; flex-wrap:wrap; justify-content:center; align-items:start; gap:8px 30px; }}\n.cover-features-compact .cover-feature {{ min-width:0; max-width:45%; }}\n.cover-feature {{ min-width:0; padding-left:8px; font-size:6pt; letter-spacing:1px; line-height:1.35; overflow-wrap:anywhere; }}\n</style></head><body>
 {cover_html}{toc}{overview_page}{features}{"".join(region_chapters)}{remaining_hotels}{reference_sections}{back_cover}
 </body></html>"""

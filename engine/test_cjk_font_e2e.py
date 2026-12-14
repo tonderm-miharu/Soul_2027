@@ -294,6 +294,11 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
                 noto_embedded,
                 f"Expected an embedded Noto Serif JP PDF font; font resources: {font_report}",
             )
+            system_cjk_fallbacks = [item for item in font_report if "WenQuanYi" in item["base_font"]]
+            self.assertFalse(
+                system_cjk_fallbacks,
+                f"Japanese guide text should use the generated Noto subset rather than a system CJK fallback: {system_cjk_fallbacks}",
+            )
 
             page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
             page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller !== null")
@@ -321,6 +326,7 @@ class RealCjkFontEndToEndTests(unittest.TestCase):
                     "pdf_pages": len(pdf_reader.pages),
                     "pdf_fonts": font_report,
                     "noto_embedded_fonts": noto_embedded,
+                    "system_cjk_fallback_fonts": system_cjk_fallbacks,
                     "offline_cache": cache_state,
                     "offline_fetch": offline_result,
                     "subset_bytes": font_path.stat().st_size,
