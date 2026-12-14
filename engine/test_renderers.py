@@ -132,6 +132,7 @@ class RendererTests(unittest.TestCase):
             {"id": "guide-arrival", "title": "The valley", "day_ids": ["day-02"], "color": "#f59e0b"},
             {"id": "region-custom", "title": "Custom", "day_ids": ["day-01"], "color": "#0f766e"},
             {"id": "region-kyoto", "title": "Kyoto", "day_ids": ["day-02"], "color": "#0f766e"},
+            {"id": "guide-region-coast", "title": "Coastal route", "day_ids": ["day-01"], "color": "#1d4ed8"},
         ]
         rendered = render_guide(guide_context(build_model(data)))
         self.assertIn('class="region-header osaka"', rendered)
@@ -140,6 +141,7 @@ class RendererTests(unittest.TestCase):
         self.assertIn('class="region-header custom" style="background:#0f766e"', rendered)
         self.assertIn('class="region-header kyoto"', rendered)
         self.assertNotIn('class="region-header kyoto" style=', rendered)
+        self.assertIn('class="region-header guide-region-coast" style="background:#1d4ed8"', rendered)
 
 
     def test_dashboard_renders_phase_navigation_clocks_and_reference_panels(self):
