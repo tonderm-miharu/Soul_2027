@@ -1338,11 +1338,6 @@
               "title_local": {
                 "type": "string"
               },
-              "theme_class": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
-                "description": "Optional CSS theme class. When supplied, it takes precedence over the region color fallback."
-              },
               "color": {
                 "type": "string",
                 "pattern": "^#[0-9A-Fa-f]{6}$",
