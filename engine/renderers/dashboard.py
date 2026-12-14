@@ -1175,8 +1175,8 @@ const apply=()=>{{
  cards.forEach(card=>{{const matchText=card.dataset.search.includes(q);const matchTag=tag==='all'||card.dataset.tags.split(' ').includes(tag);card.hidden=!(matchText&&matchTag);}});
 }};
 searchInputs.forEach(input=>{{
- input.addEventListener('input',()=>{{searchInputs.forEach(other=>{{if(other!==input)other.value=input.value;}});input.parentElement?.classList.toggle('has-value',!!input.value);apply();}});
- input.parentElement?.querySelector('.search-clear')?.addEventListener('click',()=>{{searchInputs.forEach(other=>{{other.value='';other.parentElement?.classList.remove('has-value');}});apply();input.focus();}});
+ input.addEventListener('input',()=>{{searchInputs.forEach(other=>{{other.value=input.value;other.parentElement?.classList.toggle('has-value',!!input.value);other.parentElement?.querySelector('.search-clear')?.classList.toggle('visible',!!input.value);}});apply();}});
+ input.parentElement?.querySelector('.search-clear')?.addEventListener('click',()=>{{searchInputs.forEach(other=>{{other.value='';other.parentElement?.classList.remove('has-value');other.parentElement?.querySelector('.search-clear')?.classList.remove('visible');}});apply();input.focus();}});
 }});
 document.querySelectorAll('.filter-btn[data-tag]').forEach(btn=>btn.addEventListener('click',()=>{{document.querySelectorAll('.filter-btn[data-tag]').forEach(other=>other.classList.toggle('active',other===btn));apply();closeMobileFilter();}}));
 document.querySelectorAll('[data-phase-target]').forEach(btn=>btn.addEventListener('click',()=>{{
