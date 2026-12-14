@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest verified application/UI baseline:** `632855963ef492dfd3d81847af86fc647e00abb8` — `Polish transport and external-link dialog affordances`; full Master Schema/engine/Chromium/CJK validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) passed. A subsequent reusable guide-region theme correction is committed through code/schema commit `6c353ae94eceb719dbe9bc6c2f75bd041f2725b6`; its full validation [#49379216250](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49379216250) is pending and must pass before that code is considered verified. Documentation updates after the code change are `2a3168a7bf2e5dc50a1069b784497d07435e991c`, `b547a9c30f0f4de56494767c7392542de75cbadd`, `66831597e869b3063cd9fde89acb3ab4c31bded6` and `a9f3d2853d1945269866a6843e94edab91d5a033`. The status checkpoint update itself is committed as `d2516fe70f940e29e991bff4d74265d785358449`; it follows the listed code and documentation commits. Verify the live `main` HEAD and latest Actions when resuming.
+**Latest verified application/UI baseline before the current in-progress code validation:** `632855963ef492dfd3d81847af86fc647e00abb8` — `Polish transport and external-link dialog affordances`; full Master Schema/engine/Chromium/CJK validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) passed. A subsequent reusable guide-region theme correction is committed through code/schema commit `6c353ae94eceb719dbe9bc6c2f75bd041f2725b6`; its full validation [#49379216250](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49379216250) is pending and must pass before that code is considered verified. Documentation updates after the code change are `2a3168a7bf2e5dc50a1069b784497d07435e991c`, `b547a9c30f0f4de56494767c7392542de75cbadd`, `66831597e869b3063cd9fde89acb3ab4c31bded6` and `a9f3d2853d1945269866a6843e94edab91d5a033`. The status checkpoint update itself is committed as `d2516fe70f940e29e991bff4d74265d785358449`; it follows the listed code and documentation commits. Verify the live `main` HEAD and latest Actions when resuming.
 
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
@@ -27,7 +27,7 @@ Suggested prompt for a new conversation:
 ### Verified repository and CI
 
 - **Last verified repository snapshot before this status checkpoint:** `a9f3d2853d1945269866a6843e94edab91d5a033`; the current checkpoint update is `d2516fe70f940e29e991bff4d74265d785358449`. The latest verified application/UI baseline remains `632855963ef492dfd3d81847af86fc647e00abb8`; the new guide-region theme renderer/schema change is in `6c353ae94eceb719dbe9bc6c2f75bd041f2725b6`, with full validation [#49379216250](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49379216250) pending.
-- **Latest full validation:** [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) — completed successfully. Every job step passed: schema/semantic validation, legacy migration preservation, canonical and Seoul candidate build, engine/renderer tests, Chromium integration, real-source CJK browser/PDF/offline end-to-end tests, staging smoke test and schema JSON validation.
+- **Latest previously completed full validation:** [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) — completed successfully. The current guide-region theme correction validation [#49379216250](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49379216250) is running; schema/semantic validation, migration, engine/renderer tests have passed, Chromium integration is in progress. Every job step passed: schema/semantic validation, legacy migration preservation, canonical and Seoul candidate build, engine/renderer tests, Chromium integration, real-source CJK browser/PDF/offline end-to-end tests, staging smoke test and schema JSON validation.
 - **Pages build/deployment:** [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) — all three jobs (build, report status, deploy) completed successfully. This is a successful deployment workflow, not owner approval to publish or replace Seoul production/reference data.
 - **Latest validation artifacts:** browser/A4 artifact `16782446257`; Seoul migration candidate artifact `16779927190`. The browser artifact contains the Japan reference PDF, canonical sample PDF, combined Seoul A4 PDF, separate CJK font E2E PDFs/reports and desktop/tablet/mobile screenshots.
 - **Manual release checklist:** refreshed to the current application build and CI evidence in commit `62ce353abf7edeaf83df16a8c69ce98865256e1b`; all real-device, VoiceOver and real-network checks remain explicitly pending.
@@ -660,12 +660,13 @@ Verified implementation/evidence includes:
 
 ### Remaining completion gates — work in this order
 
-1. **A4 print output:** complete the final consolidated browser print-preview comparison against the 42-page Japan reference. Check typography, page breaks, dense page composition, clipping and font fallback. Keep the reference guide CSS immutable; make engine-only changes only when an evidenced defect requires them.
-2. **Physical iOS Safari/PWA:** follow [docs/DEVICE_RELEASE_CHECKLIST.md](docs/DEVICE_RELEASE_CHECKLIST.md) on a real iPhone: Add to Home Screen, standalone launch, safe areas, navigation, update lifecycle, offline launch and recovery. Automated Chromium/WebKit checks are useful but must not be described as real iOS Safari verification.
-3. **VoiceOver/screen reader:** perform the checklist's real assistive-technology pass. DOM/ARIA regression tests do not prove actual spoken output or navigation quality.
-4. **Live providers:** recheck weather/news on a real network, including empty/error/stale-cache recovery. CI uses controlled responses; provider uptime is not certified.
-5. **Seoul candidate/release decision:** review the migration report and establish whether the Seoul content is still sample data or owner-approved real itinerary data. It remains a staging pilot/sample until explicitly approved.
-6. **Final audit:** reconcile code, tests, generated artifacts, docs and workflow results; update this checkpoint with exact commit/run IDs and evidence level. No production data replacement, legacy `trip.json` replacement, publication switch or release declaration without explicit owner approval.
+1. **Finish validation of the reusable guide-region theme correction.** Check [workflow #49379216250](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49379216250), inspect all jobs and generated artifacts, and mark the code commit verified only after full success.
+2. **Physical iOS Safari/PWA:** follow [docs/DEVICE_RELEASE_CHECKLIST.md](docs/DEVICE_RELEASE_CHECKLIST.md) on a real iPhone: Add to Home Screen, standalone launch, safe areas, navigation, update lifecycle, offline launch and recovery. Automated Chromium/WebKit checks are not physical iOS Safari verification.
+3. **Live providers:** recheck weather/news on a real network, including empty/error/stale-cache recovery. CI uses controlled responses; provider uptime is not certified.
+4. **Seoul candidate/release decision:** review the migration report and establish whether the Seoul content remains sample data or is owner-approved real itinerary data. It remains a staging pilot/sample until explicitly approved.
+5. **Final audit:** reconcile code, tests, generated artifacts, docs and workflow results; update this checkpoint with exact commit/run IDs and evidence level. No production data replacement, legacy `trip.json` replacement, publication switch or release declaration without explicit owner approval.
+
+**Explicitly out of scope by owner decision (2026-12-14):** real VoiceOver/screen-reader testing. Existing automated accessible-name, dialog-focus and keyboard checks remain useful regression coverage but are not an additional release gate.
 
 ### Guardrails for the next session
 
@@ -675,7 +676,7 @@ Verified implementation/evidence includes:
 - Do not add speculative features or reopen approved architecture decisions. Batch related changes into coherent commits to avoid noisy CI/email bursts.
 - Keep the pinned Japan reference CSS/data immutable unless an explicitly approved change says otherwise.
 - In every checkpoint, distinguish: automated test evidence, generated-artifact inspection, manual visual review, physical-device/assistive-technology verification, and owner approval.
-- Update this file after each meaningful work unit. Never claim iOS, VoiceOver, full WCAG or release readiness without the corresponding evidence.
+- Update this file after each meaningful work unit. Never claim iOS physical-device verification, full WCAG or release readiness without the corresponding evidence. VoiceOver is out of scope.
 
 ### Prompt for opening the next ChatGPT session
 
