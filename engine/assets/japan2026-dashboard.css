@@ -1105,21 +1105,6 @@
             align-items: center;
             justify-content: center;
             font-weight: 700;
-            color: #fff;
-            background-color: var(--day-phase-color, var(--accent));
-            background-image: linear-gradient(
-                135deg,
-                var(--day-phase-color, var(--accent)),
-                color-mix(in srgb, var(--day-phase-color, var(--accent)) 72%, #111827)
-            );
-        }
-        .day-num-box.weekend {
-            background-color: #4b5563;
-            background-image: linear-gradient(
-                135deg,
-                color-mix(in srgb, var(--day-phase-color, #4b5563) 55%, #4b5563),
-                color-mix(in srgb, var(--day-phase-color, #6b7280) 35%, #6b7280)
-            );
         }
 
         .day-n { font-size: 0.95rem; line-height: 1; white-space: nowrap; }
@@ -1154,18 +1139,17 @@
             justify-content: center;
             width: 36px;
             height: 30px;
-            border: 1px solid var(--tag-color, #505050);
+            border: 1px solid #505050;
             border-radius: 6px;
             background: rgba(255,255,255,0.05);
         }
         .tag-icon {
             width: 22px;
             height: 22px;
-            stroke: var(--tag-color, #d1d5db);
+            stroke: #d1d5db;
             fill: none;
             stroke-width: 2;
         }
-        .tag-emoji { color: var(--tag-color, inherit); }
         .tag-icon.tag-flight { stroke: var(--orange); }
         .tag-icon.tag-fest { stroke: var(--pink); }
         .tag-icon.tag-ho { fill: #d1d5db; stroke: none; }

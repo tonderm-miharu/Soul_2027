@@ -702,9 +702,21 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 }}
 /* Keep the universal filter discoverable on desktop as well as mobile. */
 .filter-btn[data-filter="all"] .filter-text {{ display: inline-block !important; }}
-/* Carry each canonical phase color into its day marker, as in the reference dashboard. */
-.day-card .day-num-box {{ background:var(--day-phase-color,var(--hover)) !important; color:#fff !important; }}
+/* Carry canonical phase colors into day markers, with a muted weekend treatment. */
+.day-card .day-num-box {{
+  background-color:var(--day-phase-color,var(--hover)) !important;
+  background-image:linear-gradient(135deg,var(--day-phase-color,var(--hover)),color-mix(in srgb,var(--day-phase-color,var(--hover)) 72%,#111827)) !important;
+  color:#fff !important;
+}}
+.day-card .day-num-box.weekend {{
+  background-color:#4b5563 !important;
+  background-image:linear-gradient(135deg,color-mix(in srgb,var(--day-phase-color,#4b5563) 55%,#4b5563),color-mix(in srgb,var(--day-phase-color,#6b7280) 35%,#6b7280)) !important;
+}}
 .day-card .day-num-box .day-dow {{ color:rgba(255,255,255,.82) !important; }}
+/* Apply each validated canonical tag color to its icon and compact tag frame. */
+.day-card .tag-box {{ border-color:var(--tag-color,#505050); }}
+.day-card .tag-box .tag-icon {{ stroke:var(--tag-color,#d1d5db); }}
+.day-card .tag-box .tag-emoji {{ color:var(--tag-color,inherit); }}
 /* Keep the day-card columns aligned like the reference while preserving readable hotel metadata. */
 .day-card .day-head {{ display:grid !important; grid-template-columns:54px minmax(0,1fr) minmax(130px,170px) 28px; align-items:center; gap:12px; }}
 .day-card .day-hotel {{ min-width:0; max-width:170px; }}
