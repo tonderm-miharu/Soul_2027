@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest application/test change:** `faf2b38f8e0708541f095b9319b3e586393159f7` — focus-indicator regression uses real Tab traversal; renderer commit `b2abeba` adds the calendar day-link focus ring. Full validation [#49305190285](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305190285) passed all 26 Chromium tests and Pages [#49305187633](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305187633) succeeded. The font feasibility checkpoint and initial docs commit [#49306471613](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49306471613) is currently deploying; full validation [#49306474365](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49306474365) is queued. Always verify current `main` HEAD and latest Actions when resuming.
+**Latest application/test change:** `faf2b38f8e0708541f095b9319b3e586393159f7` — focus-indicator regression uses real Tab traversal; renderer commit `b2abeba` adds the calendar day-link focus ring. Full validation [#49305190285](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49305190285) passed all 26 Chromium tests. The latest font-feasibility documentation checkpoint `b17712d` also passed full validation [#49307166487](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49307166487) (26 Chromium tests) and Pages [#49307164035](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49307164035). Always verify current `main` HEAD and latest Actions when resuming.
 
 **Phase:** Master Trip Engine 1.0; dashboard parity work. Seoul 2027 is a staging pilot, not approved for publication.
 
