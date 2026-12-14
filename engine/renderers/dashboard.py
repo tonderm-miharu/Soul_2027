@@ -1070,10 +1070,6 @@ window.addEventListener('afterprint',restoreAfterPrint);
 document.getElementById('print-itinerary')?.addEventListener('click',()=>window.print());
 document.getElementById('menu-print')?.addEventListener('click',()=>{{menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');window.print();}});
 menuBtn?.addEventListener('click',()=>{{const open=!menuDropdown?.classList.contains('open');menuDropdown?.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',String(open));}});
-const mobileFilterRow=document.querySelector('.filter-row');
-const closeMobileFilter=()=>{{mobileFilterRow?.classList.remove('mobile-open');mobileFilterItem?.setAttribute('aria-expanded','false');if(window.matchMedia('(max-width: 600px)').matches)menuBtn?.focus();}};
-mobileFilterItem?.addEventListener('click',()=>{{const open=!mobileFilterRow?.classList.contains('mobile-open');mobileFilterRow?.classList.toggle('mobile-open',open);mobileFilterItem.setAttribute('aria-expanded',String(open));menuDropdown?.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');if(open)requestAnimationFrame(()=>document.querySelector('.filter-btn[data-tag="all"]')?.focus());else menuBtn?.focus();}});
-document.addEventListener('click',event=>{{if(mobileFilterRow?.classList.contains('mobile-open')&&!mobileFilterRow.contains(event.target)&&!mobileFilterItem?.contains(event.target))closeMobileFilter();}});
 document.addEventListener('click',event=>{{if(menuDropdown&&!menuDropdown.contains(event.target)&&event.target!==menuBtn&&!menuBtn?.contains(event.target)){{menuDropdown.classList.remove('open');menuBtn?.setAttribute('aria-expanded','false');}}}});
 const newsCfg=cfg.news||{{}};
 if(newsCfg.enabled&&newsCfg.feed_url&&newsCfg.api_url){{
@@ -1272,7 +1268,6 @@ searchInputs.forEach(input=>{{
  input.addEventListener('input',()=>{{searchInputs.forEach(other=>{{other.value=input.value;other.parentElement?.classList.toggle('has-value',!!input.value);other.parentElement?.querySelector('.search-clear')?.classList.toggle('visible',!!input.value);}});apply();}});
  input.parentElement?.querySelector('.search-clear')?.addEventListener('click',()=>{{searchInputs.forEach(other=>{{other.value='';other.parentElement?.classList.remove('has-value');other.parentElement?.querySelector('.search-clear')?.classList.remove('visible');}});apply();input.focus();}});
 }});
-document.querySelectorAll('.filter-btn[data-tag]').forEach(btn=>btn.addEventListener('click',()=>{{document.querySelectorAll('.filter-btn[data-tag]').forEach(other=>other.classList.toggle('active',other===btn));apply();closeMobileFilter();}}));
 document.querySelectorAll('[data-phase-target]').forEach(btn=>btn.addEventListener('click',()=>{{
  const target=cards.find(card=>card.dataset.phase===btn.dataset.phaseTarget);
  if(target){{target.hidden=false;target.scrollIntoView({{behavior:'smooth',block:'start'}});if(!target.classList.contains('expanded'))target.querySelector('.day-toggle')?.click();}}
