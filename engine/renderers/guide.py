@@ -287,7 +287,7 @@ def render_guide(context: dict[str, Any]) -> str:
             # is used by engine.pdf to place the resolved destination page number.
             page_html = (
                 f'<a class="toc-page-number"{target} aria-hidden="true" tabindex="-1">'
-                '<span>00</span></a>'
+                '<span>&nbsp;</span></a>'
             )
         else:
             page_html = '<span class="toc-page-explicit"></span>'

@@ -26,9 +26,14 @@ class RendererTests(unittest.TestCase):
         pdf.drawString(40, 800, "Contents")
         pdf.linkRect("", "target-section", (40, 700, 160, 720), relative=0, thickness=0)
         pdf.linkRect("", "target-section", (500, 700, 525, 720), relative=0, thickness=0)
+        pdf.linkRect("", "second-section", (40, 660, 160, 680), relative=0, thickness=0)
+        pdf.linkRect("", "second-section", (500, 660, 525, 680), relative=0, thickness=0)
         pdf.showPage()
         pdf.bookmarkPage("target-section")
         pdf.drawString(40, 800, "Target section")
+        pdf.showPage()
+        pdf.bookmarkPage("second-section")
+        pdf.drawString(40, 800, "Second section")
         pdf.showPage()
         pdf.save()
 
@@ -43,6 +48,8 @@ class RendererTests(unittest.TestCase):
         )
         toc_text = result.pages[1].extract_text()
         self.assertIn("3", toc_text)
+        self.assertIn("4", toc_text)
+        self.assertNotIn("00", toc_text)
         self.assertIn("Contents", toc_text)
 
 

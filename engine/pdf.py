@@ -24,7 +24,7 @@ def add_dynamic_toc_page_numbers(pdf_bytes: bytes) -> bytes:
     overlays: dict[int, list[tuple[list[float], int]]] = {}
 
     for page_index, page in enumerate(reader.pages):
-        links_by_destination: dict[str, list[list[float]]] = {}
+        links_by_destination: dict[str, list[tuple[list[float], int]]] = {}
         for annotation_ref in page.get("/Annots", []):
             annotation = annotation_ref.get_object()
             if annotation.get("/Subtype") != "/Link":
@@ -57,15 +57,17 @@ def add_dynamic_toc_page_numbers(pdf_bytes: bytes) -> bytes:
             if rectangle is None or len(rectangle) != 4:
                 continue
             links_by_destination.setdefault(destination_key, []).append(
-                [float(value) for value in rectangle]
+                ([float(value) for value in rectangle], destination_page)
             )
 
-        for destination_key, rectangles in links_by_destination.items():
+        for destination_key, links in links_by_destination.items():
             # A blank page-number cell and its TOC title both link to the same
             # target. Authored, explicit page values have only the title link.
-            if len(rectangles) < 2:
+            if len(links) < 2:
                 continue
-            number_cell = max(rectangles, key=lambda rectangle: rectangle[2])
+            number_cell, destination_page = max(
+                links, key=lambda entry: entry[0][2]
+            )
             overlays.setdefault(page_index, []).append(
                 (number_cell, destination_page + 1)
             )
