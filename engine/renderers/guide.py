@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import re
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -148,6 +149,11 @@ def render_guide(context: dict[str, Any]) -> str:
     phases = context.get("phases", [])
     overview = context.get("overview", {})
     cover = context.get("cover", {})
+    reference_css_path = Path(__file__).resolve().parents[1] / "assets" / "japan2026-guide.css"
+    reference_css = reference_css_path.read_text(encoding="utf-8")
+    reference_region_themes = set(
+        re.findall(r"\.region-header\.([A-Za-z][A-Za-z0-9_-]*)", reference_css)
+    )
 
     features = "".join(
         f'<div class="feature-page" id="{_e(item.get("id"))}">'
@@ -172,12 +178,10 @@ def render_guide(context: dict[str, Any]) -> str:
         )
         theme_name = str(region.get("theme_class") or str(region.get("id", "")).replace("region-", ""))
         theme = _e(theme_name)
-        # Explicit theme classes preserve authored/reference treatments; otherwise
-        # use the region's canonical color as a generic fallback, without a Japan list.
-        region_color = region.get("color")
-        header_style = (
-            f' style="background:{_e(region_color)}"'
-            if region_color and not region.get("theme_class") else ""
+        # Recognize themes from the pinned stylesheet itself, not a trip-specific list.
+        # Unknown/custom classes fall back to the canonical region color.
+        header_style = "" if theme_name in reference_region_themes else (
+            f' style="background:{_e(region.get("color", "#334155"))}"'
         )
         local_name = region.get("title_local") or region.get("kanji") or ""
         cards = "".join(_render_day(day) for day in region_days)
@@ -342,7 +346,6 @@ def render_guide(context: dict[str, Any]) -> str:
             + f'<div class="logo">{_e(back.get("closing_mark", ""))}</div></div>'
         )
 
-    reference_css = (Path(__file__).resolve().parents[1] / "assets" / "japan2026-guide.css").read_text(encoding="utf-8")
     # Keep CJK glyphs on the generated local Noto subset while Latin text continues
     # to use the reference's Inter/Playfair/JetBrains families. The pinned CSS file
     # itself remains byte-for-byte unchanged.
