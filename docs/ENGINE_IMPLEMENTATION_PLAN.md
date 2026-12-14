@@ -864,7 +864,7 @@ Remaining parity/release work:
 - Backdrop dismissal and Escape close remain supported. The close handler restores focus on the next animation frame after the dialog leaves the modal top layer.
 - Browser tests cover eight desktop dialogs for focus containment, backdrop dismissal and trigger restoration, and the mobile News dialog for keyboard containment, Escape close and menu-button restoration.
 - CI [#49281167084](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281167084) and Pages [#49281165424](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49281165424) passed. This is dialog-specific interaction evidence, not complete WCAG/assistive-technology certification.
-- Next: broaden accessibility review to semantics, labels, contrast, screen-reader announcements, reading order and non-dialog keyboard navigation.
+- Owner decision (2026-12-14): real screen-reader/VoiceOver testing is not a project requirement. Retain existing automated accessible-name, dialog-focus, reading-order and keyboard regression checks; do not block completion on assistive-technology testing.
 
 
 ### Accessibility progress — 2026-12-14
@@ -879,7 +879,7 @@ Remaining:
 - Measure text/background contrast for the actual rendered states and responsive variants.
 - Review heading hierarchy, landmark order and reading order, including hidden mobile filter/menu states.
 - Test keyboard operation of all non-dialog interactions, including filters, search clear, calendar navigation and menu/filter overlays.
-- Validate with real screen readers and assistive technologies; automated DOM heuristics do not establish WCAG conformance.
+- Owner decision (2026-12-14): physical screen-reader/VoiceOver validation is out of scope and is not a release gate.
 - Complete real iOS Safari PWA/offline checks separately; Chromium emulation is not a substitute for a physical iPhone.
 
 
@@ -890,7 +890,7 @@ Remaining:
 - Engine-only CSS fallback stacks route Japanese/Korean glyphs through the generated Noto subset while Latin continues to use the pinned Inter, Playfair Display and JetBrains Mono assets. The immutable Japan reference CSS is not modified.
 - CI [#49318365831](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49318365831) passed the eight-day/two-region Japanese stress fixture: 214 required CJK glyphs, 116,740-byte JP WOFF2, seven-page A4 PDF, no blank pages, no system CJK fallback font resources, extractable text and HTTP 200 offline service-worker fetch. Artifact `16767118596` was visually inspected.
 - The stress fixture also exposed and fixed variable-length cover-highlight overflow through a renderer-injected responsive layout; the pinned CSS remains unchanged. Up to three highlights remain centered; larger sets use a bounded three-column grid.
-- Remaining: full 42-page reference comparison, physical iOS Safari/PWA/offline testing, screen-reader verification and explicit release approval.
+- Remaining: physical iOS Safari/PWA/offline testing, live weather/news provider reliability, owner review of migrated Seoul content and explicit release approval. VoiceOver is out of scope.
 
 
 ## Trip overview and countdown refinement — 2026-12-14
@@ -908,14 +908,14 @@ Remaining:
 - Long dual-timezone labels receive an engine-only 104px time column when the authored label exceeds 12 characters. The pinned Japan reference CSS is unchanged; the Seoul A4 page now avoids the previous narrow vertical wrapping.
 - Verified A4 counts: pinned Japan reference 42 pages; Seoul migration pilot 11 pages; canonical two-day sample four pages. All 11 Seoul pages have been visually reviewed; the 42-page reference contact sheet and selected full-resolution pages have been checked.
 - Full validation [#49328167800](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328167800) passed: 29 engine/renderer tests, 28 Chromium integration tests and two real-source CJK browser/PDF/offline tests. Pages [#49328163669](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49328163669) succeeded.
-- Remaining gates are target-browser print-preview and complete 42-page reference review, physical iOS Safari/PWA/offline and screen-reader testing, real weather/news provider reliability, owner review of migrated Seoul content, and explicit release approval.
+- Remaining gates are physical iOS Safari/PWA/offline testing, real weather/news provider reliability, owner review of migrated Seoul content, and explicit release approval. VoiceOver is out of scope.
 
 
 ## Live timezone clock regression — 2026-12-14
 
 - Added a deterministic Chromium regression for the Seoul pilot's configured `Asia/Seoul` and `Europe/Vienna` clocks. The test fixes UTC time at two instants, captures the 30-second `setInterval` refresh callback and verifies both displayed clock values change as expected.
 - The full validation [#49330170429](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49330170429) passed with 29 Chromium integration tests, 29 engine/renderer tests and two real-source CJK browser/PDF/offline tests. Pages [#49330163758](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49330163758) succeeded.
-- This closes the automated live-clock logic gap; physical iOS safe-area and screen-reader checks remain manual.
+- This closes the automated live-clock logic gap; physical iOS safe-area checks remain manual; VoiceOver is out of scope by owner decision.
 
 
 
