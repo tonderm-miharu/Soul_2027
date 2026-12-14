@@ -12,6 +12,34 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RendererTests(unittest.TestCase):
+
+    def test_pdf_toc_page_numbers_resolve_from_named_destinations(self):
+        from io import BytesIO
+        from pypdf import PdfReader
+        from reportlab.pdfgen import canvas
+        from engine.pdf import add_dynamic_toc_page_numbers
+
+        source = BytesIO()
+        pdf = canvas.Canvas(source, pagesize=(595.28, 841.89))
+        pdf.drawString(40, 800, "Cover")
+        pdf.showPage()
+        pdf.drawString(40, 800, "Contents")
+        pdf.linkRect("", "target-section", (40, 700, 160, 720), relative=0, thickness=0)
+        pdf.linkRect("", "target-section", (500, 700, 525, 720), relative=0, thickness=0)
+        pdf.showPage()
+        pdf.bookmarkPage("target-section")
+        pdf.drawString(40, 800, "Target section")
+        pdf.showPage()
+        pdf.save()
+
+        numbered = add_dynamic_toc_page_numbers(source.getvalue())
+        result = PdfReader(BytesIO(numbered))
+        self.assertEqual(result.get_destination_page_number(result.named_destinations["/target-section"]), 2)
+        toc_text = result.pages[1].extract_text()
+        self.assertIn("3", toc_text)
+        self.assertIn("Contents", toc_text)
+
+
     @classmethod
     def setUpClass(cls):
         data = json.loads((ROOT / "schema" / "master-trip.example.json").read_text(encoding="utf-8"))

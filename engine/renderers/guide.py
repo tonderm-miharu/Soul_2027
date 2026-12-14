@@ -275,12 +275,30 @@ def render_guide(context: dict[str, Any]) -> str:
                 + [{"target_id": item.get("id", ""), "label": item.get("title", ""), "page": ""} for item in reference_data]
             )
         }
+    def render_toc_item(item: dict[str, Any]) -> str:
+        target_id = str(item.get("target_id", ""))
+        target = f' href="#{_e(target_id)}"' if target_id else ""
+        label = _e(item.get("label", ""))
+        page = item.get("page")
+        if page not in (None, ""):
+            page_html = f'<span class="toc-page-explicit">{_e(page)}</span>'
+        elif target_id:
+            # The duplicate internal link is a print-PDF anchor whose rectangle
+            # is used by engine.pdf to place the resolved destination page number.
+            page_html = (
+                f'<a class="toc-page-number"{target} aria-hidden="true" tabindex="-1">'
+                '<span>00</span></a>'
+            )
+        else:
+            page_html = '<span class="toc-page-explicit"></span>'
+        return (
+            f'<div class="toc-item"><a{target}><span>{label}</span></a>'
+            f'{page_html}</div>'
+        )
+
     toc_sections = "".join(
         f'<div class="toc-section"><h3>{_e(group)}</h3>'
-        + "".join(
-            f'<div class="toc-item"><a href="#{_e(item.get("target_id", ""))}"><span>{_e(item.get("label", ""))}</span></a><span>{_e(item.get("page", ""))}</span></div>'
-            for item in items
-        )
+        + "".join(render_toc_item(item) for item in items)
         + '</div>'
         for group, items in groups.items() if items
     )
@@ -318,6 +336,6 @@ def render_guide(context: dict[str, Any]) -> str:
     reference_css = (Path(__file__).resolve().parents[1] / "assets" / "japan2026-guide.css").read_text(encoding="utf-8")
     return f"""<!doctype html><html lang="{_e(trip.get("language", "en"))}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} · Travel guide</title><style>{reference_css}</style></head><body>
+<title>{title} · Travel guide</title><style>{reference_css}\n/* Engine print-PDF TOC page-number anchor; pinned reference CSS remains untouched. */\n.toc-item .toc-page-number {{ color:var(--aka); display:inline-block; min-width:24px; text-align:right; text-decoration:none; }}\n.toc-item .toc-page-number span {{ color:transparent; }}\n</style></head><body>
 {cover_html}{toc}{overview_page}{features}{"".join(region_chapters)}{remaining_hotels}{reference_sections}{back_cover}
 </body></html>"""

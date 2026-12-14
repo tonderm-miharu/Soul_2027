@@ -11,6 +11,7 @@ from pathlib import Path
 from datetime import date, timedelta
 from playwright.sync_api import sync_playwright
 from engine.build import build
+from engine.pdf import add_dynamic_toc_page_numbers
 from tools.migrate_legacy_trip import migrate
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -358,6 +359,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertTrue(pdf.startswith(b"%PDF"))
         self.assertGreater(len(pdf), 10000)
         self.assertGreaterEqual(pdf.count(b"/Type /Page"), 3)
+        pdf = add_dynamic_toc_page_numbers(pdf)
         (self.artifacts / "guide-a4.pdf").write_bytes(pdf)
 
     def test_japan_reference_screenshots_for_visual_comparison(self):
@@ -886,6 +888,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         pdf = self.page.pdf(format="A4", print_background=True)
         self.assertTrue(pdf.startswith(b"%PDF"))
         self.assertGreater(pdf.count(b"/Type /Page"), 5)
+        pdf = add_dynamic_toc_page_numbers(pdf)
         (self.artifacts / "seoul-guide-a4.pdf").write_bytes(pdf)
 
     def test_guide_cover_dates_use_editorial_month_format(self):
