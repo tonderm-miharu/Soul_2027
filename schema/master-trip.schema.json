@@ -1341,7 +1341,7 @@
               "color": {
                 "type": "string",
                 "pattern": "^#[0-9A-Fa-f]{6}$",
-                "description": "Optional solid background fallback used when no explicit theme_class is supplied."
+                "description": "Optional solid background fallback used when the region ID does not match a theme in the pinned guide stylesheet."
               },
               "date_label": {
                 "type": "string"
