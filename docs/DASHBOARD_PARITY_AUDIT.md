@@ -427,3 +427,18 @@ Not covered: gradient surfaces, every hover/focus/disabled combination across al
 - The reference contains pages with two or three day cards and substantially more authored content than the eight-day/two-region stress fixture. The stress fixture is a typography/wrapping/pagination regression case, not a claim of identical page count or identical content density. No engine CSS or pinned Japan reference CSS change was justified.
 - Evidence: full Chromium print-to-PDF integration test, direct PDF metadata/font/text inspection, and manual contact-sheet/full-resolution visual review. This does not establish iOS Safari print behavior or physical-device rendering.
 - The latest full validation [#49334751728](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334751728) and Pages build/deployment [#49334750254](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49334750254) succeeded. The A4 artifact comparison gate is complete for the current Chromium output; iOS Safari/PWA, VoiceOver and live provider checks remain separate release gates.
+
+
+## Owner-confirmed gold standard and interpretation of parity
+
+The live Japan 2026 itinerary is the product's **gold standard**, not simply a legacy visual reference:
+https://tonderm-miharu.github.io/japan2026/itinerar.html
+
+The pinned source mirror for reproducible comparisons remains `engine/tests/reference/japan2026/itinerar.html` and `engine/assets/japan2026-dashboard.css`. The reusable Master Trip Engine must turn this experience into a trip-independent template: preserve its quality, information hierarchy, interaction model and editorial/A4 output, while driving trip-specific details entirely from canonical data. A future itinerary should require data authoring and validation, not bespoke renderer edits or Japan-specific constants.
+
+Consequences for this audit:
+- Evaluate parity against the actual Japan 2026 gold-standard experience, not against the Seoul pilot's current appearance.
+- Distinguish intentional generic substitutions (e.g. configured feed/timezones/labels) from missing parity; do not copy Japan-only data assumptions into the engine.
+- Treat the Seoul pilot only as a portability check with different content. It is not the primary product and remains unapproved for publication.
+- Keep the pinned reference HTML/CSS and Japan production data immutable. Implement required reusable behavior in engine-owned code.
+- Do not add features outside the gold-standard template and approved release gates. The objective is completion and verification of a reusable template.
