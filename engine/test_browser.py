@@ -1410,10 +1410,19 @@ class BrowserIntegrationTests(unittest.TestCase):
                         link = links.nth(link_index)
                         self.assertEqual(link.get_attribute("target"), "_blank")
                         self.assertIn("noopener", link.get_attribute("rel") or "")
-                        self.assertNotIn(
-                            "none",
-                            link.evaluate("el => getComputedStyle(el, '::after').content"),
+                        self.assertEqual(
+                            link.locator(".external-link-indicator").get_attribute("aria-hidden"),
+                            "true",
                         )
+                if dialog_id == "transport-dialog":
+                    self.assertTrue(all(
+                        "→" in title
+                        for title in dialog.locator(".data-row strong").all_text_contents()
+                    ))
+                    self.assertNotIn(
+                        "→",
+                        [value.strip() for value in dialog.locator(".data-row > span").all_inner_texts()],
+                    )
                 self.page.screenshot(
                     path=str(self.artifacts / f"seoul-{dialog_id}-{viewport_label}.png"),
                     full_page=False,
