@@ -1131,6 +1131,15 @@ document.querySelectorAll('[data-open-dialog]').forEach(button=>button.addEventL
 document.querySelectorAll('dialog').forEach(dialog=>{{
  dialog.querySelector('.dialog-close')?.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',event=>{{if(event.target===dialog)dialog.close();}});
+ dialog.addEventListener('keydown',event=>{{
+  if(event.key!=='Tab')return;
+  const focusable=[...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+   .filter(element=>element.getClientRects().length&&getComputedStyle(element).visibility!=='hidden');
+  if(!focusable.length){{event.preventDefault();dialog.focus();return;}}
+  const first=focusable[0],last=focusable[focusable.length-1],active=document.activeElement;
+  if(event.shiftKey&&(active===first||active===dialog||!dialog.contains(active))){{event.preventDefault();last.focus();}}
+  else if(!event.shiftKey&&(active===last||!dialog.contains(active))){{event.preventDefault();first.focus();}}
+ }});
  dialog.addEventListener('close',()=>lastFocus?.focus());
 }});
 document.querySelectorAll('[data-day-target]').forEach(link=>link.addEventListener('click',event=>{{
