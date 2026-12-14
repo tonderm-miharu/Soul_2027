@@ -890,4 +890,11 @@ Remaining:
 - Engine-only CSS fallback stacks route Japanese/Korean glyphs through the generated Noto subset while Latin continues to use the pinned Inter, Playfair Display and JetBrains Mono assets. The immutable Japan reference CSS is not modified.
 - CI [#49318365831](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49318365831) passed the eight-day/two-region Japanese stress fixture: 214 required CJK glyphs, 116,740-byte JP WOFF2, seven-page A4 PDF, no blank pages, no system CJK fallback font resources, extractable text and HTTP 200 offline service-worker fetch. Artifact `16767118596` was visually inspected.
 - The stress fixture also exposed and fixed variable-length cover-highlight overflow through a renderer-injected responsive layout; the pinned CSS remains unchanged. Up to three highlights remain centered; larger sets use a bounded three-column grid.
-- Remaining: full 42-page reference comparison, physical iOS Safari/PWA/offline testing, screen-reader verification and explicit release approval.
+- Remaining: full 45-page reference comparison, physical iOS Safari/PWA/offline testing, screen-reader verification and explicit release approval.
+
+
+## Trip overview and countdown refinement — 2026-12-14
+
+- Trip overview includes canonical accommodation name, stay date range, distinct location label, booking status and price. Unknown booking state is labelled "Not recorded"; unknown payment state is omitted. Trip-level date range is formatted for readability.
+- Countdown uses local calendar dates rather than UTC date parsing, correct singular/plural day wording, and an explicit trip-completed state after the end date. The trip end date is included in the client configuration.
+- Browser regression cases freeze Asia/Tokyo time at the trip start date, one day before departure and after the trip end. Full validation [#49321998999](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49321998999) passed.

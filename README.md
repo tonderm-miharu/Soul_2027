@@ -105,8 +105,8 @@ The CI workflow .github/workflows/master-schema-validation.yml runs schema and s
 
 ## Open release gates
 
-1. Complete the final dashboard parity pass on the remaining trip overview/task overview hierarchy, sidebar density, timezone/countdown and weather/news edge states. The sticky shell, responsive header, progress strip, calendar and day-card baseline are already covered by Chromium tests and screenshot review.
-2. The eight-day/two-region Japanese A4 stress fixture now passes: 214 glyphs, seven pages, no clipping, no system CJK fallback and offline font retrieval. Finish the full 42-page Japan-reference typography/page-composition and print/page-break comparison.
+1. Complete the final dashboard parity pass on the remaining task overview hierarchy, sidebar density, live timezone clocks and weather/news edge states. Trip overview now includes phase/task summaries and canonical stay details; countdown behavior is browser-tested across local date boundaries.
+2. The eight-day/two-region Japanese A4 stress fixture now passes: 214 glyphs, seven pages, no clipping, no system CJK fallback and offline font retrieval. Finish the full 45-page Japan-reference typography/page-composition and print/page-break comparison.
 3. Complete responsive review and accessibility checks beyond the current Chromium regression suite.
 4. Verify iOS Safari Add to Home Screen, standalone launch, safe-area layout, update lifecycle and offline launch on a real device.
 5. Review the migrated trip data and report; confirm that it is real approved content rather than the current sample.

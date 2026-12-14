@@ -25,7 +25,7 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 | Tag filters and action navigation | Desktop retains full filters/actions; mobile shows Calendar/Tasks/Hotels/Links icons plus menu, with tag filters available in the hamburger Filters overlay | **Automated-tested; mobile visually-reviewed** | Compare iconography and spacing; complete keyboard/focus review of the filter overlay |
 | Phase/day progress strip | Generated from canonical phases and day membership; accessible day buttons | **Implemented structurally** | Compare phase colors, labels, widths and active/past-day behavior against reference |
 | Sidebar timezones | All configured clocks in desktop sidebar; primary configured clock in compact mobile header | **Implemented; automated-tested; mobile visually-reviewed** | Verify live clock updates and real-device safe-area behavior |
-| Sidebar calendar | Real Monday-first month grid generated from actual trip dates | **Implemented functionally** | Compare visual density, selected/today state and sidebar behavior |
+| Sidebar calendar | Real Monday-first month grid generated from actual trip dates | **Implemented; automated-tested; screenshot-reviewed** | Recheck only for a demonstrated density or device-specific regression |
 | Sidebar news and news modal | Optional RSS feed, sanitized links, browser cache, sidebar and dialog; native dialog source links use dashboard accent styling | **Automated-tested; empty/error/stale-cache states visually-reviewed** | Verify live provider reliability and compare sidebar density using a representative multi-week trip fixture |
 | Day-card date/location/title/subtitle | Canonical date/location and combined title–subtitle line; phase-colored gradient date marker with a muted weekend variant | **Automated-tested; visually-reviewed (desktop/tablet/mobile; long-text widths 1365/768/390/360 px)** | Compare spacing, typography and density against the reference; long content now wraps without overlap or horizontal overflow |
 | Day-card accommodation and booking badges | Header shows canonical accommodation name, price and tag icons; expanded detail shows provider, known booking/payment status, meal plan, cancellation deadline/policy and room notes; long prices wrap below details on mobile | **Automated-tested; visually-reviewed (expanded desktop/tablet/mobile fixture)** | Continue matching expanded detail density and long-value edge cases; suppress unknown statuses and never infer missing values |
@@ -37,9 +37,9 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 | Per-day tasks | Canonical tasks associated to days; trip-scoped browser-local completion state; checked/strike-through styling | **Automated-tested; reload persistence verified; visually-reviewed (desktop)** | Compare compact task treatment, overdue/today cues and priority display; mobile/tablet review pending |
 | Task overview | Dated/undated task groups with status, priority, description and reference links | **Partial** | Compare visual hierarchy and completion interactions |
 | Hotel, transport, contacts, links views | Canonical records in native dialogs | **Implemented functionally** | Improve visual parity and add any reference fields that have canonical equivalents |
-| Trip overview | Counts, phase summary and task status | **Partial** | Expand to reference-level journey overview, including useful place/stay summaries |
-| Countdown and timezone clocks | Countdown label and configured IANA timezone clocks | **Partial** | Compare rolling countdown treatment and exact responsive placement |
-| Print behavior | Reversible expansion before print and restoration after print | **Implemented functionally** | Review browser print preview and page breaks against reference |
+| Trip overview | Counts, phase summary, task status and canonical accommodation details | **Implemented; automated-tested; screenshot-reviewed** | Final reference comparison; do not infer missing booking/payment data |
+| Countdown and timezone clocks | Local-calendar countdown, singular day wording, start-today and trip-completed states; configured IANA clocks | **Countdown implemented and browser-tested** | Verify live clock updates, timezone presentation and safe-area placement on a real device |
+| Print behavior | Reversible expansion before print and restoration after print; dense Japanese A4 subset/PDF/offline gate | **Implemented; automated-tested; visually reviewed** | Final 45-page reference comparison and print-preview review on target browsers |
 | Keyboard/dialog accessibility | Native dialogs have tested Escape/backdrop dismissal, Tab/Shift+Tab containment and focus restoration; weather status has a polite live region; progress strip, day toggles, task checkboxes and calendar links have keyboard activation and focus-indicator regression coverage | **Automated-tested for representative paths/states** | Extend coverage to all interactive controls and assistive-technology output; test with real screen readers and devices |
 
 ## Confirmed architectural differences
@@ -59,13 +59,13 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Re-open these areas only for a demonstrated regression; do not reopen approved reference CSS or architecture decisions.
 
 ### P1 — remaining dashboard parity
-- Complete the final pass on trip overview and task overview information hierarchy; these remain less complete than the day-card and calendar surfaces.
+- Complete the final pass on task overview information hierarchy; Trip overview now includes phase summaries, task status and stay details and has a browser screenshot check.
 - Recheck sidebar density, timezone/countdown details and weather refresh/error states against the reference.
 - Review POI/map and news empty/error/cache behavior in the final consolidated desktop/tablet/mobile pass.
 
 ### P2 — final quality and release gates
 - Dialog keyboard focus/dismissal, accessible names, landmarks, reading order, contrast and focus indicators have representative automated coverage; physical screen-reader verification remains open.
-- A4 now has a dense eight-day/two-region Japanese stress fixture, local Noto glyph coverage, PDF embedding, no system CJK fallback and offline font retrieval. Finish the full 42-page reference comparison and print/page-break review.
+- A4 now has a dense eight-day/two-region Japanese stress fixture, local Noto glyph coverage, PDF embedding, no system CJK fallback and offline font retrieval. Finish the full 45-page reference comparison and print/page-break review.
 - Complete real iOS Safari PWA/offline checks, migrated-content owner review and explicit release approval.
 
 ## Verification rules
@@ -409,3 +409,11 @@ Not covered: gradient surfaces, every hover/focus/disabled combination across al
 - The generated guide uses Noto Serif JP for Japanese glyphs throughout body text and headings while retaining Inter, Playfair Display and JetBrains Mono for Latin glyphs. PDF font inspection reports no WenQuanYi/system CJK fallback resources. The subset is embedded, PDF text remains extractable, and the offline service-worker fetch returns HTTP 200 with all bytes.
 - The six-highlight cover exposed horizontal overflow in the pinned one-row reference layout. The renderer now injects an engine-only responsive override: up to three highlights stay centered in a compact row; four or more use a bounded three-column grid. The pinned `japan2026-guide.css` remains unchanged. The final cover and schedule pages in artifact `16767118596` were visually reviewed.
 - Remaining print gate is a final full 42-page reference comparison and any owner-approved visual adjustments. Real iOS Safari and screen-reader checks remain separate device/accessibility gates.
+
+
+### Trip overview and local-calendar countdown — verified (2026-12-14)
+
+- Trip overview now displays the actual canonical stay name, date range, location only when distinct from the property name, booking state and price. Missing/unknown data is labelled or omitted rather than inferred. Trip-level date range is formatted as a compact human-readable range.
+- The Seoul browser artifact `16772205851` was visually inspected; the modal shows summary counts, task status, journey phases and the accommodation card within the dialog bounds.
+- Countdown now compares local calendar dates, uses singular wording for one day, distinguishes the start day, in-progress state and trip completion. The trip end date is now part of the client configuration.
+- Chromium tests freeze the browser in Asia/Tokyo at three points: the start date, the day before departure, and after the trip end. Full validation [#49321998999](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49321998999) and Pages [#49321994665](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49321994665) succeeded.
