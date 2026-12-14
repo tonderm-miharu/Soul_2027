@@ -236,7 +236,7 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
         self.assertTrue(self.page.locator("#tzMobile").is_visible())
-        self.assertEqual(self.page.locator("#tzMobile [data-timezone]").count(), 2)
+        self.assertEqual(self.page.locator("#tzMobile [data-timezone]:visible").count(), 1)
         logo_box = self.page.locator(".logo").bounding_box()
         search_box = self.page.locator(".mobile-search-wrapper").bounding_box()
         clocks_box = self.page.locator("#tzMobile").bounding_box()
@@ -550,14 +550,14 @@ class BrowserIntegrationTests(unittest.TestCase):
             self.page.locator('.filter-btn[data-filter="all"]').evaluate("(el) => el.getBoundingClientRect().width"),
             40,
         )
-        self.page.locator('.filter-btn[data-filter="all"]').click()
-        self.assertFalse(self.page.locator(".filter-row").is_visible())
         self.assertTrue(all(
             item["has_path"] and item["stroke"] and item["width"] > 0
             for item in self.page.locator(".filter-row .filter-btn:not(.action-btn) .tag-icon").evaluate_all(
                 "(els) => els.map(el => ({has_path: !!el.querySelector('path, circle, rect'), stroke: el.getAttribute('stroke'), width: el.getBoundingClientRect().width}))"
             )
         ))
+        self.page.locator('.filter-btn[data-filter="all"]').click()
+        self.assertFalse(self.page.locator(".filter-row").is_visible())
         self.page.screenshot(path=str(self.artifacts / "seoul-dashboard-mobile.png"), full_page=True)
         self.page.set_viewport_size({"width": 1365, "height": 900})
         contacts_button = self.page.locator('.view-btn[data-open-dialog="contacts-dialog"]')

@@ -784,25 +784,26 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
 }}
 @media (max-width: 600px) {{
   /* Match the reference's two-row compact shell: brand/search, then clocks/actions. */
-  .header-inner {{ display: grid !important; grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "brand search" "clocks actions"; align-items: center; gap: 8px 10px; padding: 10px 14px; }}
+  .header-inner {{ display: grid !important; grid-template-columns: auto minmax(0,1fr); grid-template-areas: "brand search" "clocks actions"; align-items: center; gap: 8px 10px; padding: 10px 14px; }}
   .header-top, .header-nav {{ display: contents !important; }}
   .logo {{ grid-area: brand; min-width: 0; }}
-  .logo h1 {{ font-size: 14px; letter-spacing: 2px; }}
+  .logo h1 {{ font-size: 13px; letter-spacing: 1px; white-space: nowrap; }}
   .mobile-search-wrapper {{ grid-area: search; display: flex; width: 100%; max-width: 160px; min-width: 0; margin: 0; justify-self: end; }}
   .mobile-search {{ display: block; width: 100%; max-width: 100%; min-width: 0 !important; box-sizing: border-box; }}
   .tz-mobile {{ grid-area: clocks; display: flex !important; align-items: center; justify-content: flex-start; gap: 9px; width: auto; min-width: 0; margin: 0; }}
   .tz-mobile .tz-block {{ align-items: flex-start; min-width: 0; }}
-  .tz-mobile .tz-label {{ margin-bottom: 0; font-size: 8px; letter-spacing: 1px; }}
+  .tz-mobile .tz-label {{ margin-bottom: 0; font-size: 7px; letter-spacing: .5px; }}
   .tz-mobile .tz-time {{ font-size: 17px; line-height: 1.2; }}
+  .tz-mobile .tz-block:not(:first-child) {{ display: none !important; }}
   .countdown {{ display: none !important; }}
-  .nav-buttons {{ grid-area: actions; display: flex !important; align-items: center; gap: 4px; width: auto; min-width: 0; }}
+  .nav-buttons {{ grid-area: actions; display: flex !important; align-items: center; justify-content: flex-end; gap: 3px; width: 100%; min-width: 0; }}
   .filter-row {{ display: none !important; }}
   .filter-row.mobile-open {{ display: block !important; position: absolute; top: calc(100% - 1px); left: 14px; right: 14px; padding: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 12px 28px #000b; z-index: 20; }}
   .filter-row.mobile-open .filter-buttons {{ display: flex; flex-wrap: wrap; gap: 5px; }}
   .menu-item[data-mobile-filter-toggle] {{ display: block !important; }}
   .nav-right {{ display: flex !important; align-items: center; width: auto; min-width: 0; margin: 0; gap: 0; }}
-  .view-row {{ display: flex !important; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; }}
-  .view-btn {{ display: none !important; padding: 6px 6px; font-size: 9px; white-space: nowrap; }}
+  .view-row {{ display: flex !important; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; }}
+  .view-btn {{ display: none !important; padding: 5px 5px; font-size: 8px; white-space: nowrap; min-width: 0; }}
   .view-btn[data-open-dialog="calendar-dialog"],
   .view-btn[data-open-dialog="tasks-dialog"],
   .view-btn[data-open-dialog="hotels-dialog"],
