@@ -365,6 +365,48 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertGreaterEqual(audit["landmarks"]["navigation"], 1)
         self.assertTrue(audit["landmarks"]["itinerary"])
 
+    def test_core_theme_text_tokens_meet_wcag_aa_on_base_surfaces(self):
+        self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
+        audit = self.page.evaluate("""() => {
+          const css = getComputedStyle(document.documentElement);
+          const read = name => css.getPropertyValue(name).trim();
+          const parse = value => {
+            const match = value.match(/^rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)/i);
+            return match ? match.slice(1, 4).map(Number) : null;
+          };
+          const luminance = rgb => {
+            const channels = rgb.map(value => {
+              const c = value / 255;
+              return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            });
+            return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+          };
+          const ratio = (foreground, background) => {
+            const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+            return (values[0] + 0.05) / (values[1] + 0.05);
+          };
+          const backgrounds = ["--bg", "--bg-card", "--bg-hover"];
+          const foregrounds = ["--text", "--text-dim", "--text-muted", "--accent", "--accent-bright"];
+          const missing = [];
+          const results = [];
+          for (const foreground of foregrounds) {
+            const fg = parse(read(foreground));
+            if (!fg) missing.push(foreground);
+            for (const background of backgrounds) {
+              const bg = parse(read(background));
+              if (!bg) {
+                if (!missing.includes(background)) missing.push(background);
+                continue;
+              }
+              if (fg) results.push({foreground, background, ratio: Number(ratio(fg, bg).toFixed(2))});
+            }
+          }
+          return {missing, results};
+        }""")
+        self.assertEqual(audit["missing"], [], f"Theme tokens must resolve to opaque RGB colors: {audit['missing']}")
+        failures = [item for item in audit["results"] if item["ratio"] < 4.5]
+        self.assertEqual(failures, [], f"Core theme text tokens must meet WCAG AA 4.5:1 on base surfaces: {failures}")
+
     def test_mobile_menu_and_filter_keyboard_focus_path(self):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.page.goto(self.base_url + "/itinerary.html", wait_until="networkidle")
