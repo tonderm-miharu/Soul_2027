@@ -17,6 +17,19 @@ def _e(value: Any) -> str:
     return html.escape("" if value is None else str(value), quote=True)
 
 
+def _format_date_range(start: Any, end: Any) -> str:
+    try:
+        first = date.fromisoformat(str(start))
+        last = date.fromisoformat(str(end))
+    except (TypeError, ValueError):
+        return " — ".join(part for part in (str(start or ""), str(end or "")) if part)
+    if first.year == last.year and first.month == last.month:
+        return f"{first.day}–{last.day} {last.strftime('%b %Y')}"
+    if first.year == last.year:
+        return f"{first.day} {first.strftime('%b')} – {last.day} {last.strftime('%b %Y')}"
+    return f"{first.strftime('%d %b %Y')} – {last.strftime('%d %b %Y')}"
+
+
 def _json_script(value: Any) -> str:
     # Prevent a user-authored string from terminating the script element.
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -655,14 +668,20 @@ def render_dashboard(context: dict[str, Any]) -> str:
                 date_label = f"{first.strftime('%b')} {first.day} – {last.strftime('%b')} {last.day}"
         except (TypeError, ValueError):
             date_label = " – ".join(part for part in (check_in, check_out) if part)
-        booking_status = str(stay.get("booking_status", "")).replace("_", " ").title()
-        payment_status = str(stay.get("payment_status", "")).replace("_", " ").title()
-        meta = " · ".join(part for part in (date_label, location.get("name", ""), payment_status) if part)
+        raw_booking_status = str(stay.get("booking_status") or "").strip().casefold()
+        booking_status = "Not recorded" if raw_booking_status == "unknown" else raw_booking_status.replace("_", " ").title()
+        raw_payment_status = str(stay.get("payment_status") or "").strip().casefold()
+        payment_status = "" if raw_payment_status in {"", "unknown"} else raw_payment_status.replace("_", " ").title()
+        location_label = str(location.get("name") or "").strip()
+        if location_label.casefold() == str(name).strip().casefold():
+            location_label = ""
+        meta = " · ".join(part for part in (date_label, location_label, payment_status) if part)
         price = stay.get("price") or {}
         price_label = ""
         if isinstance(price, dict) and price.get("amount") is not None and price.get("currency"):
             try:
-                amount_label = f"{float(price['amount']):g}"
+                numeric_amount = float(price["amount"])
+                amount_label = f"{numeric_amount:,.0f}" if numeric_amount.is_integer() else f"{numeric_amount:,.2f}".rstrip("0").rstrip(".")
             except (TypeError, ValueError):
                 amount_label = str(price["amount"])
             price_label = f"{amount_label} {price['currency']}"
@@ -709,7 +728,7 @@ def render_dashboard(context: dict[str, Any]) -> str:
         }
     })
     title = _e(trip.get("title", "Trip itinerary"))
-    dates = _e(f'{trip.get("start_date", "")} — {trip.get("end_date", "")}')
+    dates = _e(_format_date_range(trip.get("start_date", ""), trip.get("end_date", "")))
     return f"""<!doctype html>
 <html lang="{_e(trip.get("language", "en"))}">
 <head>

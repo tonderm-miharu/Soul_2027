@@ -1226,7 +1226,10 @@ class BrowserIntegrationTests(unittest.TestCase):
         self.assertEqual(overview_stays.count(), 1)
         stay_summary = overview_stays.first.inner_text()
         self.assertIn("Sample hotel Myeongdong", stay_summary)
-        self.assertIn("Myeongdong", stay_summary)
+        self.assertIn("Not recorded", stay_summary)
+        self.assertIn("150,000 KRW", stay_summary)
+        self.assertNotIn("Unknown", stay_summary)
+        self.assertIn("22–30 Jun 2027", overview.inner_text())
         self.assertEqual(
             overview_phases.first.evaluate("(el) => el.style.getPropertyValue('--phase-color')"),
             self.page.locator(".progress-phase").first.evaluate("(el) => getComputedStyle(el).getPropertyValue('--phase-color').trim()")
