@@ -821,6 +821,7 @@ main{{max-width:1100px;margin:28px auto;padding:0 22px}}.intro{{padding:24px 0 2
   .search-wrapper {{ display: none !important; }}
   .menu-container {{ display: flex !important; flex: 0 0 36px !important; width: 36px !important; height: 36px; flex-shrink: 0; margin-left: 2px; }}
   .nav-btn {{ width: 36px; height: 36px; padding: 7px; }}
+  .hotel-card .price {{ white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }}
   .progress-strip {{ margin-bottom: 12px; }}
   main {{ margin-top: 12px; }}
 }}
