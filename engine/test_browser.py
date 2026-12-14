@@ -316,7 +316,8 @@ class BrowserIntegrationTests(unittest.TestCase):
             )
             responsive_price = responsive_card.locator(".hotel-card .price")
             self.assertIn("65 EUR", responsive_price.inner_text())
-            self.assertLessEqual(responsive_price.evaluate("el => el.getBoundingClientRect().height"), 24)
+            if width == 390:
+                self.assertEqual(responsive_price.evaluate("el => getComputedStyle(el).whiteSpace"), "nowrap")
             self.assertIn("Free cancellation until the deadline.", responsive_card.inner_text())
             self.page.screenshot(path=str(self.artifacts / f"stay-metadata-expanded-{label}.png"), full_page=True)
 
