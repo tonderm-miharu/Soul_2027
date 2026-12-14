@@ -130,14 +130,14 @@ class RendererTests(unittest.TestCase):
         data["guide"]["regions"] = [
             {"id": "region-osaka", "title": "Osaka", "day_ids": ["day-01"]},
             {"id": "guide-arrival", "title": "The valley", "day_ids": ["day-02"], "color": "#f59e0b"},
-            {"id": "region-custom", "theme_class": "custom-region", "title": "Custom", "day_ids": ["day-01"], "color": "#0f766e"},
-            {"id": "region-kyoto", "theme_class": "kyoto", "title": "Kyoto", "day_ids": ["day-02"], "color": "#0f766e"},
+            {"id": "region-custom", "title": "Custom", "day_ids": ["day-01"], "color": "#0f766e"},
+            {"id": "region-kyoto", "title": "Kyoto", "day_ids": ["day-02"], "color": "#0f766e"},
         ]
         rendered = render_guide(guide_context(build_model(data)))
         self.assertIn('class="region-header osaka"', rendered)
         self.assertNotIn('class="region-header osaka" style=', rendered)
         self.assertIn('class="region-header guide-arrival" style="background:#f59e0b"', rendered)
-        self.assertIn('class="region-header custom-region" style="background:#0f766e"', rendered)
+        self.assertIn('class="region-header custom" style="background:#0f766e"', rendered)
         self.assertIn('class="region-header kyoto"', rendered)
         self.assertNotIn('class="region-header kyoto" style=', rendered)
 
