@@ -469,3 +469,12 @@ The latest full validation [#49382210626](https://github.com/tonderm-miharu/Soul
 **Core template parity is implementation-complete for this release candidate** across the reusable dashboard, interactions, responsive layouts, task/overview views, weather/news state handling and A4 guide pipeline, with automated evidence and representative visual review documented above. This is not a claim of pixel-identical reproduction: native dialogs intentionally differ from bespoke reference overlays, map actions are provider-neutral external links, and Japan-specific news/hotel/payment semantics remain data/configuration-dependent rather than hard-coded.
 
 Only three release gates remain: (1) physical iPhone Safari/PWA/offline/update/print verification, (2) a live-network Weather/News spot-check, and (3) owner approval of actual trip content and publication. VoiceOver is explicitly out of scope. Keep the Japan reference CSS/HTML and production trip data immutable until an approved production migration.
+
+
+## Owner mobile-navigation correction — 2026-12-14
+
+- Owner tested the published Pages app on a physical iPhone and reported all checklist items passing except News, because the News menu action was absent.
+- The published legacy itinerary template now exposes a News item in the mobile hamburger menu and opens an explicit empty-state dialog. The legacy Seoul trip currently has no News feed configured; no provider or feed has been invented.
+- Trip-category filters (Work, Car, Bike, Wellness, Meetups) are no longer cloned into the mobile menu. Desktop filter controls remain unchanged. The reusable engine renderer follows the same mobile rule; its News action remains available.
+- Browser regression coverage exercises both the published legacy HTML and the generic engine output at mobile widths, confirms News opens, confirms mobile tag filters are absent, and confirms desktop filters remain visible. Full validation [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) passed.
+- Pages deployment [#49390995133](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390995133) succeeded. The only device follow-up is the owner's focused News menu/dialog recheck after the installed PWA receives the new service-worker cache version. No Japan reference source/CSS or trip production data was changed.
