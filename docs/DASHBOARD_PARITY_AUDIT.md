@@ -301,3 +301,10 @@ The sticky-shell Chromium regression passed in CI run [#49157726403](https://git
 - Sample guide: four pages; `The valley → 4`. Seoul pilot: eleven pages; `Getting around → 4`, `Eating out → 5`, `Getting there → 6`, `Old Seoul → 7`, `Beyond the centre → 9`, `Back home → 11`. Visual inspection confirms right-aligned red page numbers in both TOC columns.
 - CI [#49278612410](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49278612410) passed all jobs, including Chromium and staging smoke test; Pages [#49278609671](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49278609671) succeeded.
 - **Remaining A4 work:** compare dense multi-region/day content, page breaks, overflow and typography with the pinned Japan guide. The PDF helper post-processes a Chromium-generated PDF; it does not change the pinned reference HTML/CSS or published guide output.
+
+
+### Multi-page guide pagination review — 2026-12-14
+- Reviewed the final 11-page Seoul A4 PDF for the nine-day/four-region fixture in artifact `16747387267`. The contents page links and resolved numbers remain correct.
+- Extracted page text and checked text-block bounds across all 11 pages. No blank pages or content extending beyond the A4 page box were found.
+- Visually inspected pages 9–11: the two-day chapter page remains readable at its denser schedule; the shorter Bukhansan day and final flight day use the existing one-day-per-page editorial layout. Their unused lower-page space is intentional, not clipped content.
+- No page-break CSS change was warranted by this fixture. Longer schedules and typography/density comparison with the full Japan reference remain open.

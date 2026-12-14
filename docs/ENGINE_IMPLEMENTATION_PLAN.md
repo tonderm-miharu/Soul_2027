@@ -851,3 +851,9 @@ Remaining parity/release work:
 - Renderer unit test uses multiple named/direct PDF destinations to guard per-entry mapping. Chromium integration tests verify the actual sample and Seoul PDF page numbers and absence of placeholder zeros.
 - Full CI [#49278612410](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49278612410) and Pages [#49278609671](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49278609671) passed. Artifact `16747387267` was visually inspected.
 - Next A4 task: test dense multi-region guides and compare page breaks, overflow and typography to the immutable Japan reference. Keep this PDF postprocessor as a staging/export capability; do not overwrite published files without owner approval.
+
+
+### Seoul A4 multi-page review — 2026-12-14
+- Reviewed the final 11-page PDF for the nine-day/four-region Seoul fixture in artifact `16747387267`. Text content is present on every page and text-block bounds remain inside page margins.
+- Pages 9–11 were visually inspected; denser two-day schedule content is readable and the shorter day/flight pages preserve the intended one-day-per-page composition without clipping. No page-break change was justified by this fixture.
+- Continue with longer/dense schedule fixtures and typography/page-density comparison against the full Japan 2026 guide.
