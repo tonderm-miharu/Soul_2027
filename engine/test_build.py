@@ -18,6 +18,7 @@ class StagingBuildTests(unittest.TestCase):
             self.assertEqual(first, second)
             manifest = json.loads((output / "build-manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["build_kind"], "renderer-foundation-staging")
+            self.assertEqual(manifest["parity_status"], "dashboard_parity_in_progress_a4_reviewed")
             self.assertEqual(manifest["renderers"]["dashboard"], "foundation")
             self.assertIn("itinerary.html", manifest["outputs"])
             self.assertIn("guide.html", manifest["outputs"])
