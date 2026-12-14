@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-14 (UTC)  
 **Repository:** [tonderm-miharu/Soul_2027](https://github.com/tonderm-miharu/Soul_2027)  
 **Branch:** `main`  
-**Latest main commit:** `ce29d35a3a79590e891375c063d314274d0b1de2` — final project checkpoint update. The overnight-city implementation is in preceding commit `66386d76294dd97494812bb687c8de00906fd8c2`. GitHub Pages deployment [#49395780304](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49395780304) completed successfully on this exact commit. The latest full validation remains [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) on the preceding code baseline; a separate full validation run was not triggered for the latest changes.
+**Latest main commit:** `ce29d35a3a79590e891375c063d314274d0b1de2` — final project checkpoint update. The overnight-city implementation is in preceding commit `66386d76294dd97494812bb687c8de00906fd8c2`. GitHub Pages deployment [#49395780304](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49395780304) completed successfully on implementation commit `66386d76294dd97494812bb687c8de00906fd8c2`. The latest full validation remains [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) on the preceding code baseline; a separate full validation run was not triggered for the latest changes.
 
 **Phase:** **Released — Master Trip Engine 1.0 (2026-12-14).** Owner completed the final iPhone News recheck and explicitly approved the project content. Full CI and Pages deployments passed. Seoul 2027 remains a portability/sample fixture, not an approved real-world itinerary publication.
 
