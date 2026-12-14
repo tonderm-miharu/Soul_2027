@@ -109,12 +109,13 @@ The CI workflow .github/workflows/master-schema-validation.yml runs schema and s
 
 ## Final release gates
 
-The reusable engine, canonical schema, migration adapter, responsive dashboard and A4 guide are implemented. Full validation [#49382210626](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49382210626) and latest Pages deployment [#49384248986](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49384248986) succeeded. The font-loaded Japan reference (45 A4 pages) and Seoul portability candidate (11 A4 pages) have been inspected.
+The reusable engine, canonical schema, migration adapter, responsive dashboard and A4 guide are implemented. Full validation [#49390997652](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390997652) and Pages deployment [#49390995133](https://github.com/tonderm-miharu/Soul_2027/actions/runs/49390995133) succeeded. The font-loaded Japan reference (45 A4 pages) and Seoul portability candidate (11 A4 pages) have been inspected.
 
-Only three gates remain before release approval:
-1. Physical iPhone Safari/PWA/offline/update/print verification — [manual checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
-2. Live-network Weather/News spot-check; browser-controlled error/cache/refresh states already pass.
-3. Owner approval of the actual trip content and explicit publication decision. Seoul remains sample data and is not approved for publication.
+The owner completed the physical iPhone checklist on 2026-12-14 and reported all checks passed except News, whose menu action was missing. The News entry and an explicit unconfigured-state dialog are now deployed; the installed PWA needs one owner recheck after receiving the updated service worker. Weather, offline launch, task persistence, responsive layout and print preview were owner-reported as passing. The published legacy Seoul trip has no News feed configured, so this UI fix does not claim live News headlines/provider verification.
+
+Remaining gates:
+1. Owner recheck of the News menu action/dialog in the updated iPhone PWA — [manual checklist](docs/DEVICE_RELEASE_CHECKLIST.md).
+2. Owner approval of the actual trip content and explicit publication decision. Seoul remains sample data and is not approved for publication.
 
 VoiceOver/screen-reader testing is out of scope by owner decision. Do not replace published `docs/` or overwrite legacy `trip.json` without explicit approval.
 
